@@ -1,6 +1,6 @@
 <div align="center">
   <h1>🕵️ react-native-requests-inspector</h1>
-  <p><b>High-performance, standalone In-App Network Inspector for React Native</b></p>
+  <p><b>High-performance, zero-native-dependency In-App Network Inspector for React Native (0.70 – 0.84+)</b></p>
   <p><i>Inspired by the popular Flutter library <a href="https://github.com/tuan1996v2/requests_inspector">requests_inspector</a> by <b>tuan1996v2</b>.</i></p>
 
   <p>
@@ -15,31 +15,39 @@
 
 ## 🤖 1-Prompt Integration (Dành cho AI ở dự án mới)
 
-> **Mẹo:** Khi bắt đầu một dự án React Native mới, bạn chỉ cần copy nguyên câu prompt dưới đây và dán vào ô chat cho AI (**Cursor, Antigravity, Claude Code, Copilot, ChatGPT**):
+> **Mẹo:** Khi bắt đầu một dự án React Native mới (0.70 – 0.84+, JS thuần hoặc TypeScript), bạn chỉ cần copy nguyên câu prompt dưới đây và dán vào ô chat cho AI (**Cursor, Antigravity, Claude Code, Copilot, ChatGPT**):
 
 ```text
 Tích hợp thư viện react-native-requests-inspector từ git https://github.com/tuan1996v2/react-native-requests-inspector.git vào dự án này:
-1. Cài đặt package qua yarn/npm: yarn add https://github.com/tuan1996v2/react-native-requests-inspector.git
-2. Bọc component gốc trong App.tsx với <RequestsInspector enabled={__DEV__}>...</RequestsInspector>
-3. Cắm attachRequestsInspector(axiosInstance) vào instance Axios chính của dự án (hoặc dùng requestsInspectorFetch thay thế fetch).
+1. Cài đặt package qua yarn/npm: yarn add https://github.com/tuan1996v2/react-native-requests-inspector.git (không cần cài thêm thư viện native hay pod install).
+2. Bọc component gốc trong App.tsx (hoặc App.jsx) với <RequestsInspector enabled={__DEV__} interceptGlobalNetwork={__DEV__}>...</RequestsInspector> để tự động bắt toàn bộ fetch, Axios, apisauce mà không làm remount app.
+3. (Tuỳ chọn) Truyền thêm redactKeys={['password', 'Authorization']} nếu cần che dữ liệu nhạy cảm, hoặc dùng showFloatingButton={false} + showInspector() để mở từ menu debug.
 ```
 
 ---
 
 ## 💡 Giới Thiệu
 
-`react-native-requests-inspector` là giải pháp Network Inspector tích hợp trực tiếp trong ứng dụng React Native (tương tự **Chucker trên Android** hay **requests_inspector trên Flutter**). 
+`react-native-requests-inspector` là giải pháp Network Inspector tích hợp trực tiếp trong ứng dụng React Native (tương tự **Chucker trên Android** hay **requests_inspector trên Flutter**).
 
-Giúp Developer và QA có thể kiểm tra, gỡ lỗi và trích xuất mọi request mạng **ngay trên thiết bị thật và máy ảo** mà không cần mở Charles Proxy, Flipper hay cắm dây cáp rườm rà.
+Giúp Developer và QA có thể kiểm tra, gỡ lỗi và trích xuất mọi request mạng **ngay trên thiết bị thật và máy ảo** mà không cần mở Charles Proxy, Flipper hay cắm dây cáp rườm rà — **không cần native linking**.
 
 ---
 
 ## ✨ Tính Năng Nổi Bật (Killer Features)
 
+* 🧩 **Zero Native Linking (RN 0.70 – 0.84+)**:
+  Chỉ dùng API thuần của React Native (`Animated`, `PanResponder`, `View`) + `zustand`. Không yêu cầu Reanimated, Gesture Handler, SafeAreaContext hay SVG — chạy ngay trên cả dự án JS thuần lẫn TypeScript.
+* 🌐 **Global Network Interception (1-Line Setup)**:
+  Hỗ trợ `interceptGlobalNetwork` hoặc `enableGlobalNetworkLogging()` tự động bắt toàn bộ `fetch`, nhiều `axios.create()` instance, `apisauce`, kể cả khi interceptor của app tự nuốt/biến đổi `error` làm mất `error.config` (có chống duplicate khi hot-reload và tự bỏ qua request nội bộ của Metro dev server).
 * 🔑 **1-Click Authorization Token Extraction**:
   Tự động quét `headers` và `response.headers` để bóc tách token Bearer sạch sẽ, copy vào clipboard chỉ với 1 chạm để test ngay trên Postman hoặc Swagger.
 * 📋 **RFC-Compliant cURL Generator**:
-  Trích xuất câu lệnh `cURL` hoàn chỉnh (kèm method, escaped quotes, query parameters, headers và request body) chuẩn xác 100%.
+  Trích xuất câu lệnh `cURL` hoàn chỉnh (kèm method, POSIX single-quote escaping, `--data-raw`, query parameters, headers và request body).
+* 🔒 **Sensitive Data Redaction & Custom Decoder**:
+  Hỗ trợ `redactKeys` tự che dữ liệu nhạy cảm (`password`, `Authorization`, ...) trên URL query, headers, JSON & `x-www-form-urlencoded` body, và `responseFormatter` để giải mã Base64/encrypted payload trước khi hiển thị/copy/export.
+* 🎛️ **Flexible UI Control**:
+  Hỗ trợ `showFloatingButton={false}`, `showInspector()`, `hideInspector()`, `clearLogs()` để tích hợp vào menu debug hoặc gesture ẩn (ví dụ bấm N lần).
 * ⏸️ **Pause / Resume Recording**:
   Cho phép "đóng băng" danh sách request khi ứng dụng có WebSocket hoặc Polling API chạy ngầm liên tục, tránh làm trôi request bạn đang muốn debug.
 * ⏱️ **Cảnh Báo Tốc Độ Phản Hồi (Slow API Detection)**:
@@ -52,15 +60,11 @@ Giúp Developer và QA có thể kiểm tra, gỡ lỗi và trích xuất mọi 
 * 📤 **1-Click Export Toàn Bộ Logs**:
   Xuất toàn bộ snapshot network traffic ra JSON dump để gửi ngay cho đồng đội Backend hoặc QA.
 * 🎯 **Floating Button Kéo Thả & Tự Hít Mép (Edge Snapping)**:
-  Nút tròn nổi bật, kéo thả mượt mà với Reanimated + Gesture Handler, tự động hít vào 2 mép màn hình và tính toán Safe Area để không che lấp Dynamic Island hay Thanh điều hướng.
-* 🛡️ **Zero Native Overhead & Chống Rò Rỉ RAM**:
-  Quản lý bằng Zustand in-memory FIFO ring-buffer (tối đa 50 requests gần nhất), tự động cắt ngắn payload lớn hơn 250KB để chống tràn RAM (OOM).
+  Nút tròn kéo thả mượt mà bằng `Animated` + `PanResponder`, tự động hít vào 2 mép màn hình, cập nhật toạ độ theo `useWindowDimensions()` khi xoay màn hình / iPad Split View và xử lý Safe Area thông minh.
 
 ---
 
 ## 📦 Cài Đặt (Installation)
-
-Cài đặt trực tiếp từ GitHub repository:
 
 ```bash
 # Sử dụng Yarn (Khuyên dùng)
@@ -70,18 +74,13 @@ yarn add https://github.com/tuan1996v2/react-native-requests-inspector.git
 npm install git+https://github.com/tuan1996v2/react-native-requests-inspector.git
 ```
 
-### Peer Dependencies
-Đảm bảo dự án của bạn đã cài đặt các thư viện phổ biến sau:
-
-```bash
-yarn add react-native-reanimated react-native-gesture-handler react-native-safe-area-context react-native-svg zustand
-```
+Không cần `pod install` hay cài thêm bất kỳ thư viện native nào (`react` >= 18.0.0, `react-native` >= 0.70.0; `axios` là optional peerDependency).
 
 ---
 
 ## 🚀 Hướng Dẫn Sử Dụng (Quick Start)
 
-### 1. Bọc Component Gốc trong `App.tsx`
+### 1. Bọc Component Gốc trong `App.tsx` (1 dòng bật Global Logging)
 
 ```tsx
 import React from 'react';
@@ -90,52 +89,95 @@ import RootNavigator from './src/navigation/RootNavigator';
 
 export default function App() {
   return (
-    // Chỉ bật trên môi trường Development
-    <RequestsInspector enabled={__DEV__}>
+    <RequestsInspector
+      enabled={__DEV__}
+      interceptGlobalNetwork={__DEV__}
+      redactKeys={['password', 'Authorization']}
+    >
       <RootNavigator />
     </RequestsInspector>
   );
 }
 ```
 
----
+Hoặc bật/tắt thủ công ở bất kỳ đâu (ví dụ trong `index.js` hoặc `App.tsx`):
 
-### 2. Tự Động Bắt Request với Axios
+```typescript
+import {
+  enableGlobalNetworkLogging,
+  disableGlobalNetworkLogging,
+} from 'react-native-requests-inspector';
 
-Chỉ cần gọi hàm `attachRequestsInspector` truyền vào Axios instance của bạn:
+if (__DEV__) {
+  enableGlobalNetworkLogging();
+}
+```
+
+### 2. Gắn Riêng cho Axios hoặc Fetch (Tương thích ngược)
 
 ```typescript
 import axios from 'axios';
-import { attachRequestsInspector } from 'react-native-requests-inspector';
+import {
+  attachRequestsInspector,
+  requestsInspectorFetch,
+} from 'react-native-requests-inspector';
 
-export const apiClient = axios.create({
-  baseURL: 'https://api.example.com',
-  timeout: 15000,
-});
-
-// Cắm interceptor tự động (có cơ chế chống duplicate khi hot-reload)
+export const apiClient = axios.create({ baseURL: 'https://api.example.com' });
 attachRequestsInspector(apiClient);
+
+// Hoặc dùng wrapper thay thế fetch
+const res = await requestsInspectorFetch('https://api.example.com/users');
+```
+
+### 3. Điều Khiển UI & Decoder Tuỳ Chỉnh
+
+```tsx
+import {
+  RequestsInspector,
+  showInspector,
+  hideInspector,
+  clearLogs,
+} from 'react-native-requests-inspector';
+
+// Ẩn nút nổi, mở modal từ menu debug hoặc gesture ẩn
+<RequestsInspector
+  enabled={__DEV__}
+  interceptGlobalNetwork
+  showFloatingButton={false}
+  redactKeys={['password', 'token']}
+  responseFormatter={(body, log) => {
+    // Ví dụ giải mã payload tuỳ chỉnh trước khi hiển thị/export
+    return body;
+  }}
+>
+  <AppContent />
+</RequestsInspector>
+
+// Mở / đóng / xoá logs bằng code
+showInspector();
+hideInspector();
+clearLogs();
 ```
 
 ---
 
-### 3. Tự Động Bắt Request với Fetch API
+## 📚 API Reference
 
-Nếu bạn sử dụng `fetch` tiêu chuẩn, chỉ cần dùng wrapper `requestsInspectorFetch`:
-
-```typescript
-import { requestsInspectorFetch } from 'react-native-requests-inspector';
-
-const fetchUserProfile = async (userId: string) => {
-  const response = await requestsInspectorFetch(`https://api.example.com/users/${userId}`, {
-    method: 'GET',
-    headers: {
-      Authorization: 'Bearer my-token-123',
-    },
-  });
-  return response.json();
-};
-```
+| Export / Prop | Kiểu | Mô tả |
+| :--- | :--- | :--- |
+| `enabled` | `boolean` (default `true`) | Bật/tắt inspector mà không làm remount cây `{children}` |
+| `interceptGlobalNetwork` | `boolean` (default `false`) | Tự động bắt toàn bộ `XMLHttpRequest` và `fetch` ở tầng global |
+| `showFloatingButton` | `boolean` (default `true`) | Hiện/ẩn nút nổi kéo thả |
+| `redactKeys` | `string[]` | Danh sách key nhạy cảm cần che thành `[REDACTED]` khi xem/copy/export (headers, URL query, JSON & form-urlencoded) |
+| `responseFormatter` | `(body, log) => unknown` | Hàm transform/decode response body trước khi hiển thị/export |
+| `ignoreUrls` | `(string \| RegExp)[]` | Bỏ qua các URL không muốn ghi log (mặc định đã tự bỏ qua request nội bộ của Metro dev server) |
+| `maxLogs` | `number` (default `50`) | Số lượng request tối đa lưu trong ring-buffer (`1..1000`) |
+| `showInspector()` / `hideInspector()` | `() => void` | Mở hoặc đóng modal inspector từ code |
+| `clearLogs()` | `() => void` | Xoá toàn bộ log hiện tại |
+| `configureRequestsInspector(cfg)` | `(RequestsInspectorConfig) => void` | Cấu hình `redactKeys`, `responseFormatter`, `ignoreUrls`, `maxLogs` bằng code |
+| `enableGlobalNetworkLogging()` / `disableGlobalNetworkLogging()` | `() => void` | Bật/tắt interceptor global (chống duplicate khi hot-reload) |
+| `attachRequestsInspector(instance)` | `(AxiosInstance) => void` | Gắn interceptor vào Axios instance cụ thể |
+| `requestsInspectorFetch` | `typeof fetch` | Wrapper cho `fetch` |
 
 ---
 
@@ -143,11 +185,11 @@ const fetchUserProfile = async (userId: string) => {
 
 | Tiêu chí | Giải pháp kỹ thuật |
 | :--- | :--- |
-| **State Management** | Zustand store với cấu trúc phẳng, selector hook granular tránh re-render thừa. |
-| **Giới hạn RAM** | Ring buffer FIFO lưu tối đa 50 requests gần nhất, unmount Modal hoàn toàn khi đóng. |
-| **An toàn Payload** | Payload body lớn hơn 250KB tự động được rút gọn `[Payload truncated...]` để tránh đứng máy. |
-| **Safe Area Handling** | Tự động tính toán Insets với fallback cứng: iPhone tai thỏ (44pt), Dynamic Island (54pt), Android StatusBar (24dp), Home Indicator (34pt). |
-| **Icons & Typography** | 100% Vector SVG độc lập, không phụ thuộc font hệ thống, miễn nhiễm với lỗi Missing Glyph `[?]`. |
+| **State Management** | Zustand singleton store (`Symbol.for`), selector granular (`logs.length`, `hasErrors`) tránh re-render thừa. |
+| **Giới hạn RAM** | Ring buffer FIFO mặc định 50 requests (tuỳ chỉnh qua `maxLogs`), unmount Modal hoàn toàn khi đóng. |
+| **An toàn Payload** | Hỗ trợ circular JSON, `FormData`, `ArrayBuffer`, `TypedArray`, `Blob`; rút gọn > 250KB, bỏ qua stream/binary response. |
+| **Safe Area Handling** | Tự động đọc `RNCSafeAreaContext` nếu app có cài, fallback `useWindowDimensions()` + `StatusBar` theo orientation & edge-to-edge. |
+| **Icons & Packaging** | 100% `View` thuần không phụ thuộc font/SVG; build sẵn CommonJS + `.d.ts` tại `lib/` cho mọi dự án JS/TS. |
 
 ---
 
