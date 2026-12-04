@@ -86,13 +86,13 @@ src/
 │   ├── portals/           # AppProvider, OfflineBanner, AppGateOverlay, FpsHUD, GlobalLoading, Alert/Toast
 │   └── ui/                # Design System (AppText, AppHeader, EmptyState, AppScreen, AppButton,
 │                          # AppPress, AppTextInput, AppImage, superGallery, superBanner, swipeItem, skeleton)
-├── env/                   # Multi-env configs (development/staging/production)
+├── env/                   # Multi-env configs (development/production) — chuyển qua scripts/switchEnv.js
 ├── features/              # Feature-Sliced Super App modules (mẫu: features/auth/{api,screens,index.ts})
 ├── firebase/              # fcmService.ts (Firebase Cloud Messaging v27 + expo-notifications)
-├── hooks/                 # useRenderLog.ts (Debug re-render count)
+├── hooks/                 # useRenderLog.ts (Debug re-render count — chỉ chạy khi __DEV__)
 ├── i18n/                  # i18n.tsx (MMKV persisted), locales/vi.json, locales/en.json
 ├── navigation/            # AppNavigation.tsx (Static API v8), types.ts, linking.ts, NavigationService.ts
-├── screens/               # Các màn hình showcase tùy chọn (gỡ được qua yarn modules:prune)
+├── screens/               # Các màn hình showcase tùy chọn (gỡ được qua yarn modules:prune); camera & qrScan dùng expo-camera
 ├── storage/               # mmkv.ts (publicStorage vs AES-encrypted secureStorage)
 ├── store/                 # Zustand 5 stores (useAuthStore, useFeatureFlagStore, useThemeStore, useLoadingStore, useNavigationStore)
 ├── theme/                 # Colors.ts, Tokens.ts (Spacing, Radius, Typography, Shadows), Responsive.ts, useStyles.ts
@@ -264,7 +264,7 @@ Template sử dụng React Navigation Static API:
 
 ---
 
-## 8. Network Layer & Requests Inspector
+## 8. Network Layer, Dev Tools & Quy Ước `__DEV__ || IS_DEV`
 
 1. Gọi API bằng `apiClient` từ `src/api/apiClient.ts` (đã gắn sẵn token và requests-inspector).
 2. Khi cần test hoặc debug API, mở `NetworkSimulatorScreen` hoặc bật modal của `react-native-requests-inspector`:
@@ -272,6 +272,10 @@ Template sử dụng React Navigation Static API:
    import { useNetworkStore } from '@/libs/requests-inspector';
    useNetworkStore.getState().setModalVisible(true);
    ```
+3. **Phân biệt cờ Dev Tools và Console Log:**
+   - **UI / Dev Tools** (`RequestsInspector`, `FpsHUD`, `ButtonSwitchTheme`, `ReactotronConfig`, `ErrorBoundary` dev logs): bật theo điều kiện `__DEV__ || IS_DEV` (import `IS_DEV` từ `@/env`) để hoạt động cả trên bản **Dev Release** (`yarn android-build-APK:dev`).
+   - **Console Log** (`logger` tại `src/utils/logger.ts`, `useRenderLog` tại `src/hooks/useRenderLog.ts`): **chỉ** bật khi `__DEV__`, tuyệt đối không ăn theo `IS_DEV`.
+4. **Camera (`expo-camera`):** Các màn `src/screens/camera/` và `src/screens/qrScan/` dùng **`expo-camera`** (không dùng `react-native-vision-camera`), nên không gọi các API không tồn tại như `cameraRef.focus({ x, y })`.
 
 ---
 
