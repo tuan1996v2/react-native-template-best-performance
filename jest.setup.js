@@ -230,26 +230,9 @@ jest.mock('expo-camera', () => {
       scanFromURLAsync: jest.fn().mockResolvedValue([]),
     },
     useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()],
+    useMicrophonePermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()],
   };
 });
-
-jest.mock('react-native-vision-camera', () => {
-  const { View } = require('react-native');
-  return {
-    Camera: View,
-    useCameraDevices: () => [],
-    useCameraPermission: () => ({ hasPermission: true, requestPermission: jest.fn() }),
-    useMicrophonePermission: () => ({ hasPermission: true, requestPermission: jest.fn() }),
-    usePhotoOutput: () => ({}),
-    useVideoOutput: () => ({}),
-  };
-});
-
-jest.mock('react-native-vision-camera-location', () => ({
-  useCameraLocation: () => ({}),
-}));
-
-jest.mock('react-native-vision-camera-resizer', () => ({}));
 
 jest.mock('react-native-video', () => {
   const { View } = require('react-native');

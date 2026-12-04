@@ -133,7 +133,7 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig (project.hasProperty('RELEASE_STORE_FILE') || System.getenv('RELEASE_STORE_FILE'))
+            signingConfig = (project.hasProperty('RELEASE_STORE_FILE') || System.getenv('RELEASE_STORE_FILE'))
                 ? signingConfigs.release
                 : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds

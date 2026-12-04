@@ -8,7 +8,7 @@
   "modules": {
     "camera": {
       "name": "Pro Camera & Video Recorder",
-      "description": "Chụp ảnh, quay video với VisionCamera v5 + Nitro + RN Video v7 + Media Library",
+      "description": "Chụp ảnh, quay video với Expo Camera + RN Video v7 + Media Library",
       "dirs": [
         "src/screens/camera",
         "src/components/ui/recordingTimer",
@@ -16,10 +16,6 @@
         "src/components/ui/iconButton"
       ],
       "packages": [
-        "react-native-vision-camera",
-        "react-native-vision-camera-location",
-        "react-native-vision-camera-resizer",
-        "react-native-nitro-image",
         "react-native-video",
         "expo-media-library",
         "expo-blur"

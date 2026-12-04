@@ -204,7 +204,7 @@ template/
 │   │   ├── networkSimulator/  #     🌐 Mô phỏng 12 kịch bản API thực tế + Concurrent Blast
 │   │   ├── chatDemo/          #     💬 Màn hình chat 1v1 & nhóm thực chiến
 │   │   ├── chatSimulator/     #     🧪 Giả lập dội bom tin nhắn (>150 msg/min)
-│   │   ├── camera/            #     📸 Pro Camera Module (Nitro Modules, Tap-to-focus)
+│   │   ├── camera/            #     📸 Modern Camera (expo-camera, Glassmorphism UI, Zoom/Lens, Timer, Grid, Flash/Torch)
 │   │   ├── qrScan/            #     🔍 QR/Barcode Scanner (Flashlight, Gallery scan)
 │   │   ├── otp/               #     🔢 Premium OTP input (4 styles, Zero re-render timer)
 │   │   └── swipeable/         #     🖐️ FlashList 120 FPS + Swipe-to-action
@@ -309,7 +309,7 @@ Template đi kèm sẵn danh sách task nhanh (có popup nhập tên cho `gen:sc
 
 ### 🕵️ 1. In-App Requests Inspector (Local Library)
 
-Nằm tại `src/libs/requests-inspector/` (đã được bóc tách và tích hợp trực tiếp, không phụ thuộc npm ngoài):
+Nằm tại `src/libs/requests-inspector/` (đã được bóc tách và tích hợp trực tiếp, không phụ thuộc npm ngoài). Cả `RequestsInspector`, `FpsHUD`, `ButtonSwitchTheme` và `Reactotron` đều tự động bật khi `__DEV__ || IS_DEV` (theo `src/env/index.tsx`) để test được cả trên bản **Dev Release**, trong khi `logger` vẫn chỉ ghi console ở `__DEV__`:
 
 - **Tự động bắt request**: Đã được gắn vào `apiClient.ts` qua `attachRequestsInspector(apiClient)`. Toàn bộ REST API, status 2xx/4xx/5xx, duration ms đều hiển thị trực quan.
 - **Bong bóng nổi di động**: Tự động hít vào mép màn hình trái/phải, hiển thị badge số lượng request mới, kéo thả không giật lag.
@@ -431,7 +431,8 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | `yarn switch-staging`               | Chuyển `src/env/index.tsx` & Firebase config sang **Staging**        |
 | `yarn switch-live`                  | Chuyển `src/env/index.tsx` & Firebase config sang **Production**     |
 | `yarn version:bump <ver> <build>`   | 🔖 Đồng bộ Version & Build Number cho Android, iOS, `package.json`, Env |
-| `yarn android-build-APK`            | Build file APK `ProdRelease` (tự động đặt tên theo ngày)             |
+| `yarn android-build-APK`            | Build file APK `ProdRelease` (incremental, tự đặt tên theo ngày)   |
+| `yarn android-build-APK:dev`        | Chuyển Dev (`IS_DEV = true`) & build APK Release có sẵn Dev Tools    |
 | `yarn android-build-AAB`            | Build file AAB `ProdRelease` để tải lên Google Play Console          |
 | `yarn open-folder-apk` / `...-aab`  | Mở nhanh thư mục chứa file APK / AAB đã build                        |
 | `yarn export-all`                   | Export production JS bundle cho cả Android và iOS                    |
@@ -473,7 +474,7 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | **Zustand**              | 5.x         | Quản trị state nhẹ, nhanh, gọi trực tiếp được cả bên ngoài React tree                                           |
 | **React Navigation**     | 8.x (alpha) | Điều hướng toàn diện với Static API mới nhất                                                                    |
 | **Gesture Handler**      | 3.5.x       | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                                |
-| **Vision Camera**        | 5.2.x       | Pro Camera Module với Nitro Modules 0.37 JSI siêu tốc                                                           |
+| **Expo Camera**          | 58.0.x      | Module Camera chụp ảnh, quay video & QR Scanner (Flash/Torch, Zoom/Lens, Timer, Grid 3×3, chống rung)            |
 | **MMKV**                 | 4.3.x       | Lưu trữ key-value Nitro JSI siêu tốc, nhanh gấp 30 lần AsyncStorage                                             |
 | **Firebase Messaging**   | 27.2.x      | Push notifications đa nền tảng với Modular API                                                                  |
 | **Expo Notifications**   | 58.1.x      | Hiển thị thông báo nội bộ (Local notifications) cho FCM foreground, thay thế Notifee                            |

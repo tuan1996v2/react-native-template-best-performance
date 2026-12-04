@@ -18,13 +18,14 @@ export default function QrScanScreen() {
   const {
     isCameraPermissionGranted,
     isScanning,
+    isBulkMode,
     scannedData,
     flashEnabled,
     scanHistory,
     startScanning,
     stopScanning,
+    toggleBulkMode,
     toggleFlashlight,
-    releaseCamera,
     pickImage,
     clearHistory,
     checkCameraPermission,
@@ -51,10 +52,11 @@ export default function QrScanScreen() {
 
       <ScannerControls
         isScanning={isScanning}
+        isBulkMode={isBulkMode}
         flashEnabled={flashEnabled}
         onToggleScan={isScanning ? stopScanning : startScanning}
+        onToggleBulkMode={toggleBulkMode}
         onToggleFlash={toggleFlashlight}
-        onReleaseCamera={releaseCamera}
         onPickImage={pickImage}
       />
 

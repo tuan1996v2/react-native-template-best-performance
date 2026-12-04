@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react';
+import { IS_DEV } from '@/env';
 import { TextInput, View, Text, Pressable } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -116,7 +117,7 @@ export const FpsHUD: React.FC = () => {
     defaultValue: fpsString.value,
   }));
 
-  if (!__DEV__) {
+  if (!__DEV__ && !IS_DEV) {
     return null;
   }
 

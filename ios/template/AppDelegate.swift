@@ -1,4 +1,4 @@
-import Expo
+internal import Expo
 import Firebase
 import React
 import ReactAppDependencyProvider
@@ -67,7 +67,7 @@ class ReactNativeDelegate: ExpoReactNativeFactoryDelegate {
     bridge.bundleURL ?? bundleURL()
   }
 
-  override func customize(_ rootView: RCTRootView) {
+  override func customize(_ rootView: UIView) {
     super.customize(rootView)
     RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
   }

@@ -9,7 +9,7 @@
 -keep class com.swmansion.reanimated.** { *; }
 -keep class com.swmansion.worklets.** { *; }
 
-# Nitro Modules (MMKV v4, VisionCamera v5, RN Video v7)
+# Nitro Modules (MMKV v4, RN Video v7)
 -keep class com.margelo.nitro.** { *; }
 -keep @androidx.annotation.Keep class * { *; }
 -keep @com.facebook.proguard.annotations.DoNotStrip class * { *; }

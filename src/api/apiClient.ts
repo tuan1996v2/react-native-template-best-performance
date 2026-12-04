@@ -4,7 +4,7 @@ import axios, {
   type AxiosRequestConfig,
   type InternalAxiosRequestConfig,
 } from 'axios';
-import { BASE_URL } from '@/env';
+import { BASE_URL, IS_DEV } from '@/env';
 import { useAuthStore } from '@/store/useAuthStore';
 import { attachRequestsInspector } from '@/libs/requests-inspector';
 import { ENDPOINTS } from './endpoints';
@@ -191,7 +191,7 @@ apiClient.interceptors.response.use(
   },
 );
 
-if (__DEV__) {
+if (__DEV__ || IS_DEV) {
   attachRequestsInspector(apiClient);
 }
 

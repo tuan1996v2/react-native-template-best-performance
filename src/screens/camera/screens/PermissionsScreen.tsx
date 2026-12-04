@@ -2,33 +2,32 @@ import NavigationService from '@/navigation/NavigationService';
 import type React from 'react';
 import { useEffect } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
-import { useCameraPermission, useMicrophonePermission } from 'react-native-vision-camera';
+import { useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
+import { s, vs, fs } from '@/theme/Responsive';
 
 export function PermissionsScreen(): React.ReactElement {
-  const cameraPermission = useCameraPermission();
-  const microphonePermission = useMicrophonePermission();
+  const [cameraPermission, requestCameraPermission] = useCameraPermissions();
+  const [, requestMicrophonePermission] = useMicrophonePermissions();
 
   useEffect(() => {
-    if (cameraPermission.hasPermission) {
+    if (cameraPermission?.granted) {
       NavigationService.navigate('CameraScreen');
     }
-  }, [cameraPermission.hasPermission]);
+  }, [cameraPermission?.granted]);
 
   return (
     <View style={styles.textContainer}>
       <Text style={styles.text}>No Camera Permission!</Text>
       <Button
         title="Grant"
-        onPress={() => {
-          cameraPermission.requestPermission();
-          microphonePermission.requestPermission();
+        onPress={async () => {
+          await requestCameraPermission();
+          await requestMicrophonePermission();
         }}
       />
     </View>
   );
 }
-
-import { s, vs, fs } from '@/theme/Responsive';
 
 const styles = StyleSheet.create({
   textContainer: {

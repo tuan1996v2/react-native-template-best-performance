@@ -2,10 +2,31 @@
   "version": "2.0.0",
   "tasks": [
     {
+      "label": "🔄 [ENV] Đổi môi trường (Dev / Staging / Production)",
+      "type": "shell",
+      "command": "node scripts/switchEnv.js ${input:envTarget}",
+      "detail": "Cập nhật src/env/index.tsx và đồng bộ Firebase config theo môi trường đã chọn.",
+      "problemMatcher": []
+    },
+    {
       "label": "🟢 [RUN] Android Dev (Flavor devDebug)",
       "type": "shell",
       "command": "yarn android",
       "detail": "Chuyển môi trường Dev, chạy Android devDebug (.dev) và mở cổng Metro 8081.",
+      "problemMatcher": []
+    },
+    {
+      "label": "✂️ [TEMPLATE] Prune Modules (Gỡ module không dùng)",
+      "type": "shell",
+      "command": "yarn modules:prune",
+      "detail": "Gỡ gọn các module demo nặng kèm dependency, route và permission thừa.",
+      "problemMatcher": []
+    },
+    {
+      "label": "📱 [RUN] iOS Dev Simulator",
+      "type": "shell",
+      "command": "yarn ios",
+      "detail": "Chuyển môi trường Dev và chạy ứng dụng trên iOS Simulator.",
       "problemMatcher": []
     },
     {
@@ -23,13 +44,6 @@
       "problemMatcher": []
     },
     {
-      "label": "📱 [RUN] iOS Dev Simulator",
-      "type": "shell",
-      "command": "yarn ios",
-      "detail": "Chuyển môi trường Dev và chạy ứng dụng trên iOS Simulator.",
-      "problemMatcher": []
-    },
-    {
       "label": "📱 [RUN] iOS Prod Simulator",
       "type": "shell",
       "command": "yarn ios-live",
@@ -37,26 +51,16 @@
       "problemMatcher": []
     },
     {
-      "label": "🚀 [METRO] Start Metro (Reset Cache)",
+      "label": "⚡ [BUILD APK] Dev Release (Tự đổi tên + Mở Finder)",
       "type": "shell",
-      "command": "yarn start",
-      "detail": "Khởi động Metro Bundler kèm --reset-cache.",
-      "isBackground": true,
-      "problemMatcher": []
-    },
-    {
-      "label": "🧩 [GEN] Tạo Feature-Sliced Module (src/features)",
-      "type": "shell",
-      "command": "yarn gen:feature ${input:featureName}",
-      "detail": "Sinh trọn bộ api/, screens/, index.ts và tự đăng ký Route, Types, Deep Link, i18n.",
-      "problemMatcher": []
-    },
-    {
-      "label": "📄 [GEN] Tạo Screen mới (src/screens)",
-      "type": "shell",
-      "command": "yarn gen:screen ${input:screenName}",
-      "detail": "Sinh Screen + Styles chuẩn Design System và tự đăng ký Navigation, Types, i18n.",
-      "problemMatcher": []
+      "command": "yarn android-build-APK:dev && yarn open-folder-apk",
+      "detail": "Chuyển Dev, build APK Release (IS_DEV=true), tự đặt tên Template-DEV và mở Finder.",
+      "problemMatcher": [],
+      "group": "build",
+      "icon": {
+        "id": "zap",
+        "color": "terminal.ansiYellow"
+      }
     },
     {
       "label": "⚡ [BUILD APK] Prod Release (Tự đổi tên + Mở Finder)",
@@ -86,26 +90,26 @@
       }
     },
     {
-      "label": "🔄 [ENV] Đổi môi trường (Dev / Staging / Production)",
-      "type": "shell",
-      "command": "node scripts/switchEnv.js ${input:envTarget}",
-      "detail": "Cập nhật src/env/index.tsx và đồng bộ Firebase config theo môi trường đã chọn.",
-      "problemMatcher": []
-    },
-    {
-      "label": "🏷️ [RELEASE] Bump Version & Build Number",
-      "type": "shell",
-      "command": "yarn version:bump ${input:versionName} ${input:buildNumber}",
-      "detail": "Đồng bộ versionName và buildNumber cho Android, iOS, package.json và src/env.",
-      "problemMatcher": []
-    },
-    {
       "label": "✅ [VERIFY] Kiểm tra toàn bộ (Typecheck + ESLint + Jest)",
       "type": "shell",
       "command": "yarn verify",
       "detail": "Chạy tsc --noEmit, eslint --max-warnings 0 và toàn bộ bộ test Jest.",
       "problemMatcher": [],
       "group": "test"
+    },
+    {
+      "label": "📄 [GEN] Tạo Screen mới (src/screens)",
+      "type": "shell",
+      "command": "yarn gen:screen ${input:screenName}",
+      "detail": "Sinh Screen + Styles chuẩn Design System và tự đăng ký Navigation, Types, i18n.",
+      "problemMatcher": []
+    },
+    {
+      "label": "🧩 [GEN] Tạo Feature-Sliced Module (src/features)",
+      "type": "shell",
+      "command": "yarn gen:feature ${input:featureName}",
+      "detail": "Sinh trọn bộ api/, screens/, index.ts và tự đăng ký Route, Types, Deep Link, i18n.",
+      "problemMatcher": []
     },
     {
       "label": "🛠️ [SETUP] iOS Pod Install",
@@ -122,24 +126,10 @@
       "problemMatcher": []
     },
     {
-      "label": "⚠️ [CLEAN] Hard Reset (Pods + node_modules + Cache)",
+      "label": "🏷️ [RELEASE] Bump Version & Build Number",
       "type": "shell",
-      "command": "yarn clean:hard",
-      "detail": "Xóa sạch DerivedData, CocoaPods cache, node_modules, Podfile.lock rồi cài lại từ đầu.",
-      "problemMatcher": []
-    },
-    {
-      "label": "⚙️ [TEMPLATE] Init Project (Đổi tên App / Bundle ID)",
-      "type": "shell",
-      "command": "yarn init:project",
-      "detail": "Đổi tên App, Bundle ID, Application ID, Deep Link Scheme và khóa Secure MMKV.",
-      "problemMatcher": []
-    },
-    {
-      "label": "✂️ [TEMPLATE] Prune Modules (Gỡ module không dùng)",
-      "type": "shell",
-      "command": "yarn modules:prune",
-      "detail": "Gỡ gọn các module demo nặng kèm dependency, route và permission thừa.",
+      "command": "yarn version:bump ${input:versionName} ${input:buildNumber}",
+      "detail": "Đồng bộ versionName và buildNumber cho Android, iOS, package.json và src/env.",
       "problemMatcher": []
     },
     {
@@ -154,6 +144,20 @@
       "type": "shell",
       "command": "yarn openAndroidStudio",
       "detail": "Mở nhanh thư mục android/ trong Android Studio.",
+      "problemMatcher": []
+    },
+    {
+      "label": "⚠️ [CLEAN] Hard Reset (Pods + node_modules + Cache)",
+      "type": "shell",
+      "command": "yarn clean:hard",
+      "detail": "Xóa sạch DerivedData, CocoaPods cache, node_modules, Podfile.lock rồi cài lại từ đầu.",
+      "problemMatcher": []
+    },
+    {
+      "label": "⚙️ [TEMPLATE] Init Project (Đổi tên App / Bundle ID)",
+      "type": "shell",
+      "command": "yarn init:project",
+      "detail": "Đổi tên App, Bundle ID, Application ID, Deep Link Scheme và khóa Secure MMKV.",
       "problemMatcher": []
     }
   ],

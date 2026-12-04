@@ -17,6 +17,7 @@ import OfflineBanner from '@/components/portals/OfflineBanner';
 import AppGateOverlay from '@/components/portals/AppGateOverlay';
 import { PermissionModal, setPermissionModalRef } from '@/libs/permissions';
 import logger from '@/utils/logger';
+import { IS_DEV } from '@/env';
 
 type Props = {
   children: ReactNode;
@@ -54,8 +55,8 @@ export default function AppProvider(props: Props) {
           <ErrorBoundary onError={handleRenderError}>
             <I18nextProvider i18n={i18n}>{props.children}</I18nextProvider>
           </ErrorBoundary>
-          {__DEV__ ? <FpsHUD /> : null}
-          {__DEV__ ? <ButtonSwitchTheme /> : null}
+          {__DEV__ || IS_DEV ? <FpsHUD /> : null}
+          {__DEV__ || IS_DEV ? <ButtonSwitchTheme /> : null}
           <OfflineBanner />
           <AppGateOverlay />
           <GlobalLoadingComponent />

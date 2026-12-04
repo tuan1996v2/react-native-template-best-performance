@@ -8814,11 +8814,6 @@ react-native-mmkv@^4.3.2:
   resolved "https://registry.yarnpkg.com/react-native-mmkv/-/react-native-mmkv-4.3.2.tgz#522978d2330932c538cce36093040826870ccb49"
   integrity sha512-49OAyfkg0/TMWiWELZN6VuVQPZPhizwL4DTmp8b7B1md3dB/s3LH3mGfC3T+lp9W0y/rqxZMEnotLFTIbOAenQ==
 
-react-native-nitro-image@^0.15.2:
-  version "0.15.2"
-  resolved "https://registry.yarnpkg.com/react-native-nitro-image/-/react-native-nitro-image-0.15.2.tgz#d7807f4a12ee7ecbc94990b2290d83b16fef9165"
-  integrity sha512-WiaGnORmfNIIqtRJW76TWYNet1YZx1MWDlSOxd0jfcIBN4KjkVVMDVpvO01eCfpxKVG0ez9nA2iLQkPVlGFj+A==
-
 react-native-nitro-modules@^0.37.2:
   version "0.37.2"
   resolved "https://registry.yarnpkg.com/react-native-nitro-modules/-/react-native-nitro-modules-0.37.2.tgz#fa224c44b2e63c6de2ac5db53361c0bed5b4e596"
@@ -8866,21 +8861,6 @@ react-native-video@^7.0.0-rc.0:
   integrity sha512-yByw5CcC4xmWMXCHa/MM7YgU0eIRBhi6BtP4ThqWRKobhaXbUan/JheyUp/YDJSJkzfmHohXQtLbO1a2S4xZYQ==
   dependencies:
     "@videojs/react" "10.0.0-beta.11"
-
-react-native-vision-camera-location@^5.2.5:
-  version "5.2.5"
-  resolved "https://registry.yarnpkg.com/react-native-vision-camera-location/-/react-native-vision-camera-location-5.2.5.tgz#c12668117693ea5fbb3017300e009bd3251e4571"
-  integrity sha512-Cmz2b0FGCZXK89rs9VX1fU/w0wtg/pyhtUdFiFAymt/7T1jQb5cuVwFPNQJvyTHi5WKbfxHJbblzdKEYlTZfhw==
-
-react-native-vision-camera-resizer@^5.2.5:
-  version "5.2.5"
-  resolved "https://registry.yarnpkg.com/react-native-vision-camera-resizer/-/react-native-vision-camera-resizer-5.2.5.tgz#4d8edbd623ed5fae5d9b867b7a3ea1b8d0f0e647"
-  integrity sha512-R5IxyMsJiUs6OEKFCNEBYy+vVALyHqfKf/7OLbLCgjMdW60FKodOxnQBaLicZY1byJdI12zklp3yYzN0aorJbA==
-
-react-native-vision-camera@^5.2.5:
-  version "5.2.5"
-  resolved "https://registry.yarnpkg.com/react-native-vision-camera/-/react-native-vision-camera-5.2.5.tgz#b46b2b2b9082b5f00350f5a8323347bfda1dda23"
-  integrity sha512-gk1Jx3wwdfikkkdqCU/gLE7bqpMTfcEsYoNxIpmG4zOgKhj8bR4hk66jIyeK9ZOou7YqBo95rdm9kvoSD2MwVw==
 
 react-native-worklets@0.14.1:
   version "0.14.1"

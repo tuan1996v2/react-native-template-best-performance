@@ -19,7 +19,9 @@ export const ScanHistory: React.FC<ScanHistoryProps> = ({ scanHistory, onClear }
   return (
     <View style={styles.history}>
       <View style={styles.resultHeader}>
-        <Text style={styles.historyTitle}>{t('qr_scan.history')}</Text>
+        <Text style={styles.historyTitle}>
+          {t('qr_scan.history')} ({scanHistory.length})
+        </Text>
         <TouchableOpacity onPress={onClear}>
           <Text style={styles.clearButton}>{t('qr_scan.clear')}</Text>
         </TouchableOpacity>
