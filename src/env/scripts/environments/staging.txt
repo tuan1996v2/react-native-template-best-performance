@@ -1,0 +1,7 @@
+export const ENV = 'staging';
+export const BASE_URL = 'https://api-staging.example.com';
+export const DOMAIN_IMAGE = 'https://cdn-staging.example.com/files/view?path=';
+
+export const BUILD_NAME = '-staging';
+export const BUILD_VERSION = '1.0.0';
+export const IS_DEV = false;

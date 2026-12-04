@@ -1,14 +1,25 @@
-// src/i18n/index.ts
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import * as RNLocalize from 'react-native-localize';
+import { storage, STORAGE_KEYS } from '@/storage/mmkv';
 import vi from './locales/vi.json';
 import en from './locales/en.json';
-import * as RNLocalize from 'react-native-localize';
 
-export const getDeviceLanguage = () => {
+export type SupportedLanguage = 'vi' | 'en';
+
+export const getDeviceLanguage = (): SupportedLanguage => {
+  const saved = storage.getString(STORAGE_KEYS.LANGUAGE);
+  if (saved === 'vi' || saved === 'en') {
+    return saved;
+  }
   const locales = RNLocalize.getLocales();
-  console.log('getDeviceLanguage', locales);
-  return locales[0]?.languageCode || 'vi';
+  const code = locales[0]?.languageCode;
+  return code === 'en' ? 'en' : 'vi';
+};
+
+export const changeAppLanguage = async (lang: SupportedLanguage): Promise<void> => {
+  storage.setString(STORAGE_KEYS.LANGUAGE, lang);
+  await i18n.changeLanguage(lang);
 };
 
 const resources = {

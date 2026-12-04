@@ -1,5 +1,7 @@
+import { Appearance } from 'react-native';
 import { create } from 'zustand';
-import { Appearance, ColorSchemeName } from 'react-native';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { mmkvStorage, STORAGE_KEYS } from '@/storage/mmkv';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ThemeMode = 'light' | 'dark';
@@ -11,7 +13,7 @@ interface ThemeState {
   setMode: (mode: ThemeMode) => void;
 }
 
-const getInitialMode = (pref: ThemePreference): ThemeMode => {
+const resolveMode = (pref: ThemePreference): ThemeMode => {
   if (pref === 'system') {
     const sys = Appearance.getColorScheme();
     return sys === 'dark' ? 'dark' : 'light';
@@ -19,26 +21,38 @@ const getInitialMode = (pref: ThemePreference): ThemeMode => {
   return pref;
 };
 
-export const useThemeStore = create<ThemeState>((set, get) => {
-  // Listen to OS Appearance changes
-  Appearance.addChangeListener(({ colorScheme }: { colorScheme: ColorSchemeName }) => {
-    if (get().themePreference === 'system') {
-      const newMode = colorScheme === 'dark' ? 'dark' : 'light';
-      if (get().mode !== newMode) {
-        set({ mode: newMode });
-      }
-    }
-  });
+export const useThemeStore = create<ThemeState>()(
+  persist(
+    (set, get) => {
+      Appearance.addChangeListener(({ colorScheme }) => {
+        if (get().themePreference === 'system') {
+          const newMode: ThemeMode = colorScheme === 'dark' ? 'dark' : 'light';
+          if (get().mode !== newMode) {
+            set({ mode: newMode });
+          }
+        }
+      });
 
-  return {
-    themePreference: 'system',
-    mode: getInitialMode('system'),
-    setThemePreference: pref => {
-      const mode = getInitialMode(pref);
-      set({ themePreference: pref, mode });
+      return {
+        themePreference: 'system',
+        mode: resolveMode('system'),
+        setThemePreference: pref => {
+          set({ themePreference: pref, mode: resolveMode(pref) });
+        },
+        setMode: mode => {
+          set({ themePreference: mode, mode });
+        },
+      };
     },
-    setMode: mode => {
-      set({ themePreference: mode, mode });
+    {
+      name: STORAGE_KEYS.THEME,
+      storage: createJSONStorage(() => mmkvStorage),
+      partialize: state => ({ themePreference: state.themePreference }),
+      onRehydrateStorage: () => state => {
+        if (state) {
+          state.mode = resolveMode(state.themePreference);
+        }
+      },
     },
-  };
-});
+  ),
+);

@@ -8,7 +8,7 @@ import AppButton from '@/components/ui/appButton/AppButton';
 import NavigationService from '@/navigation/NavigationService';
 import { useStyles } from '@/theme/useStyles';
 import { useThemeStore } from '@/store/useThemeStore';
-import { ThemeTokens } from '@/theme/Colors';
+import { ThemeTokens, type AppTheme } from '@/theme/Colors';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
 import { GlobalLoading } from '@/store/useLoadingStore';
 import { showPermissionRationale, DEFAULT_RATIONALE_CONFIGS } from '@/libs/permissions';
@@ -26,10 +26,7 @@ interface ComponentItem {
   path: string;
   desc: string;
   badge?: string;
-  renderPreview: (
-    theme: typeof ThemeTokens.light,
-    onAction: (msg: string) => void,
-  ) => React.ReactNode;
+  renderPreview: (theme: AppTheme, onAction: (msg: string) => void) => React.ReactNode;
 }
 
 const ComponentGalleryScreen = () => {

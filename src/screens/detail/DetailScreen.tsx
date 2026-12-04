@@ -2,7 +2,8 @@ import React, { useRef, useCallback, useMemo } from 'react';
 import useRenderLog from '@/hooks/useRenderLog';
 import { View, Text, ScrollView } from 'react-native';
 import AppImage from '@/components/ui/appImage/AppImage';
-import { FlashList } from '@shopify/flash-list';
+import { FlashList, type FlashListRef, type FlashListProps } from '@shopify/flash-list';
+import type { StaticScreenProps } from '@react-navigation/native';
 
 import AppScreen from '@/components/ui/appScreen/AppScreen';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -242,13 +243,15 @@ const HeaderBar = React.memo(({ scrollToTop }: { scrollToTop: () => void }) => {
 const keyExtractor = (item: SocialPost) => item.id;
 
 // ─── MAIN SCREEN ──────────────────────────────────────────────
-const DetailScreen = () => {
+type DetailScreenProps = StaticScreenProps<{ productId?: number } | undefined>;
+
+const DetailScreen: React.FC<DetailScreenProps> = () => {
   useRenderLog('DetailScreen');
   const styles = useStyles(createStyles);
   const mode = useThemeStore(state => state.mode);
   const theme = ThemeTokens[mode];
 
-  const listRef = useRef<FlashList<SocialPost>>(null);
+  const listRef = useRef<FlashListRef<unknown>>(null);
   const insets = useSafeAreaInsets();
 
   // ── Gallery ref (ZERO re-render ─ parent không biết gì về state gallery) ──
@@ -341,9 +344,8 @@ const DetailScreen = () => {
         <AnimatedFlashList
           ref={listRef}
           data={DATA}
-          renderItem={renderItem}
-          keyExtractor={keyExtractor}
-          estimatedItemSize={500}
+          renderItem={renderItem as unknown as FlashListProps<unknown>['renderItem']}
+          keyExtractor={keyExtractor as unknown as FlashListProps<unknown>['keyExtractor']}
           drawDistance={250}
           contentContainerStyle={listContentStyle}
           showsVerticalScrollIndicator={false}

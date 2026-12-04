@@ -8,7 +8,7 @@ on:
 
 jobs:
   ci:
-    name: Lint & Bundle Check
+    name: Typecheck, Lint, Test & Bundle Check
     runs-on: ubuntu-latest
 
     steps:
@@ -24,8 +24,14 @@ jobs:
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Run ESLint
-        run: yarn lint
+      - name: TypeScript Typecheck
+        run: yarn typecheck
+
+      - name: Run ESLint (Zero Warnings)
+        run: yarn lint:check
+
+      - name: Run Unit Tests
+        run: yarn test --ci --watchAll=false
 
       - name: Verify Bundle Compilation (Android)
         run: yarn export-android

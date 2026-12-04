@@ -73,3 +73,14 @@ yarn-error.log
 !.yarn/releases
 !.yarn/sdks
 !.yarn/versions
+
+# Generated / temporary artifacts
+lint_output.txt
+.intlayer/
+package-lock.json
+
+# Firebase secret configs (use *.example templates instead)
+android/app/google-services.json
+ios/GoogleService-Info.plist
+src/env/config/**/google-services.json
+src/env/config/**/GoogleService-Info.plist

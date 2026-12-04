@@ -3,7 +3,8 @@ import { View, Text, Dimensions, StatusBar } from 'react-native';
 import AppImage from '@/components/ui/appImage/AppImage';
 import AppPress from '@/components/ui/appPress/AppPress';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { Carousel, type CarouselRef } from 'react-native-reanimated-carousel';
+import type { StaticScreenProps } from '@react-navigation/native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -16,7 +17,7 @@ import { runOnJS } from 'react-native-reanimated';
 import { useStyles } from '@/theme/useStyles';
 import { createStyles } from './StoryScreen.style';
 
-const { width, height } = Dimensions.get('window');
+const { width } = Dimensions.get('window');
 
 interface Story {
   id: string;
@@ -94,19 +95,17 @@ const StoryItem = ({ story, isActive, onNext, onPrev }: StoryItemProps) => {
   );
 };
 
-type StoryScreenRouteProps = {
-  params: {
-    stories: Story[];
-    initialIndex: number;
-  };
-};
+type StoryScreenProps = StaticScreenProps<{
+  stories: Story[];
+  initialIndex: number;
+}>;
 
-const StoryScreen = ({ route }: { route: StoryScreenRouteProps }) => {
+const StoryScreen = ({ route }: StoryScreenProps) => {
   const styles = useStyles(createStyles);
   const { stories, initialIndex } = route.params;
   const [index, setIndex] = useState(initialIndex || 0);
   const insets = useSafeAreaInsets();
-  const carouselRef = useRef<ICarouselInstance>(null);
+  const carouselRef = useRef<CarouselRef>(null);
 
   const handleNext = useCallback(() => {
     if (index < stories.length - 1) {
@@ -128,12 +127,12 @@ const StoryScreen = ({ route }: { route: StoryScreenRouteProps }) => {
       <Carousel
         ref={carouselRef}
         loop={false}
-        width={width}
-        height={height}
+        itemSize={width}
+        style={styles.root}
         data={stories}
         defaultIndex={initialIndex}
         onSnapToItem={setIndex}
-        renderItem={({ item, index: i }: { item: Story; index: number }) => (
+        renderItem={({ item, index: i }) => (
           <StoryItem story={item} isActive={index === i} onNext={handleNext} onPrev={handlePrev} />
         )}
       />

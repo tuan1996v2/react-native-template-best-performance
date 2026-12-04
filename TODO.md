@@ -27,63 +27,62 @@
 
 ---
 
-## 🔥 2. Nợ kỹ thuật & Bug lõi (Phase P0 — Ưu tiên xử lý ngay tiếp theo)
+## ✅ 2. Nợ kỹ thuật & Bug lõi (Phase P0 — Đã hoàn thành)
 
 ### A. TypeScript, Lint & Testing Quality Gate
-- [ ] Fix sạch toàn bộ lỗi `npx tsc --noEmit` (strict TypeScript API mặc định trên RN 0.88):
-  - `src/navigation/AppNavigation.tsx` & `src/navigation/NavigationService.ts` (khai báo param types chuẩn, hết lỗi `TS2345`).
-  - `src/components/ui/appTextInput/AppTextInput.tsx` (`StyleSheet.create`), `AppInputSearch.tsx` (thiếu import `IconSearch`/`IconClose`, sai kiểu `onSubmitEditing`).
-  - `src/components/ui/iconButton/IconButton.tsx` (sai đường dẫn `./BlurContainer` → `../blurContainer/BlurContainer`).
-  - `src/components/ui/recordingTimer/RecordingTimer.tsx` & `src/components/ui/toast/ChatToastContainer.tsx`.
-  - Các màn hình `DetailScreen`, `CameraScreen`, `ChatDemoScreen`, `ChatRoomScreen`, `ChatSimulatorScreen`, `ComponentGalleryScreen`, `HomeScreen`.
-- [ ] Cấu hình `jest.setup.ts` mock các native modules (`react-native-keyboard-controller`, `reanimated`, `gesture-handler`, `mmkv` dùng `createMockMMKV`, `expo-*`, `firebase`) để `yarn test` pass 100%.
-- [ ] Bổ sung `npx tsc --noEmit`, `yarn lint:check`, và `yarn test` vào `.github/workflows/ci.yml` (hiện CI đang bỏ lọt lỗi TS và không chạy test).
-- [ ] Bật rule `simple-import-sort` trong `eslint.config.mjs` (đã cài plugin nhưng chưa cấu hình).
+- [x] Fix sạch toàn bộ lỗi `npx tsc --noEmit` (strict TypeScript API mặc định trên RN 0.88 — 0 errors trên toàn bộ repo):
+  - `src/navigation/AppNavigation.tsx` & `src/navigation/NavigationService.ts` (khai báo param types chuẩn + `initialRouteName: 'HomeScreen'`, `useMemo` cho `navTheme`).
+  - `src/components/ui/appTextInput/AppTextInput.tsx` (`StyleSheet.create`), `AppInputSearch.tsx` (import `IconSearch`/`IconClose`, fix `onPressSearch` & `DimensionValue`).
+  - `src/components/ui/iconButton/IconButton.tsx` (fix đường dẫn `../blurContainer/BlurContainer`).
+  - `src/components/ui/recordingTimer/RecordingTimer.tsx`, `ChatToastContainer.tsx`, `ChatMessage.tsx`, `Message.tsx`, `OTP/*`, `SuperBanner.tsx` (Carousel v5), `SuperGallery.tsx` (GestureViewer v3), thay `StyleSheet.absoluteFillObject` → `StyleSheet.absoluteFill`.
+  - Các màn hình `DetailScreen`, `StoryScreen`, `CameraScreen`, `PhotoScreen`, `VideoScreen`, `ChatDemoScreen`, `ChatRoomScreen`, `ChatSimulatorScreen`, `ComponentGalleryScreen`, `NetworkSimulatorScreen`, `QrScanScreen`, `SwipeableScreen`, `HomeScreen`.
+- [x] Cấu hình `jest.setup.js` & `jest.config.js` mock các native modules + bổ sung unit test (`useLoadingStore.test.ts`, `Responsive.test.ts`).
+- [x] Bổ sung `yarn typecheck`, `yarn lint:check`, và `yarn test --ci` vào `.github/workflows/ci.yml`.
+- [ ] *(Tùy chọn)* Bật rule `simple-import-sort` trong `eslint.config.mjs` (để sau để tránh diff format lan rộng sang hàng trăm file cũ).
 
 ### B. Bug hiệu năng & kiến trúc lõi
-- [ ] **`FpsHUD.tsx` chạy `useFrameCallback` ngay cả ở Production:** Di chuyển guard `__DEV__` lên `AppProvider.tsx` (`{__DEV__ && <FpsHUD />}`), bỏ `<GestureHandlerRootView>` lồng thừa trong `FpsHUD`, thay `Clipboard` deprecated từ `'react-native'`.
-- [ ] **Trùng `<KeyboardProvider>`:** Xóa `<KeyboardProvider>` thừa ở `App.tsx` (đã bọc trong `AppProvider.tsx`).
-- [ ] **`AppProvider.tsx`:** Xóa `LogBox.ignoreAllLogs(true)` (che giấu warning quan trọng); chỉ mount `<ButtonSwitchTheme />` ở `__DEV__` (không đè UI production).
-- [ ] **`Responsive.ts` double-scale font:** Bỏ `* PixelRatio.getFontScale()` trong `fs()` (vì `<Text>` của RN đã tự nhân `fontScale`, nhân thêm sẽ vỡ layout khi user bật cỡ chữ lớn).
-- [ ] **`useStyles.ts` gọi `StyleSheet.create` 2 lần:** Bỏ bọc `StyleSheet.create` thừa ở `useStyles.ts` (đã gọi trong từng file `*.styles.ts`).
-- [ ] **`AppTextInput.tsx` stale closure:** Bỏ custom `arePropsEqual` đang bỏ qua `onChangeText` / `label` / `placeholder`.
-- [ ] **`Countdown.tsx`:** Không đọc `timeString.value` trong lúc render (`defaultValue`), bỏ `'worklet'` vô nghĩa trong `setInterval`.
-- [ ] **`useLoadingStore.ts`:** Chuyển từ boolean `isLoading` sang ref-counter `loadingCount` để không tắt sớm khi nhiều API chạy song song.
-- [ ] **`fcmService.ts`:** Đưa background message handler lên top-level `index.js`, lazy-init `getMessaging()`, trả về hàm `unsubscribe` cleanup, bỏ điều hướng tới `'NotificationScreen'` không tồn tại.
-- [ ] **`scripts/genScreen.js`:** Sửa lỗi chèn route mới lên **đầu** `MainStack` (cướp trang chủ) và bỏ prop `isPaddingBottom` không tồn tại trên `AppScreen`.
+- [x] **`FpsHUD.tsx` chạy `useFrameCallback` ngay cả ở Production:** Di chuyển guard `__DEV__` lên `AppProvider.tsx` (`{__DEV__ ? <FpsHUD /> : null}`), bỏ `<GestureHandlerRootView>` lồng thừa, thay `Clipboard` deprecated bằng `copyToClipboard`.
+- [x] **Trùng `<KeyboardProvider>`:** Xóa `<KeyboardProvider>` thừa ở `App.tsx`.
+- [x] **`AppProvider.tsx`:** Xóa `LogBox.ignoreAllLogs(true)`, bỏ `StatusBar.setTranslucent/setBackgroundColor` deprecated; chỉ mount `<ButtonSwitchTheme />` ở `__DEV__`; cleanup `setupFCM()` khi unmount.
+- [x] **`Responsive.ts` double-scale font:** Bỏ `* PixelRatio.getFontScale()` trong `fs()` (kèm unit test kiểm chứng).
+- [x] **`useStyles.ts` gọi `StyleSheet.create` 2 lần:** Bỏ bọc `StyleSheet.create` thừa ở `useStyles.ts`.
+- [x] **`AppTextInput.tsx` stale closure:** Gỡ `arePropsEqual` bỏ qua `onChangeText` / `label` / `placeholder`.
+- [x] **`Countdown.tsx`:** Không đọc `timeString.value` trong lúc render (`defaultValue`), bỏ `'worklet'` / `runOnJS` thừa trong `setInterval`.
+- [x] **`useLoadingStore.ts`:** Chuyển từ boolean `isLoading` sang ref-counter `loadingCount` (kèm unit test kiểm chứng).
+- [x] **`fcmService.ts`:** Đưa background message handler lên top-level `index.js` (`registerFCMBackgroundHandler()`), lazy-init `getMessaging()`, trả về hàm `unsubscribe` cleanup.
+- [x] **`scripts/genScreen.js`:** Chèn route mới vào **cuối** `MainStack` và bỏ prop `isPaddingBottom` không tồn tại trên `AppScreen`.
 
 ### C. Vệ sinh Repo & Bảo mật
-- [ ] Xóa các file rác đang được tracked: `package-lock.json` (trùng với `yarn.lock`), `lint_output.txt`, `.intlayer/`, `src/components/ui/OTP/demo.gif`.
-- [ ] Dọn tên/URL dự án cũ trong `package.json` (`Mandala-Purchasing`, `mandalapurchasing.xcworkspace`) và `src/env/scripts/environments/` (`10.0.0.80`, `fourier.group`, `vinnet.vn`); sửa `production.txt` về `ENV = 'production'` + thêm dấu `;`.
-- [ ] Chuyển `google-services.json` và `GoogleService-Info.plist` thành file `.example` + thêm file thật vào `.gitignore`.
-- [ ] Gỡ bỏ toàn bộ ký tự emoji khỏi `src/i18n/locales/vi.json` & `en.json` (tuân thủ quy tắc chống lỗi font `?` trên Android).
-- [ ] Di chuyển `src/components/ui/appTextInput/TmpMultiInput.tsx` về đúng thư mục `src/screens/`.
+- [x] Xóa các file rác: `package-lock.json`, `lint_output.txt`, `.intlayer/`, `src/components/ui/OTP/demo.gif`.
+- [x] Dọn tên/URL dự án cũ trong `package.json` (`Template-$DATE.apk`, `ios/template.xcworkspace`) và `src/env/scripts/environments/` (`api-dev.example.com` / `api.example.com`, sửa `production.txt` chuẩn `ENV = 'production'` + `;`).
+- [x] Tạo mẫu `.example` cho `google-services.json` & `GoogleService-Info.plist`, thêm file thật vào `.gitignore` và gỡ khỏi git tracking.
+- [x] Gỡ bỏ toàn bộ ký tự emoji khỏi `src/i18n/locales/vi.json` & `en.json`, bổ sung key `common.back`.
+- [x] Di chuyển `TmpMultiInput.tsx` + `validate.ts` về `src/screens/register/RegisterScreen.tsx`.
 
 ---
 
-## ⚡ 3. Phase P1 — Tối Ưu Hiệu Năng Tối Đa
+## ✅ 3. Phase P1 — Tối Ưu Hiệu Năng Tối Đa (Đã hoàn thành)
 
-- [ ] **Kích hoạt MMKV v4 Nitro (`src/storage/mmkv.ts`):** Dùng `createMMKV()` + Zustand `StateStorage` persist đồng bộ cho `useThemeStore`, ngôn ngữ `i18n` (nhớ lựa chọn khi mở lại app), và `useAuthStore`.
-- [ ] **React Compiler (React 19) + Strip `console.log`:** Bật `babel-plugin-react-compiler` trong `babel.config.js`, thêm `babel-plugin-transform-remove-console` cho production, tạo `src/utils/logger.ts`.
-- [ ] **Tối ưu Android/iOS Release Build:**
-  - Bật `enableProguardInReleaseBuilds = true` & `shrinkResources true` trong `android/app/build.gradle`, cấu hình release signing qua env/keystore properties.
-  - Mở lại đầy đủ ABIs cho debug (`armeabi-v7a,arm64-v8a,x86,x86_64`) trong `android/gradle.properties` để không crash emulator x86_64.
+- [x] **Kích hoạt MMKV v4 Nitro (`src/storage/mmkv.ts`):** Dùng `createMMKV()` + Zustand `StateStorage` persist đồng bộ cho `useThemeStore`, ngôn ngữ `i18n` (`changeAppLanguage`), và `useAuthStore`.
+- [x] **React Compiler (React 19) + Strip `console.log`:** Bật `babel-plugin-react-compiler@1.0.0` trong `babel.config.js`, thêm `babel-plugin-transform-remove-console` cho production, tạo `src/utils/logger.ts`.
+- [x] **Tối ưu Android/iOS Release Build:**
+  - Bật `enableProguardInReleaseBuilds = true` & `shrinkResources true` trong `android/app/build.gradle`, bổ sung ProGuard/R8 rules (`proguard-rules.pro`) và cấu hình release signing qua `gradle.properties`/env.
+  - Mở lại đầy đủ ABIs (`armeabi-v7a,arm64-v8a,x86,x86_64`) trong `android/gradle.properties`.
   - Thêm `android:maxSdkVersion="32"` cho `READ_EXTERNAL_STORAGE` / `WRITE_EXTERNAL_STORAGE` trong `AndroidManifest.xml`.
-- [ ] **Responsive động:** Thêm hook `useResponsive()` lắng nghe `useWindowDimensions()` cho tablet/foldable/xoay màn hình.
+- [x] **Responsive động:** Thêm hook `useResponsive()` lắng nghe `useWindowDimensions()` trong `src/theme/Responsive.ts`.
 
 ---
 
-## 🏗️ 4. Phase P2 — Chuẩn Hóa Production Starter Template & Modular CLI
+## ✅ 4. Phase P2 — Chuẩn Hóa Production Starter Template & Modular CLI (Đã hoàn thành)
 
-- [ ] **Network & Server State Layer:**
-  - Hoàn thiện `src/api/apiClient.ts`: gắn `baseURL` từ env, đính `Authorization: Bearer`, xử lý **401 Refresh Token Queue**, chuẩn hóa `ApiError`.
-  - Tích hợp `@tanstack/react-query` (kèm focus & online manager).
-  - Viết hoàn chỉnh `src/api/endpoints.ts`, `src/utils/formatters.ts`, `src/utils/validators.ts` + unit tests.
-- [ ] **Navigation & Auth Flow:**
-  - Tách `src/navigation/types.ts` (phá bỏ vòng phụ thuộc 3 chiều `AppNavigation ↔ NavigationService ↔ useNavigationStore`).
-  - Bổ sung mẫu `AuthStack` ↔ `MainTabs` + `linking.ts` (Deep Link / Universal Link), `useMemo` cho `navTheme`.
-- [ ] **Multi-env Cross-Platform:**
-  - Thay `build.sh` (macOS-only, làm bẩn git) bằng Android `productFlavors` (`dev` với suffix `.dev`, `staging`, `prod`) + iOS `.xcconfig` / Schemes để cài song song nhiều môi trường trên cùng 1 máy.
-- [ ] **Hệ thống Gắn/Gỡ Module tùy chọn (`yarn modules:prune`):**
-  - Tạo `scripts/modules.manifest.json` + `scripts/pruneModules.js` cho phép giữ 100% tính năng khi clone (`camera`, `qr-scan`, `video`, `chat-demo`, `social-feed`, `otp`, `swipeable`, `firebase-fcm`), nhưng gỡ gọn từng module (code, route, card, package, permission, i18n) chỉ bằng 1 lệnh khi bắt đầu dự án mới.
-- [ ] **Template Bootstrap:** Thêm `template.config.js` / script `yarn init:project` để đổi tên App, Bundle ID, Package Name tự động.
+- [x] **Network & Utilities Layer:**
+  - Hoàn thiện `src/api/apiClient.ts`: gắn `baseURL` từ env, đính `Authorization: Bearer`, xử lý **401 Refresh Token Queue**, chuẩn hóa `ApiError`, chỉ gắn `RequestsInspector` ở `__DEV__`.
+  - Viết hoàn chỉnh `src/api/endpoints.ts`, `src/utils/formatters.ts`, `src/utils/validators.ts` kèm unit tests (`apiClient.test.ts`, `storageAndAuth.test.ts`, `utils.test.ts`). *(Giữ gọn nhẹ thuần Axios + Zustand + MMKV, không cài TanStack Query.)*
+- [x] **Navigation & Deep Linking:**
+  - Tách `src/navigation/types.ts` (phá bỏ hoàn toàn vòng phụ thuộc 3 chiều `AppNavigation ↔ NavigationService ↔ useNavigationStore`).
+  - Bổ sung `src/navigation/linking.ts` (Deep Link / Universal Link), `useMemo` cho `navTheme`, `NavigationService.reset`.
+- [x] **Multi-env Cross-Platform:**
+  - Thêm Android `productFlavors` (`dev` với suffix `.dev` & `usesCleartextTraffic=true`, `staging`, `prod`), iOS `ios/Config/{Dev,Staging,Prod}.xcconfig`, và script đa HĐH `scripts/switchEnv.js` thay thế `build.sh` trong `package.json`.
+- [x] **Hệ thống Gắn/Gỡ Module tùy chọn (`yarn modules:list` / `yarn modules:prune`):**
+  - Tạo `scripts/modules.manifest.json` + `scripts/pruneModules.js` hỗ trợ `--list`, `--remove=...`, `--core-only`, `--dry-run`.
+- [x] **Template Bootstrap:** Thêm `template.config.js` và CLI `scripts/initProject.js` (`yarn init:project`) đổi tên App, Bundle ID, Application ID, Deep Link Scheme tự động.

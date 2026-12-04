@@ -2,7 +2,6 @@ import React, { memo, useCallback, useImperativeHandle, useRef, useState, forwar
 import useRenderLog from '@/hooks/useRenderLog';
 import { StyleSheet, View, TouchableOpacity, Text, Image } from 'react-native';
 import { GestureViewer, useGestureViewerState } from 'react-native-gesture-image-viewer';
-import { ScrollView } from 'react-native-gesture-handler';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 // ─── IMPERATIVE HANDLE TYPE ───────────────────────────────────
@@ -13,7 +12,7 @@ export interface SuperGalleryRef {
 
 // ─── SUB-COMPONENT (memo → không bao giờ re-render khi swipe) ─
 const GalleryImage = memo(({ uri }: { uri: string }) => (
-  <Image source={{ uri }} style={StyleSheet.absoluteFillObject} resizeMode="contain" />
+  <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" />
 ));
 
 // ─── COUNTER (tách riêng — chỉ nó re-render khi swipe) ───────
@@ -87,14 +86,12 @@ const SuperGallery = forwardRef<SuperGalleryRef>((_, ref) => {
   const { images, initialIndex } = dataRef.current;
 
   return (
-    <Animated.View
-      style={[StyleSheet.absoluteFillObject, styles.container, animatedContainerStyle]}>
+    <Animated.View style={[StyleSheet.absoluteFill, styles.container, animatedContainerStyle]}>
       <GestureViewer
         data={images}
         initialIndex={initialIndex}
         onDismiss={handleDismiss}
         renderItem={renderItem}
-        ListComponent={ScrollView}
         backdropStyle={styles.backdrop}
         containerStyle={styles.viewerContainer}
         maxZoomScale={5}

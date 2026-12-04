@@ -36,7 +36,7 @@ export function CameraScreen() {
   const isRecordingSV = useSharedValue(false);
   const isRecordingRef = useRef(false);
   const recordingTime = useSharedValue(0);
-  const timerRef = useRef<NodeJS.Timeout>();
+  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   // Thumbnail ref — updates thumbnail without re-rendering CameraScreen
   const thumbnailRef = useRef<LastMediaThumbnailRef>(null);
@@ -225,7 +225,7 @@ export function CameraScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      <StatusBar barStyle="light-content" />
 
       {/* Camera Preview */}
       {isScreenFocused && (
@@ -233,9 +233,6 @@ export function CameraScreen() {
           isActive={isAppActive}
           device={device}
           outputs={outputs}
-          photo={true}
-          video={true}
-          audio={microphone.hasPermission}
           mirrorMode={device.position === 'front' ? 'on' : 'off'}
           onError={error => console.error('Camera error:', error)}
         />
@@ -296,7 +293,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     justifyContent: 'space-between',
   },
   topBar: {

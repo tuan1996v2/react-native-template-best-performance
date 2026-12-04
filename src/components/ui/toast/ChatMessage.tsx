@@ -1,5 +1,5 @@
 import React, { forwardRef, useImperativeHandle, memo } from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -133,7 +133,7 @@ const ChatMessage = memo(
       () =>
         ({
           text: message.value,
-        } as unknown as TextInput['props']),
+        } as unknown as TextInputProps),
     );
 
     const indicatorAnimatedProps = useAnimatedProps(() => {
@@ -144,7 +144,7 @@ const ChatMessage = memo(
       }
       return {
         text: label,
-      } as unknown as TextInput['props'];
+      } as unknown as TextInputProps;
     });
 
     return (

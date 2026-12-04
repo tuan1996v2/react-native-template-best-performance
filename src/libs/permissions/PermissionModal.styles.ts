@@ -5,7 +5,7 @@ import { s, vs, ms, fs } from '@/theme/Responsive';
 export const createStyles = (theme: AppTheme) =>
   StyleSheet.create({
     backdrop: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: 'rgba(0, 0, 0, 0.55)',
       justifyContent: 'flex-end',
       zIndex: 99990,

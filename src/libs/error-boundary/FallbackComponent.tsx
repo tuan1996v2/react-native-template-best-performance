@@ -1,5 +1,7 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, SafeAreaView, Clipboard } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { copyToClipboard } from '@/libs/requests-inspector';
 import { useStyles } from '@/theme/useStyles';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
@@ -21,9 +23,7 @@ const FallbackComponent: React.FC<FallbackProps> = ({ error, resetError, stackTr
     const errorDetails = `[CRASH REPORT]\nError: ${error.name}: ${error.message}\n\nStack:\n${
       stackTrace || error.stack || 'No stack trace available'
     }`;
-    if (Clipboard && typeof Clipboard.setString === 'function') {
-      Clipboard.setString(errorDetails);
-    }
+    copyToClipboard(errorDetails);
     toast.success('Đã sao chép chi tiết lỗi vào bộ nhớ tạm!');
   }, [error, stackTrace]);
 

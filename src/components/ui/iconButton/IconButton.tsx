@@ -1,6 +1,6 @@
 import type React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { BlurContainer, type BlurContainerProps } from './BlurContainer';
+import { BlurContainer, type BlurContainerProps } from '../blurContainer/BlurContainer';
 
 interface Props extends BlurContainerProps {
   onPress: () => void;

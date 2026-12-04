@@ -1,10 +1,26 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /usr/local/Cellar/android-sdk/24.3.3/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Production R8 / ProGuard rules for React Native 0.88 + Nitro Modules + Expo SDK 58
 
-# Add any project specific keep options here:
+# React Native & Hermes
+-keep class com.facebook.hermes.unicode.** { *; }
+-keep class com.facebook.jni.** { *; }
+-keep class com.facebook.react.turbomodule.** { *; }
+
+# Reanimated 4 & Worklets
+-keep class com.swmansion.reanimated.** { *; }
+-keep class com.swmansion.worklets.** { *; }
+
+# Nitro Modules (MMKV v4, VisionCamera v5, RN Video v7)
+-keep class com.margelo.nitro.** { *; }
+-keep @androidx.annotation.Keep class * { *; }
+-keep @com.facebook.proguard.annotations.DoNotStrip class * { *; }
+-keepclassmembers class * {
+    @com.facebook.proguard.annotations.DoNotStrip *;
+}
+
+# Expo Modules Core
+-keep class expo.modules.** { *; }
+
+# Firebase & OkHttp
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-keepattributes Signature,InnerClasses,EnclosingMethod

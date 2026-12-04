@@ -2,7 +2,7 @@
 import React, { memo, useCallback, useMemo } from 'react';
 import useRenderLog from '@/hooks/useRenderLog';
 import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
-import Carousel from 'react-native-reanimated-carousel';
+import { Carousel } from 'react-native-reanimated-carousel';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -64,11 +64,7 @@ const BannerSlide = memo(({ item }: { item: BannerItem; height: number }) => {
   const styles = useStyles(createStyles);
   return (
     <AppPress style={styles.slideContainer}>
-      <Image
-        source={{ uri: item.imageUrl }}
-        style={StyleSheet.absoluteFillObject}
-        resizeMode="cover"
-      />
+      <Image source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
       {item.title && (
         <View style={styles.overlayGradient}>
           <Text style={styles.slideTitle} numberOfLines={1}>
@@ -111,11 +107,18 @@ const SuperBanner = ({ data, height = PAGE_WIDTH / 2.2 }: SuperBannerProps) => {
   );
 
   const containerStyle = useMemo(() => ({ height: height + vs(24) }), [height]);
-
-  const onProgressChange = useCallback((_: number, absoluteProgress: number) => {
-    progressValue.value = absoluteProgress;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const carouselStyle = useMemo(
+    () => [styles.carousel, { width: PAGE_WIDTH - s(32), height }],
+    [styles.carousel, height],
+  );
+  const carouselLayout = useMemo(
+    () => ({
+      type: 'parallax' as const,
+      scale: 0.9,
+      offset: s(50),
+    }),
+    [],
+  );
 
   return (
     <View style={containerStyle}>
@@ -123,20 +126,13 @@ const SuperBanner = ({ data, height = PAGE_WIDTH / 2.2 }: SuperBannerProps) => {
         <Animated.View style={[styles.carouselWrapper, animatedScaleStyle]}>
           <Carousel
             loop
-            width={PAGE_WIDTH - s(32)}
-            height={height}
-            style={styles.carousel}
-            autoPlay
-            autoPlayInterval={3500}
-            scrollAnimationDuration={800}
+            itemSize={PAGE_WIDTH - s(32)}
+            style={carouselStyle}
+            autoplay
+            autoplayInterval={3500}
             data={data}
-            onProgressChange={onProgressChange}
-            mode="parallax"
-            modeConfig={{
-              parallaxScrollingScale: 0.9,
-              parallaxScrollingOffset: s(50),
-              parallaxAdjacentItemScale: 0.78,
-            }}
+            progress={progressValue}
+            layout={carouselLayout}
             renderItem={renderItem}
           />
         </Animated.View>

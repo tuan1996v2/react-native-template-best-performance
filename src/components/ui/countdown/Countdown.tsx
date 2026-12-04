@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, memo } from 'react';
+import React, { useEffect, useMemo, useRef, memo } from 'react';
 import {
   StyleSheet,
   TextInput,
+  TextInputProps,
   View,
   AppState,
   AppStateStatus,
@@ -17,9 +18,17 @@ import Animated, {
 import { AppTheme } from '@/theme/Colors';
 import { useStyles } from '@/theme/useStyles';
 import { fs, s } from '@/theme/Responsive';
-import { runOnJS } from 'react-native-worklets';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
+
+const formatDuration = (seconds: number, prefix: string, suffix: string) => {
+  const safeTime = Math.max(0, seconds);
+  const minutes = Math.floor(safeTime / 60);
+  const remSeconds = Math.floor(safeTime % 60);
+  const mStr = minutes < 10 ? `0${minutes}` : `${minutes}`;
+  const sStr = remSeconds < 10 ? `0${remSeconds}` : `${remSeconds}`;
+  return `${prefix}${mStr}:${sStr}${suffix}`;
+};
 
 const createStyles = (theme: AppTheme) =>
   StyleSheet.create({
@@ -33,9 +42,9 @@ const createStyles = (theme: AppTheme) =>
       color: theme.text,
       textAlign: 'center',
       paddingVertical: 0,
-      paddingHorizontal: s(4), // Thêm padding ngang để tránh mất ký tự
+      paddingHorizontal: s(4),
       includeFontPadding: false,
-      minWidth: s(60), // Đảm bảo đủ chiều rộng cho mm:ss
+      minWidth: s(60),
     },
   });
 
@@ -53,7 +62,11 @@ const Countdown = memo(
     const styles = useStyles(createStyles);
     const endTime = useSharedValue(Date.now() + initialSeconds * 1000);
     const remainingTime = useSharedValue(initialSeconds);
-    const appState = useRef(AppState.currentState);
+    const appState = useRef<string | null | undefined>(AppState.currentState);
+    const initialDisplay = useMemo(
+      () => formatDuration(initialSeconds, prefix, suffix),
+      [initialSeconds, prefix, suffix],
+    );
 
     const timeString = useDerivedValue(() => {
       const time = Math.max(0, remainingTime.value);
@@ -70,31 +83,28 @@ const Countdown = memo(
       () =>
         ({
           text: timeString.value,
-        } as unknown as TextInput['props']),
+        } as unknown as TextInputProps),
     );
 
     useEffect(() => {
-      let interval: NodeJS.Timeout;
+      const interval = setInterval(() => {
+        const now = Date.now();
+        const diff = Math.max(0, Math.floor((endTime.value - now) / 1000));
 
-      const startTimer = () => {
-        interval = setInterval(() => {
-          'worklet';
-          const now = Date.now();
-          const diff = Math.max(0, Math.floor((endTime.value - now) / 1000));
+        remainingTime.value = diff;
 
-          remainingTime.value = diff;
-
-          if (diff <= 0) {
-            clearInterval(interval);
-            if (onFinished) runOnJS(onFinished)();
-          }
-        }, 1000);
-      };
-
-      startTimer();
+        if (diff <= 0) {
+          clearInterval(interval);
+          onFinished?.();
+        }
+      }, 1000);
 
       const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
-        if (appState.current.match(/inactive|background/) && nextAppState === 'active') {
+        if (
+          appState.current &&
+          /inactive|background/.test(appState.current) &&
+          nextAppState === 'active'
+        ) {
           const now = Date.now();
           remainingTime.value = Math.max(0, Math.floor((endTime.value - now) / 1000));
         }
@@ -116,7 +126,7 @@ const Countdown = memo(
           spellCheck={false}
           style={[styles.timerText, textStyle]}
           animatedProps={animatedProps}
-          defaultValue={timeString.value}
+          defaultValue={initialDisplay}
           pointerEvents="none"
         />
       </View>

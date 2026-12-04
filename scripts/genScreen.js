@@ -167,7 +167,7 @@ const ${screenName}: React.FC = () => {
   }, []);
 
   return (
-    <AppScreen isPaddingBottom style={styles.container}>
+    <AppScreen style={styles.container}>
       <View style={styles.content}>
         <View style={styles.card}>
           <Text style={styles.title}>{t('${snakeKey}.title', { defaultValue: '${displayName}' })}</Text>
@@ -219,13 +219,33 @@ export default memo(${screenName});
         navContent.slice(endOfLastImport + 1);
     }
 
-    // Add route to MainStack
-    const mainStackTarget = 'const MainStack = {';
-    if (navContent.includes(mainStackTarget) && !navContent.includes(`${screenName}: {`)) {
+    // Add route to the END of MainStack so HomeScreen remains the initial route
+    const mainStackEndMarker = '};';
+    const mainStackStart = navContent.indexOf('const MainStack = {');
+    const mainStackEnd =
+      mainStackStart !== -1 ? navContent.indexOf(mainStackEndMarker, mainStackStart) : -1;
+    if (mainStackEnd !== -1 && !navContent.includes(`${screenName}: {`)) {
       const routeConfig = `  ${screenName}: {\n    screen: ${screenName},\n    options: { title: '${displayName}', headerShown: true },\n  },\n`;
-      navContent = navContent.replace(mainStackTarget, `${mainStackTarget}\n${routeConfig}`);
+      navContent = navContent.slice(0, mainStackEnd) + routeConfig + navContent.slice(mainStackEnd);
       fs.writeFileSync(navPath, navContent, 'utf8');
       console.log(`  ✅ Đã đăng ký route vào: src/navigation/AppNavigation.tsx`);
+    }
+  }
+
+  // 3b. Đăng ký type route vào src/navigation/types.ts
+  const navTypesPath = path.join(ROOT_DIR, 'src', 'navigation', 'types.ts');
+  if (fs.existsSync(navTypesPath)) {
+    let typesContent = fs.readFileSync(navTypesPath, 'utf8');
+    const endMarker = '};';
+    const startIdx = typesContent.indexOf('export type RootStackParamList = {');
+    const endIdx = startIdx !== -1 ? typesContent.indexOf(endMarker, startIdx) : -1;
+    if (endIdx !== -1 && !typesContent.includes(`${screenName}:`)) {
+      typesContent =
+        typesContent.slice(0, endIdx) +
+        `  ${screenName}: undefined;\n` +
+        typesContent.slice(endIdx);
+      fs.writeFileSync(navTypesPath, typesContent, 'utf8');
+      console.log(`  ✅ Đã đăng ký type vào: src/navigation/types.ts`);
     }
   }
 

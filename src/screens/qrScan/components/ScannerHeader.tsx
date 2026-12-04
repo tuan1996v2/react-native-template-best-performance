@@ -16,7 +16,7 @@ export const ScannerHeader: React.FC<ScannerHeaderProps> = ({ isScanning }) => {
 
   return (
     <>
-      <StatusBar backgroundColor="#4F46E5" barStyle="light-content" translucent />
+      <StatusBar barStyle="light-content" />
       <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <Text style={styles.headerTitle}>{t('qr_scan.title')}</Text>
         <View style={styles.headerSubtitle}>

@@ -2,12 +2,12 @@ import React from 'react';
 import { ScrollView } from 'react-native';
 import { useForm, Controller, ControllerRenderProps } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import AppTextInput from './AppTextInput';
-import { RegisterFormValues, registerSchema } from './validate';
-import AppScreen from '../appScreen/AppScreen';
+import AppTextInput from '@/components/ui/appTextInput/AppTextInput';
+import { createStyles } from '@/components/ui/appTextInput/AppTextInput.style';
+import AppScreen from '@/components/ui/appScreen/AppScreen';
+import AppButton from '@/components/ui/appButton/AppButton';
 import { useStyles } from '@/theme/useStyles';
-import AppButton from '../appButton/AppButton';
-import { createStyles } from './AppTextInput.style';
+import { RegisterFormValues, registerSchema } from './validate';
 
 export default function RegisterScreen() {
   const styles = useStyles(createStyles);
@@ -17,8 +17,6 @@ export default function RegisterScreen() {
     formState: { errors },
   } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
-    // Tối ưu hiệu năng: Chỉ validate khi người dùng rời khỏi ô input (blur)
-    // Tránh việc chạy Regex nặng trên mỗi ký tự được gõ
     mode: 'onBlur',
     defaultValues: {
       fullName: '',
@@ -30,8 +28,9 @@ export default function RegisterScreen() {
   });
 
   const onSubmit = (data: RegisterFormValues) => {
-    // Chỉ chạy vào đây khi TOÀN BỘ 20 fields đã hợp lệ
-    console.log('Dữ liệu hợp lệ chuẩn sàng để gọi API:', data);
+    if (__DEV__) {
+      console.log('Dữ liệu hợp lệ chuẩn sàng để gọi API:', data);
+    }
   };
 
   return (
@@ -53,7 +52,7 @@ export default function RegisterScreen() {
               required
               value={value}
               onChangeText={onChange}
-              onBlur={onBlur} // Quan trọng để trigger mode: 'onBlur'
+              onBlur={onBlur}
               error={errors.fullName?.message}
               placeholder="Nhập họ và tên"
             />
@@ -146,7 +145,6 @@ export default function RegisterScreen() {
           )}
         />
 
-        {/* Nút Đăng ký */}
         <AppButton style={styles.btnSubmit} onPress={handleSubmit(onSubmit)}>
           Đăng Ký Tài Khoản
         </AppButton>

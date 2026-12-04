@@ -5,7 +5,7 @@ description: Use when developing, maintaining, refactoring, or adding features, 
 
 # React Native Best Performance Template Development Guide
 
-Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/UX và quy chuẩn kỹ thuật cho dự án **`react-native-template-best-performance`** (React Native 0.84+, React 19, TypeScript Strict Mode, Zustand 5, Reanimated 4, FlashList 2).
+Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/UX và quy chuẩn kỹ thuật cho dự án **`react-native-template-best-performance`** (React Native 0.88.1, React 19.3 + React Compiler, Expo Modules SDK 58, TypeScript Strict Mode, Zustand 5 + MMKV v4, Reanimated 4.8, FlashList 2).
 
 **REQUIRED BACKGROUND:** Trước khi bắt đầu BẤT KỲ tác vụ nào trong dự án này, bạn **BẮT BUỘC** phải đọc và tuân thủ 2 skill sau:
 1. **`using-superpowers`** — Quy tắc tìm và kích hoạt skill phù hợp trước MỌI hành động (kể cả đặt câu hỏi làm rõ). Nếu có skill liên quan, PHẢI dùng, không được bỏ qua.
@@ -221,7 +221,7 @@ Template sử dụng React Navigation Static API:
    ```
 2. **Toast & Alert Tức Thì:**
    ```tsx
-   import { toast, useAlertStore } from '@/components/portals/alert/useAlertStore';
+   import { toast, useAlertStore } from '@/components/ui/alert/useAlertStore';
 
    // Toast (gọi được ở cả ngoài component / trong axios interceptor)
    toast.success('Thao tác thành công!');

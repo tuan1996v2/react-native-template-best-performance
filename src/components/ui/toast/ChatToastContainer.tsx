@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ChatMessage, { ChatMessageRef } from './ChatMessage';
 import { vs } from '@/theme/Responsive';
-import { chatToastManager } from './ChatToastManager';
+import { chatToastManager, type ToastPayload } from './ChatToastManager';
 
 const ChatToastContainer = memo(() => {
   const { top, bottom } = useSafeAreaInsets();
@@ -11,11 +11,7 @@ const ChatToastContainer = memo(() => {
   const bottomRef = useRef<ChatMessageRef>(null);
 
   useEffect(() => {
-    const handleShow = (item: {
-      message: string;
-      type: 'success' | 'error' | 'warning';
-      duration: number;
-    }) => {
+    const handleShow = (item: ToastPayload) => {
       if (item.positionDown) {
         bottomRef.current?.animate(item);
       } else {

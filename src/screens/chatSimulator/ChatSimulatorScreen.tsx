@@ -358,7 +358,7 @@ const buildScenarios = (
       label: 'Mention trong spam',
       sublabel: 'Mention xuyên qua aggregation',
       color: '#7C3AED',
-      emoji: '🎯',
+      tag: 'MENTION',
       run: () => {
         const g = GROUP_ROOMS[0];
         const members = PRIVATE_CONTACTS.filter(c => g.members.includes(c.id));

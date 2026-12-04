@@ -4,7 +4,7 @@ import AppScreen from '@/components/ui/appScreen/AppScreen';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeStore } from '@/store/useThemeStore';
-import { ThemeTokens } from '@/theme/Colors';
+import { ThemeTokens, type AppTheme } from '@/theme/Colors';
 import { s, vs, ms, fs } from '@/theme/Responsive';
 import NavigationService from '@/navigation/NavigationService';
 import { CONTACTS, GROUP_ROOMS, privateRoomId } from './data';
@@ -36,7 +36,7 @@ interface RoomItemProps {
   isOnline?: boolean;
   meta: RoomMeta | undefined;
   onPress: () => void;
-  theme: typeof ThemeTokens.light;
+  theme: AppTheme;
   badgeColor: string;
 }
 

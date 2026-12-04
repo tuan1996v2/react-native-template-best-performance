@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef, type ComponentRef } from 'react';
 import useRenderLog from '@/hooks/useRenderLog';
 import { Pressable, Text, View, ScrollView } from 'react-native';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
@@ -6,7 +6,7 @@ import AppPress from '@/components/ui/appPress/AppPress';
 import NavigationService from '../../navigation/NavigationService';
 import { GlobalLoading } from '../../store/useLoadingStore';
 import { useTranslation } from 'react-i18next';
-import i18n from '../../i18n/i18n';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { useStyles } from '../../theme/useStyles';
 import { getFCMTokenAndSendToServer } from '@/firebase/fcmService';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -90,7 +90,7 @@ const HomeScreen = () => {
   const setThemePreference = useThemeStore(state => state.setThemePreference);
   const theme = ThemeTokens[mode];
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [triggerCrash, setTriggerCrash] = useState(false);
 
   useEffect(() => {
@@ -162,7 +162,7 @@ const HomeScreen = () => {
 
   const handleChangeLanguage = useCallback(() => {
     const newLang = i18n.language === 'en' ? 'vi' : 'en';
-    i18n.changeLanguage(newLang);
+    changeAppLanguage(newLang);
     showToast(
       newLang === 'en' ? t('home.actions.switched_to_en') : t('home.actions.switched_to_vi'),
       'success',

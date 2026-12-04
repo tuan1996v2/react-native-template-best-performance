@@ -394,13 +394,18 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động re-
 | `yarn clean:android` | Dọn dẹp Gradle cache và build cache Android                               |
 | `yarn clean:ios`     | Nuclear clean iOS (Xóa sạch Pods, DerivedData, Podfile.lock và build lại) |
 
-### 🔧 Chất lượng mã nguồn (Code Quality)
+### 🔧 Chất lượng mã nguồn & Khởi tạo Dự án (Template CLI)
 
-| Lệnh              | Mô tả                                                        |
-| ----------------- | ------------------------------------------------------------ |
-| `yarn lint`       | Kiểm tra toàn bộ mã nguồn bằng ESLint                        |
-| `yarn lint:fix`   | Tự động sửa các lỗi cú pháp và sắp xếp import                |
-| `yarn lint:check` | Kiểm tra nghiêm ngặt không cho phép warning (dùng cho CI/CD) |
+| Lệnh                         | Mô tả                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| `yarn init:project`          | 🚀 Đổi tên App, Bundle ID, Application ID & URL Scheme khi khởi tạo dự án mới    |
+| `yarn modules:list`          | 📦 Xem danh sách các feature modules tùy chọn đang bật trong repo                |
+| `yarn modules:prune`         | ✂️ Gỡ sạch các module nặng không dùng (code, route, dependency, permission, i18n) |
+| `yarn typecheck`             | Kiểm tra toàn bộ kiểu dữ liệu TypeScript (`tsc --noEmit`)                        |
+| `yarn test`                  | Chạy bộ Unit Test Jest (đã mock sẵn toàn bộ native modules)                      |
+| `yarn lint`                  | Kiểm tra toàn bộ mã nguồn bằng ESLint                                            |
+| `yarn lint:fix`              | Tự động sửa các lỗi cú pháp và sắp xếp import                                    |
+| `yarn lint:check`            | Kiểm tra nghiêm ngặt không cho phép warning (dùng cho CI/CD)                     |
 
 ---
 

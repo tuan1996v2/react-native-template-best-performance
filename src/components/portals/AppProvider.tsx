@@ -1,6 +1,6 @@
 import React, { ReactNode, useEffect } from 'react';
 import { SafeAreaProvider, initialWindowMetrics } from 'react-native-safe-area-context';
-import { LogBox, Platform, StatusBar, StyleSheet } from 'react-native';
+import { StatusBar, StyleSheet } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n/i18n';
@@ -15,25 +15,29 @@ import ErrorBoundary from '@/libs/error-boundary';
 import FpsHUD from '@/components/portals/FpsHUD';
 import { PermissionModal, setPermissionModalRef } from '@/libs/permissions';
 
-LogBox.ignoreAllLogs(true);
-LogBox.ignoreLogs(['Warning: ...']); //Hide warnings
-
 type Props = {
   children: ReactNode;
   onReady?: () => void;
 };
-export default function AppProvider(props: Props) {
-  const statusBarConfig = () => {
-    if (Platform.OS !== 'ios') {
-      StatusBar.setTranslucent(true);
-      StatusBar.setBackgroundColor('transparent');
-    }
-    StatusBar.setHidden(false);
-  };
 
+export default function AppProvider(props: Props) {
   useEffect(() => {
-    statusBarConfig();
-    setupFCM();
+    StatusBar.setHidden(false);
+    let unsubscribeFCM: (() => void) | undefined;
+    let isMounted = true;
+
+    setupFCM().then(cleanup => {
+      if (!isMounted) {
+        cleanup?.();
+      } else {
+        unsubscribeFCM = cleanup;
+      }
+    });
+
+    return () => {
+      isMounted = false;
+      unsubscribeFCM?.();
+    };
   }, []);
 
   return (
@@ -43,8 +47,8 @@ export default function AppProvider(props: Props) {
           <ErrorBoundary>
             <I18nextProvider i18n={i18n}>{props.children}</I18nextProvider>
           </ErrorBoundary>
-          <FpsHUD />
-          <ButtonSwitchTheme />
+          {__DEV__ ? <FpsHUD /> : null}
+          {__DEV__ ? <ButtonSwitchTheme /> : null}
           <GlobalLoadingComponent />
           <ToastContainer />
           <ChatToastContainer />

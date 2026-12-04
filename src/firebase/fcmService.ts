@@ -15,8 +15,18 @@ import {
 import NavigationService, { RootStackParamList } from '@/navigation/NavigationService';
 import { toast } from '@/components/ui/alert/useAlertStore';
 
-const messaging = getMessaging();
 const CHANNEL_ID = 'default_channel_id_v2';
+
+const getMessagingInstance = () => {
+  try {
+    return getMessaging();
+  } catch (error) {
+    if (__DEV__) {
+      console.warn('[FCM] Firebase messaging unavailable:', error);
+    }
+    return null;
+  }
+};
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -27,6 +37,18 @@ Notifications.setNotificationHandler({
   }),
 });
 
+// Phải đăng ký ở top-level (index.js) ngoài vòng đời React theo chuẩn RNFirebase
+export const registerFCMBackgroundHandler = () => {
+  const messaging = getMessagingInstance();
+  if (!messaging) return;
+
+  setBackgroundMessageHandler(messaging, async () => {
+    if (__DEV__) {
+      console.log('[FCM] Background message received');
+    }
+  });
+};
+
 // 1. Tạo Channel (Android)
 export const createDefaultNotificationChannel = async () => {
   if (Platform.OS !== 'android') return;
@@ -36,9 +58,10 @@ export const createDefaultNotificationChannel = async () => {
       importance: Notifications.AndroidImportance.HIGH,
       sound: 'default',
     });
-    console.log('[FCM] ✅ Channel created');
   } catch (error) {
-    console.error('[FCM] ❌ Channel error:', error);
+    if (__DEV__) {
+      console.error('[FCM] Channel error:', error);
+    }
   }
 };
 
@@ -56,20 +79,25 @@ const requestAndroidPermission = async () => {
 // 3. Lấy Token
 export const getFCMTokenAndSendToServer = async (setDeviceToken?: (token: string) => void) => {
   try {
-    const permissionGranted = await requestAndroidPermission();
+    const messaging = getMessagingInstance();
+    if (!messaging) return;
 
+    const permissionGranted = await requestAndroidPermission();
     if (!permissionGranted) {
-      console.log('[FCM] ❌ Không có quyền POST_NOTIFICATIONS');
       return;
     }
 
     const token = await getToken(messaging);
     if (token) {
       setDeviceToken?.(token);
-      console.log('[FCM] 🎯 Token:', token);
+      if (__DEV__) {
+        console.log('[FCM] Token:', token);
+      }
     }
   } catch (error) {
-    console.error('[FCM] ❌ Token error:', error);
+    if (__DEV__) {
+      console.error('[FCM] Token error:', error);
+    }
     toast.error('Lỗi khi lấy token thông báo');
   }
 };
@@ -89,7 +117,9 @@ const showLocalNotification = async (remoteMessage: RemoteMessage) => {
       trigger: null,
     });
   } catch (error) {
-    console.log('[FCM] ❌ Local notification error:', error);
+    if (__DEV__) {
+      console.log('[FCM] Local notification error:', error);
+    }
   }
 };
 
@@ -98,8 +128,6 @@ const handleNotificationData = (data?: Record<string, unknown> | null) => {
   if (!data) return;
 
   const screen = typeof data.screen === 'string' ? data.screen : undefined;
-  console.log('[FCM] 👆 Action:', screen || 'Default');
-
   if (screen) {
     NavigationService.navigate(screen as keyof RootStackParamList);
   } else {
@@ -107,48 +135,48 @@ const handleNotificationData = (data?: Record<string, unknown> | null) => {
   }
 };
 
-// 6. Setup tổng thể
-export const setupFCM = async () => {
+// 6. Setup tổng thể — trả về hàm cleanup để tránh nhân đôi listener khi remount
+export const setupFCM = async (): Promise<(() => void) | undefined> => {
+  const messaging = getMessagingInstance();
+  if (!messaging) return undefined;
+
   await createDefaultNotificationChannel();
 
   const authStatus = await requestPermission(messaging);
   const enabled =
     authStatus === AuthorizationStatus.AUTHORIZED || authStatus === AuthorizationStatus.PROVISIONAL;
 
-  if (!enabled) return;
+  if (!enabled) return undefined;
 
-  // 🔄 Token refresh — gửi token mới lên server khi Firebase rotate
-  onTokenRefresh(messaging, newToken => {
-    console.log('[FCM] 🔄 Token refreshed:', newToken);
-    // TODO: Gửi newToken lên server API của bạn
+  const unsubscribeTokenRefresh = onTokenRefresh(messaging, newToken => {
+    if (__DEV__) {
+      console.log('[FCM] Token refreshed:', newToken);
+    }
   });
 
-  // Lắng nghe Foreground
-  onMessage(messaging, async remoteMessage => {
-    console.log('[FCM] 🔔 Foreground message');
+  const unsubscribeOnMessage = onMessage(messaging, async remoteMessage => {
     await showLocalNotification(remoteMessage);
   });
 
-  // Lắng nghe Background (Firebase)
-  setBackgroundMessageHandler(messaging, async () => {
-    console.log('[FCM] 💤 Background message');
-  });
-
-  // Lắng nghe tương tác thông báo (expo-notifications)
-  Notifications.addNotificationResponseReceivedListener(response => {
+  const notifResponseSub = Notifications.addNotificationResponseReceivedListener(response => {
     const data = response.notification.request.content.data as Record<string, unknown> | undefined;
     handleNotificationData(data);
   });
 
-  // App mở từ background (Firebase)
-  onNotificationOpenedApp(messaging, remoteMessage => {
+  const unsubscribeOnOpened = onNotificationOpenedApp(messaging, remoteMessage => {
     handleNotificationData(remoteMessage.data as Record<string, unknown> | undefined);
   });
 
-  // App mở từ trạng thái tắt hẳn (Killed)
   getInitialNotification(messaging).then(remoteMessage => {
     if (remoteMessage) {
       handleNotificationData(remoteMessage.data as Record<string, unknown> | undefined);
     }
   });
+
+  return () => {
+    unsubscribeTokenRefresh();
+    unsubscribeOnMessage();
+    notifResponseSub.remove();
+    unsubscribeOnOpened();
+  };
 };
