@@ -2,7 +2,8 @@
   "markerFiles": [
     "src/navigation/AppNavigation.tsx",
     "src/navigation/types.ts",
-    "src/navigation/linking.ts"
+    "src/navigation/linking.ts",
+    "src/screens/home/HomeScreen.tsx"
   ],
   "modules": {
     "camera": {

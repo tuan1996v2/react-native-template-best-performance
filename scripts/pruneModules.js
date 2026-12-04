@@ -43,11 +43,15 @@ const printModuleTable = () => {
 
 const stripMarkerBlock = (content, moduleId) => {
   const escapedId = moduleId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const regex = new RegExp(
+  const lineCommentRegex = new RegExp(
     `[ \\t]*// @module:${escapedId}:start[\\s\\S]*?// @module:${escapedId}:end\\r?\\n?`,
     'g',
   );
-  return content.replace(regex, '');
+  const jsxCommentRegex = new RegExp(
+    `[ \\t]*\\{/\\* @module:${escapedId}:start \\*/\\}[\\s\\S]*?\\{/\\* @module:${escapedId}:end \\*/\\}\\r?\\n?`,
+    'g',
+  );
+  return content.replace(lineCommentRegex, '').replace(jsxCommentRegex, '');
 };
 
 const askQuestion = query => {
@@ -219,9 +223,7 @@ async function main() {
   if (!isDryRun && pkgsToRemove.size > 0) {
     console.log('👉 Chạy tiếp: yarn install && cd ios && pod install');
   }
-  console.log(
-    '👉 Lưu ý: Nếu bạn gỡ các module demo, hãy cập nhật lại HomeScreen.tsx cho nghiệp vụ mới.\n',
-  );
+  console.log('👉 Chạy `yarn typecheck` để xác nhận toàn bộ source compile sạch 0 lỗi.\n');
 }
 
 main().catch(err => {

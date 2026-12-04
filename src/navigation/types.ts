@@ -14,6 +14,7 @@ export interface StoryParamItem {
 
 export type RootStackParamList = {
   HomeScreen: undefined;
+  LoginScreen: undefined;
   // @module:social-feed:start
   DetailScreen: { productId?: number } | undefined;
   StoryScreen: { stories: StoryParamItem[]; initialIndex: number };

@@ -6,11 +6,13 @@ import { useNavigationStore } from '@/store/useNavigationStore';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
 import logger from '@/utils/logger';
+import analytics from '@/utils/analytics';
 import { navigationRef } from './NavigationService';
 import { linking } from './linking';
 import type { ScreenName } from './types';
 import HomeScreen from '@/screens/home/HomeScreen';
 import MyModalScreen from '@/screens/home/MyModalScreen';
+import { LoginScreen } from '@/features/auth';
 // @module:social-feed:start
 import DetailScreen from '@/screens/detail/DetailScreen';
 import StoryScreen from '@/screens/detail/StoryScreen';
@@ -47,6 +49,10 @@ const MainStack = {
   HomeScreen: {
     screen: HomeScreen,
     options: { title: 'Trang chủ', headerShown: false },
+  },
+  LoginScreen: {
+    screen: LoginScreen,
+    options: { title: 'Đăng nhập', headerShown: false },
   },
   // @module:social-feed:start
   DetailScreen: {
@@ -178,6 +184,7 @@ const AppNavigation = () => {
         const currentRoute = navigationRef.getCurrentRoute();
         if (currentRoute) {
           setEndTransition(currentRoute.name as ScreenName);
+          analytics.trackScreen(currentRoute.name);
         }
       }}
     />

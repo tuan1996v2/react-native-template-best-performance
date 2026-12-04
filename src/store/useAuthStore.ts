@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { mmkvStorage, STORAGE_KEYS } from '@/storage/mmkv';
+import { secureMmkvStorage, STORAGE_KEYS } from '@/storage/mmkv';
 
 export interface AuthUser {
   id: string;
@@ -49,7 +49,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: STORAGE_KEYS.AUTH,
-      storage: createJSONStorage(() => mmkvStorage),
+      storage: createJSONStorage(() => secureMmkvStorage),
       partialize: state => ({
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,

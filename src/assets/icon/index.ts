@@ -17,3 +17,5 @@ export { default as IconMore } from './IconMore';
 export { default as IconPlus } from './IconPlus';
 export { default as IconTheme } from './IconTheme';
 export { default as IconNetwork } from './IconNetwork';
+export { default as IconCamera } from './IconCamera';
+export { default as IconArrowLeft } from './IconArrowLeft';

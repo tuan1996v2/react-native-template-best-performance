@@ -11,6 +11,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
   config: {
     screens: {
       HomeScreen: '',
+      LoginScreen: 'login',
       // @module:social-feed:start
       DetailScreen: 'detail/:productId?',
       // @module:social-feed:end

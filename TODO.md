@@ -86,3 +86,13 @@
 - [x] **Hệ thống Gắn/Gỡ Module tùy chọn (`yarn modules:list` / `yarn modules:prune`):**
   - Tạo `scripts/modules.manifest.json` + `scripts/pruneModules.js` hỗ trợ `--list`, `--remove=...`, `--core-only`, `--dry-run`.
 - [x] **Template Bootstrap:** Thêm `template.config.js` và CLI `scripts/initProject.js` (`yarn init:project`) đổi tên App, Bundle ID, Application ID, Deep Link Scheme tự động.
+
+---
+
+## ✅ 5. Phase P3 — Super App Readiness Polish (Đã hoàn thành)
+
+- [x] **Vệ sinh triệt để & Decouple `HomeScreen.tsx` cho `yarn modules:prune`:** Xóa 4 file chết (`build.sh`, `src/env/scripts/enviroment.js`, `src/navigation/NavDebugger.tsx`, `src/firebase/firebase.json`), tách `IconCamera` / `IconArrowLeft` về `src/assets/icon/`, thêm marker `@module` (cả line & JSX comment) cho `HomeScreen.tsx`, cập nhật badge `0.88+` & `Vision v5`.
+- [x] **Bảo mật Storage 2 tầng (`src/storage/mmkv.ts`):** Tách `publicStorage` (cache/preferences) và `secureStorage` (AES-encrypted cho Auth Token + hook `configureSecureStorageKey`), chuyển `useAuthStore` sang `secureMmkvStorage`.
+- [x] **Design System Core (Zero-Dependency):** Bổ sung `src/theme/Tokens.ts` (`Spacing`, `Radius`, `Typography`, `Shadows`), `AppText`, `AppHeader`, và `EmptyState`.
+- [x] **Observability, Feature Flags & App Gate Overlays:** Tạo `src/utils/analytics.ts` (gắn tự động vào `AppNavigation.onStateChange`), nối `ErrorBoundary.onError` → `logger.error`, tạo `useFeatureFlagStore` (`useFeatureFlag`, `isOffline`, `isMaintenanceMode`, `isForceUpdateRequired`), `OfflineBanner`, và `AppGateOverlay`.
+- [x] **Feature-Sliced Reference Module (`src/features/auth/`):** Xây dựng module mẫu hoàn chỉnh (`api/authApi.ts`, `screens/LoginScreen.tsx`, `index.ts`), gắn route `LoginScreen` + deep link `login`, kèm unit test `__tests__/superAppCore.test.ts`.

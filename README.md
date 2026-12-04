@@ -52,6 +52,7 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 | 🚀 **FlashList 2.x & SuperGallery**          | Danh sách lướt cuộn 120 FPS tải hàng ngàn items không drop frame. Trình xem ảnh full-screen pinch-to-zoom + swipe dismiss không re-render parent.                                                                                                                                                                              |     ✅     |
 | 🔢 **Premium OTP System**                    | 4 style OTP đẳng cấp (Stripe, Apple, Dashed, Revolt), SMS Auto-fill, Countdown Reanimated chạy 100% trên UI thread.                                                                                                                                                                                                            |     ✅     |
 | 🤖 **Built-in AI Agent Skills**              | Tích hợp sẵn bộ quy chuẩn `.agents/skills/rn-best-performance-dev` giúp Antigravity, Cursor, Claude Code sinh mã chuẩn kiến trúc template 100%.                                                                                                                                                                                |     ✅     |
+| 🏢 **Super App Ready Foundation**            | Tách biệt **Encrypted `secureStorage`** (AES MMKV riêng cho Auth Token) vs `publicStorage`, **Design System Core** (`Tokens`, `AppText`, `AppHeader`, `EmptyState`), **Analytics Facade + Crash Reporting Hook**, **Feature Flags + Offline / Force-Update / Maintenance Gates**, và **Feature-Sliced Reference Module** (`src/features/auth/`). |     ✅     |
 
 ---
 
@@ -158,17 +159,25 @@ template/
 │   └── skills/
 │       └── rn-best-performance-dev/ # Quy chuẩn code, zero re-render, git commit
 ├── scripts/                   # 🛠️ Bộ công cụ tự động hóa phát triển
-│   └── genScreen.js           #     Scaffolding screen generator (yarn gen:screen)
+│   ├── genScreen.js           #     Scaffolding screen generator (yarn gen:screen)
+│   ├── switchEnv.js           #     Multi-env switcher đa HĐH (dev/staging/prod)
+│   ├── pruneModules.js        #     Gỡ gọn module tùy chọn + deps (yarn modules:prune)
+│   └── initProject.js         #     Đổi tên App / Bundle ID / Scheme (yarn init:project)
 ├── docs/                      # 📚 Tài liệu & screenshots thực tế
 │   └── screenshots/           #     Ảnh chụp màn hình từ Simulator/Device
 ├── App.tsx                    # 🏠 Entry point — sạch sẽ, bao bọc bởi AppProvider
-├── index.js                   # 📌 Đăng ký app
-├── build.sh                   # 🏗️ Script build multi-env (dev/prod)
+├── index.js                   # 📌 Đăng ký app + FCM Background Handler
 │
 ├── src/
 │   ├── api/                   # 🌐 API Layer
-│   │   ├── apiClient.ts       #     Axios client (tự động gắn requests-inspector)
+│   │   ├── apiClient.ts       #     Axios client (Bearer, 401 Refresh Queue, ApiError, Inspector)
 │   │   └── endpoints.ts       #     Danh sách API endpoints
+│   │
+│   ├── features/              # 🏢 Kiến trúc Feature-Sliced (Super App Modules)
+│   │   └── auth/              #     Reference slice chuẩn: api/, screens/LoginScreen, index.ts
+│   │
+│   ├── storage/               # 🔐 MMKV v4 Nitro Storage
+│   │   └── mmkv.ts            #     Tách riêng publicStorage & encrypted secureStorage (AES)
 │   │
 │   ├── assets/                # 🎨 Tài nguyên tĩnh
 │   │   ├── icon/              #     ✨ SVG Icon System (react-native-svg, độc lập, không lỗi font)
@@ -177,13 +186,18 @@ template/
 │   │
 │   ├── components/            # 🧩 Components tái sử dụng
 │   │   ├── portals/           #     Components toàn cục treo trên root
-│   │   │   ├── AppProvider.tsx         # Provider tổng: SafeArea, ErrorBoundary, FpsHUD, Modal, FCM...
+│   │   │   ├── AppProvider.tsx         # Provider tổng: SafeArea, ErrorBoundary, FpsHUD, Gates, FCM...
+│   │   │   ├── OfflineBanner.tsx       # 📡 Banner cảnh báo mất kết nối mạng toàn cục
+│   │   │   ├── AppGateOverlay.tsx      # 🚧 Force Update & Maintenance Mode overlay toàn màn hình
 │   │   │   ├── FpsHUD.tsx              # 📊 Draggable DevHUD đo FPS UI Thread + Nav Speed + Copy Screen
 │   │   │   ├── ButtonSwitchTheme.tsx   # 🎨 Floating pill chuyển 3 chế độ Theme
 │   │   │   ├── GlobalLoadingComponent  # Loading overlay chặn tương tác toàn app
 │   │   │   └── alert/                  # Custom Alert + Toast system (không phụ thuộc thư viện)
 │   │   │
-│   │   └── ui/                #     UI Kit hiệu năng cao
+│   │   └── ui/                #     UI Kit hiệu năng cao (Design System)
+│   │       ├── appText/       #     Typography chuẩn (variant/color/weight, maxFontSizeMultiplier)
+│   │       ├── appHeader/     #     Header màn hình dùng chung (back button, subtitle, safeTop)
+│   │       ├── emptyState/    #     Trạng thái rỗng / lỗi / bảo trì có CTA button
 │   │       ├── appScreen/     #     Khung màn hình chuẩn, tự tính safe area insets
 │   │       ├── appButton/     #     Button 3D với depth effect và spring physics
 │   │       ├── appPress/      #     Pressable với ripple animation tối ưu cao
@@ -214,10 +228,12 @@ template/
 │   │   ├── otp/               #     🔢 Premium OTP input (4 styles, Zero re-render timer)
 │   │   └── swipeable/         #     🖐️ FlashList 120 FPS + Swipe-to-action
 │   │
-│   ├── store/                 # 🗃️ State Management (Zustand 5)
-│   │   ├── useLoadingStore    #     Global loading state (gọi được ngoài component)
+│   ├── store/                 # 🗃️ State Management (Zustand 5 + MMKV v4 Persist)
+│   │   ├── useAuthStore       #     Auth session (persisted vào Encrypted secureStorage)
+│   │   ├── useFeatureFlagStore#     Feature flags + isOffline + Maintenance + ForceUpdate gates
+│   │   ├── useLoadingStore    #     Global loading ref-counter (gọi được ngoài component)
 │   │   ├── useNavigationStore #     Track màn hình hiện tại + thời gian chuyển ms
-│   │   └── useThemeStore      #     Theme state: 'light' | 'dark' | 'auto'
+│   │   └── useThemeStore      #     Theme state: 'light' | 'dark' | 'system' (persisted)
 │   │
 │   ├── theme/                 # 🎨 Design System
 │   │   ├── Colors.ts          #     Theme tokens (light / dark)

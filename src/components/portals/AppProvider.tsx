@@ -13,11 +13,18 @@ import { setupFCM } from '@/firebase/fcmService';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import ErrorBoundary from '@/libs/error-boundary';
 import FpsHUD from '@/components/portals/FpsHUD';
+import OfflineBanner from '@/components/portals/OfflineBanner';
+import AppGateOverlay from '@/components/portals/AppGateOverlay';
 import { PermissionModal, setPermissionModalRef } from '@/libs/permissions';
+import logger from '@/utils/logger';
 
 type Props = {
   children: ReactNode;
   onReady?: () => void;
+};
+
+const handleRenderError = (error: Error, stackTrace: string) => {
+  logger.error('[ErrorBoundary] Unhandled render error', error, { stackTrace });
 };
 
 export default function AppProvider(props: Props) {
@@ -44,11 +51,13 @@ export default function AppProvider(props: Props) {
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <KeyboardProvider>
         <GestureHandlerRootView style={styles.rootView}>
-          <ErrorBoundary>
+          <ErrorBoundary onError={handleRenderError}>
             <I18nextProvider i18n={i18n}>{props.children}</I18nextProvider>
           </ErrorBoundary>
           {__DEV__ ? <FpsHUD /> : null}
           {__DEV__ ? <ButtonSwitchTheme /> : null}
+          <OfflineBanner />
+          <AppGateOverlay />
           <GlobalLoadingComponent />
           <ToastContainer />
           <ChatToastContainer />
