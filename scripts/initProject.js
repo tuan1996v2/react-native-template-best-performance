@@ -66,6 +66,13 @@ async function main() {
   replaceInFile('package.json', content => {
     const json = JSON.parse(content);
     json.name = slug || 'my-app';
+    if (json.scripts && typeof json.scripts['android-build-APK'] === 'string') {
+      const safeFilePrefix = displayName.replace(/[^a-zA-Z0-9_-]+/g, '') || 'App';
+      json.scripts['android-build-APK'] = json.scripts['android-build-APK'].replace(
+        /Template-\$DATE\.apk/g,
+        `${safeFilePrefix}-$DATE.apk`,
+      );
+    }
     return JSON.stringify(json, null, 2) + '\n';
   });
 
@@ -106,6 +113,24 @@ async function main() {
     content
       .replace(/APP_DISPLAY_NAME = .*/, `APP_DISPLAY_NAME = ${displayName}`)
       .replace(/PRODUCT_BUNDLE_IDENTIFIER = .*/, `PRODUCT_BUNDLE_IDENTIFIER = ${bundleId}`),
+  );
+
+  replaceInFile('ios/template/Info.plist', content =>
+    content.replace(
+      /(<key>CFBundleDisplayName<\/key>\s*<string>)[^<]*(<\/string>)/,
+      `$1${displayName}$2`,
+    ),
+  );
+
+  replaceInFile('ios/template.xcodeproj/project.pbxproj', content =>
+    content.replace(/(PRODUCT_BUNDLE_IDENTIFIER\s*=\s*)[^;]+;/g, `$1"${bundleId}";`),
+  );
+
+  replaceInFile('src/storage/mmkv.ts', content =>
+    content.replace(
+      /const DEFAULT_SECURE_KEY = '[^']*';/,
+      `const DEFAULT_SECURE_KEY = '${slug || 'app'}-secure-storage-v1';`,
+    ),
   );
 
   replaceInFile('src/navigation/linking.ts', content =>

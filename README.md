@@ -96,57 +96,36 @@ Bảng đối chiếu dựa trên các giải pháp kỹ thuật cụ thể đã
 
 ---
 
-## 🛠️ Scaffolding Generator Script — Sinh Code Màn Hình Thần Tốc
+## 🛠️ Scaffolding Generator CLI — Sinh Màn Hình & Feature Module Thần Tốc
 
-Bạn mệt mỏi vì mỗi lần tạo màn hình mới phải: tạo folder, tạo file tsx, tạo file styles, import `useStyles`, copy paste boilerplate, rồi mò vào `AppNavigation.tsx` khai báo route, rồi mò vào `vi.json`/`en.json` thêm key?
-
-Chỉ cần một câu lệnh duy nhất:
+Template có sẵn **2 lệnh sinh code tự động** (chạy có tham số hoặc chạy không tham số để nhập trực tiếp từ bàn phím):
 
 ```bash
-yarn gen:screen <ScreenName>
-```
-
-### 🎯 Ví dụ thực tế:
-
-```bash
-# Tạo màn hình Profile
-yarn gen:screen Profile
-
-# Hoặc tạo màn hình OrderDetail
+# 1. Sinh nhanh 1 màn hình đơn lẻ trong src/screens/
 yarn gen:screen OrderDetail
+
+# 2. Sinh trọn bộ 1 Feature-Sliced Module chuẩn Super App trong src/features/
+yarn gen:feature Wallet
 ```
 
-### ⚡ Script sẽ tự động thực hiện 5 việc trong 0.5 giây:
+### ⚡ `yarn gen:screen <Name>` tự động làm 5 việc trong 0.5 giây:
+1. 📁 Tạo `src/screens/orderDetail/OrderDetailScreen.tsx` & `.styles.ts` dùng sẵn Design System (`AppScreen`, `AppHeader`, `AppText`, `AppButton`, `Tokens`), `useStyles`, `useRenderLog`, `React.memo`.
+2. 🧭 Tự đăng ký import (`@/screens/...`) + route vào `src/navigation/AppNavigation.tsx`.
+3. 📐 Tự thêm kiểu tham số vào `src/navigation/types.ts` (`RootStackParamList`).
+4. 🌍 Tự chèn key dịch vào cả `src/i18n/locales/vi.json` và `en.json`.
+5. ✨ Tự format chuẩn Prettier.
 
-1. 📁 **Tạo Component Màn hình (`src/screens/orderDetail/OrderDetailScreen.tsx`)**:
+### 🏢 `yarn gen:feature <Domain>` (Khuyên dùng cho Super App nhiều team):
+Sinh trọn bộ cấu trúc độc lập tại `src/features/<domain>/`:
+- `api/<domain>Api.ts` (gắn sẵn `apiClient`)
+- `screens/<Domain>Screen.tsx` & `.styles.ts` (gắn sẵn `AppHeader`, `EmptyState`, `analytics.trackEvent`)
+- `index.ts` (Public barrel export duy nhất của module)
+- Tự đăng ký Route + Type + Deep Link (`template://<domain>`) + i18n!
 
-   - Tự bọc trong `AppScreen` với safe area chuẩn chỉ.
-   - Gắn sẵn hook `useStyles` reactive theo theme tokens.
-   - Gắn `useRenderLog` để soi re-render ngay khi code.
-   - Bọc `React.memo` chuẩn zero re-render.
-   - Tạo sẵn nút bấm mẫu dùng `AppButton` 3D depth và `toast`.
-
-2. 🎨 **Tạo File Styles (`src/screens/orderDetail/OrderDetailScreen.styles.ts`)**:
-
-   - Sử dụng hàm chuẩn responsive: `s()`, `vs()`, `ms()`, `fs()`.
-   - Kết nối trực tiếp với bảng màu `AppTheme`.
-
-3. 🧭 **Tự động đăng ký Route vào Navigation**:
-
-   - Tự động thêm `import OrderDetailScreen` vào `src/navigation/AppNavigation.tsx`.
-   - Tự động chèn route vào `MainStack` với header chuẩn.
-
-4. 🌍 **Tự động thêm i18n Key**:
-
-   - Tự thêm bản dịch vào cả `src/i18n/locales/vi.json` và `src/i18n/locales/en.json`.
-
-5. ✨ **Tự động format chuẩn Prettier**:
-   - Code sinh ra bóng bẩy, thụt lề chuẩn, không cần format lại bằng tay.
-
-Sau khi lệnh chạy xong, bạn chỉ việc gọi ngay:
+Sau khi lệnh chạy xong, bạn chỉ việc điều hướng ngay:
 
 ```tsx
-NavigationService.navigate('OrderDetailScreen');
+NavigationService.navigate('WalletScreen');
 ```
 
 ---
@@ -159,8 +138,10 @@ template/
 │   └── skills/
 │       └── rn-best-performance-dev/ # Quy chuẩn code, zero re-render, git commit
 ├── scripts/                   # 🛠️ Bộ công cụ tự động hóa phát triển
-│   ├── genScreen.js           #     Scaffolding screen generator (yarn gen:screen)
-│   ├── switchEnv.js           #     Multi-env switcher đa HĐH (dev/staging/prod)
+│   ├── genScreen.js           #     Sinh màn hình đơn chuẩn Design System (yarn gen:screen)
+│   ├── genFeature.js          #     Sinh Feature-Sliced Module Super App (yarn gen:feature)
+│   ├── switchEnv.js           #     Multi-env switcher đa HĐH dev/staging/prod
+│   ├── bumpVersion.js         #     Đồng bộ Version & Build Number Android + iOS + Env
 │   ├── pruneModules.js        #     Gỡ gọn module tùy chọn + deps (yarn modules:prune)
 │   └── initProject.js         #     Đổi tên App / Bundle ID / Scheme (yarn init:project)
 ├── docs/                      # 📚 Tài liệu & screenshots thực tế
@@ -287,11 +268,40 @@ yarn start
 # 🍎 Chạy trên iOS Simulator (tự động chuyển môi trường Dev)
 yarn ios
 
-# 🤖 Chạy trên Android Emulator (tự động chuyển môi trường Dev)
+# 🤖 Chạy trên Android Emulator (tự động chuyển môi trường Dev + adb reverse 8081)
 yarn android
 ```
 
-> 💡 **Bí kíp**: Lệnh `yarn ios` và `yarn android` đã tự động kích hoạt script `build.sh` để switch sang môi trường **Development** (Firebase config, app name, package name). Bạn không cần động tay vào cấu hình native!
+> 💡 **Cơ chế đổi môi trường mới (`scripts/switchEnv.js` + Native Flavors):**
+> - Lệnh `yarn ios` / `yarn android` / `yarn android:staging` / `yarn android-live` tự động gọi `scripts/switchEnv.js` để cập nhật `src/env/index.tsx` và đồng bộ `google-services.json` / `GoogleService-Info.plist` (nếu có trong `src/env/config/<env>/`) mà **không làm bẩn file native trên Git**.
+> - Android sử dụng sẵn **3 Product Flavors** (`dev` suffix `.dev`, `staging` suffix `.staging`, `prod`) giúp cài song song cả 3 bản trên cùng 1 máy. iOS có sẵn 3 file `ios/Config/{Dev,Staging,Prod}.xcconfig`.
+> - Khi cần tăng version release cho cả 2 nền tảng cùng lúc, chỉ cần chạy: `yarn version:bump 1.2.0 15`.
+
+### 4️⃣ Khởi tạo dự án thật từ Template (3 lệnh xong ngay)
+
+```bash
+# Bước 1: Đổi tên App, Bundle ID, Application ID & Deep Link Scheme
+yarn init:project
+
+# Bước 2: Xem và gỡ các module demo nặng không dùng tới (Camera, QR, Chat, Social...)
+yarn modules:list
+yarn modules:prune --remove=camera,qr-scan   # hoặc --core-only để giữ đúng phần lõi
+
+# Bước 3: Cài lại deps & Pods sau khi prune
+yarn install && yarn pod
+```
+
+### 5️⃣ Bật phím tắt chạy nhanh toàn bộ Scripts (`Shift + Cmd + R` trên VS Code / Cursor)
+
+Template đi kèm sẵn danh sách task nhanh (có popup nhập tên cho `gen:screen`, `gen:feature`, `version:bump`). Để bấm **`Shift + Cmd + R`** bung ngay menu chọn lệnh:
+1. Mở Command Palette (`Cmd + Shift + P`) → **`Preferences: Open Keyboard Shortcuts (JSON)`**
+2. Thêm:
+   ```json
+   {
+     "key": "shift+cmd+r",
+     "command": "workbench.action.tasks.runTask"
+   }
+   ```
 
 ---
 
@@ -356,27 +366,43 @@ Nằm tại `src/libs/permissions/`.
 
 - **Hỗ trợ Settings Redirection**: Nếu người dùng đã chọn "Don't ask again" (Android) hoặc từ chối vĩnh viễn (iOS), modal tự động hiển thị nút **Mở Cài đặt** (`Linking.openSettings()`).
 
-### 🎨 5. Theme System 3 Trạng thái (Light / Dark / Auto)
+### 🎨 5. Theme System 3 Trạng thái (Light / Dark / System — MMKV Persisted)
 
-Hệ thống theme token được quản lý bởi Zustand qua `src/store/useThemeStore.ts`:
+Hệ thống theme token được quản lý bởi Zustand + lưu bền vững 0ms bằng MMKV tại `src/store/useThemeStore.ts`:
 
 ```tsx
 import { useThemeStore } from '@/store/useThemeStore';
 
-const mode = useThemeStore(state => state.mode); // 'light' | 'dark' | 'auto'
-const setMode = useThemeStore(state => state.setMode);
+const mode = useThemeStore(state => state.mode); // 'light' | 'dark' (đã resolve thực tế)
+const themePreference = useThemeStore(state => state.themePreference); // 'light' | 'dark' | 'system'
+const setThemePreference = useThemeStore(state => state.setThemePreference);
 
-// Chuyển sang Light
-setMode('light');
-
-// Chuyển sang Dark
-setMode('dark');
-
-// Chuyển sang Tự động theo hệ thống máy (Appearance)
-setMode('auto');
+setThemePreference('light');  // Cố định Light
+setThemePreference('dark');   // Cố định Dark
+setThemePreference('system'); // Tự động theo hệ thống máy (Appearance)
 ```
 
-Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động re-render và đổi màu mượt mà khi theme thay đổi.
+Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đổi màu mượt mà ngay khi theme thay đổi.
+
+### 🏢 6. Bộ Lõi Kiến Trúc Super App (Storage, Design System, API, Analytics & Gates)
+
+1. **Bảo mật 2 tầng Storage (`src/storage/mmkv.ts`):**
+   - `publicStorage` / `mmkvStorage`: lưu theme, ngôn ngữ, feature flags, cache công khai.
+   - `secureStorage` / `secureMmkvStorage` (**mã hóa AES riêng biệt**): dùng cho `useAuthStore` (accessToken, refreshToken, user). Khi chạy Production có thể truyền khóa từ Keychain/Keystore lúc bootstrap qua `configureSecureStorageKey(masterKey)`.
+2. **Design System Core (`src/theme/Tokens.ts` & `src/components/ui/`):**
+   - Dùng `Spacing`, `Radius`, `Typography`, `Shadows` cùng bộ component `<AppText variant="h2" color="secondary" />`, `<AppHeader title="..." />`, `<EmptyState ... />` để đồng bộ giao diện toàn Super App.
+3. **API Client & 401 Refresh Token Queue (`src/api/apiClient.ts`):**
+   - Tự động đính `Authorization: Bearer <token>`, gom hàng đợi các request 401 đồng thời để chỉ refresh token 1 lần rồi tự retry. Dự án tùy biến endpoint refresh qua `setRefreshTokenHandler(...)`.
+4. **Observability, Feature Flags & App Gates:**
+   - **Analytics & Crash Reporting:** Gắn provider thực tế (Firebase Analytics, Mixpanel, Sentry, Crashlytics) chỉ 1 lần lúc khởi động qua `setAnalyticsProvider(...)` (`src/utils/analytics.ts`) và `setErrorReporter(...)` (`src/utils/logger.ts`). `AppNavigation` tự động `trackScreen` mỗi khi chuyển trang và `ErrorBoundary` tự gửi lỗi về `logger.error`.
+   - **Feature Flags & Global Overlays (`src/store/useFeatureFlagStore.ts`):**
+     ```tsx
+     const isNewCheckout = useFeatureFlag('new_checkout', false);
+     useFeatureFlagStore.getState().setOffline(true); // Hiện OfflineBanner toàn cục
+     useFeatureFlagStore.getState().setForceUpdate(true, { storeUrl: 'https://...' }); // Chặn AppGateOverlay
+     ```
+5. **Feature-Sliced Reference Module (`src/features/auth/`):**
+   - Xem `src/features/auth/` làm chuẩn mẫu cho mọi domain mới (Wallet, Payments, Booking...), hoặc sinh tự động bằng `yarn gen:feature <Domain>`.
 
 ---
 
@@ -384,44 +410,53 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động re-
 
 ### 🏃 Chạy & Phát triển
 
-| Lệnh                     | Mô tả                                                      |
-| ------------------------ | ---------------------------------------------------------- |
-| `yarn start`             | Khởi động Metro bundler (tự reset cache)                   |
-| `yarn ios`               | Build & chạy iOS Simulator (Môi trường Dev)                |
-| `yarn android`           | Build & chạy Android Emulator (Môi trường Dev)             |
-| `yarn ios-live`          | Build & chạy iOS (Môi trường Production)                   |
-| `yarn android-live`      | Build & chạy Android (Môi trường Production)               |
-| `yarn gen:screen <Name>` | 🛠️ **Sinh mã tự động Screen + Styles + Navigation + i18n** |
+| Lệnh                      | Mô tả                                                                   |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `yarn start`              | Khởi động Metro bundler (tự reset cache)                                |
+| `yarn ios`                | Chạy iOS Simulator (Môi trường Dev)                                     |
+| `yarn ios:staging`        | Chạy iOS Simulator (Môi trường Staging)                                 |
+| `yarn ios-live`           | Chạy iOS (Môi trường Production)                                        |
+| `yarn android`            | Chạy Android Emulator/Device (`devDebug`, suffix `.dev`, reverse `8081`) |
+| `yarn android:staging`    | Chạy Android (`stagingDebug`, suffix `.staging`, reverse `8081`)        |
+| `yarn android-live`       | Chạy Android (`prodDebug`)                                              |
+| `yarn pod`                | Cài nhanh CocoaPods cho iOS (`cd ios && bundle exec pod install`)       |
+| `yarn gen:screen <Name>`  | 🛠️ **Sinh nhanh 1 Screen + Styles + Navigation + Types + i18n**        |
+| `yarn gen:feature <Name>` | 🏢 **Sinh trọn bộ Feature-Sliced Module (`api/`, `screens/`, `index.ts`)** |
 
-### 📦 Đóng gói & Release
+### 📦 Đóng gói, Đổi Môi Trường & Release
 
-| Lệnh                     | Mô tả                                                       |
-| ------------------------ | ----------------------------------------------------------- |
-| `yarn android-build-APK` | Build file APK Release (tự động đặt tên file theo ngày giờ) |
-| `yarn android-build-AAB` | Build file AAB Release để tải lên Google Play Console       |
-| `yarn open-folder-apk`   | Mở thư mục chứa file APK đã build trên máy                  |
-| `yarn open-folder-aab`   | Mở thư mục chứa file AAB đã build trên máy                  |
-| `yarn export-all`        | Export bundle cho cả Android và iOS                         |
+| Lệnh                                | Mô tả                                                                |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `yarn switch-dev`                   | Chuyển `src/env/index.tsx` & Firebase config sang **Development**    |
+| `yarn switch-staging`               | Chuyển `src/env/index.tsx` & Firebase config sang **Staging**        |
+| `yarn switch-live`                  | Chuyển `src/env/index.tsx` & Firebase config sang **Production**     |
+| `yarn version:bump <ver> <build>`   | 🔖 Đồng bộ Version & Build Number cho Android, iOS, `package.json`, Env |
+| `yarn android-build-APK`            | Build file APK `ProdRelease` (tự động đặt tên theo ngày)             |
+| `yarn android-build-AAB`            | Build file AAB `ProdRelease` để tải lên Google Play Console          |
+| `yarn open-folder-apk` / `...-aab`  | Mở nhanh thư mục chứa file APK / AAB đã build                        |
+| `yarn export-all`                   | Export production JS bundle cho cả Android và iOS                    |
 
 ### 🧹 Dọn dẹp & Sửa lỗi Native
 
-| Lệnh                 | Mô tả                                                                     |
-| -------------------- | ------------------------------------------------------------------------- |
-| `yarn clean:android` | Dọn dẹp Gradle cache và build cache Android                               |
-| `yarn clean:ios`     | Nuclear clean iOS (Xóa sạch Pods, DerivedData, Podfile.lock và build lại) |
+| Lệnh                 | Mô tả                                                                        |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `yarn clean:android` | Dọn dẹp Gradle build cache Android                                           |
+| `yarn clean:ios`     | Dọn sạch an toàn `ios/build` & `ios/Pods` rồi chạy lại `pod install`         |
+| `yarn clean:hard`    | Nuclear reset toàn bộ (DerivedData, CocoaPods cache, `node_modules`, reinstall) |
+| `yarn port`          | Map cổng Metro `adb reverse tcp:8081 tcp:8081` cho thiết bị Android thật     |
 
 ### 🔧 Chất lượng mã nguồn & Khởi tạo Dự án (Template CLI)
 
 | Lệnh                         | Mô tả                                                                            |
 | ---------------------------- | -------------------------------------------------------------------------------- |
+| `yarn verify`                | ✅ Chạy trọn bộ 3 cổng chất lượng: `typecheck` + `lint:check` + `test`           |
 | `yarn init:project`          | 🚀 Đổi tên App, Bundle ID, Application ID & URL Scheme khi khởi tạo dự án mới    |
 | `yarn modules:list`          | 📦 Xem danh sách các feature modules tùy chọn đang bật trong repo                |
 | `yarn modules:prune`         | ✂️ Gỡ sạch các module nặng không dùng (code, route, dependency, permission, i18n) |
 | `yarn typecheck`             | Kiểm tra toàn bộ kiểu dữ liệu TypeScript (`tsc --noEmit`)                        |
 | `yarn test`                  | Chạy bộ Unit Test Jest (đã mock sẵn toàn bộ native modules)                      |
-| `yarn lint`                  | Kiểm tra toàn bộ mã nguồn bằng ESLint                                            |
-| `yarn lint:fix`              | Tự động sửa các lỗi cú pháp và sắp xếp import                                    |
-| `yarn lint:check`            | Kiểm tra nghiêm ngặt không cho phép warning (dùng cho CI/CD)                     |
+| `yarn lint` / `lint:fix`     | Kiểm tra / tự động sửa lỗi ESLint                                                |
+| `yarn lint:check`            | Kiểm tra nghiêm ngặt 0 warning (dùng cho CI/CD)                                  |
 
 ---
 
