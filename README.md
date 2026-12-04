@@ -4,9 +4,9 @@
 > — **Tuấn**, Senior Mobile Dev đam mê 120 FPS ☕
 
 <p align="center">
-  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/React%20Native-0.84.0%20(New%20Arch)-61DAFB?style=for-the-badge&logo=react" alt="React Native 0.84.0" /></a>
-  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/Architecture-Fabric%20%2B%20Nitro%20Modules-764ABC?style=for-the-badge" alt="Architecture Fabric" /></a>
-  <a href="https://docs.swmansion.com/react-native-reanimated/"><img src="https://img.shields.io/badge/Reanimated-4.x%20Worklets-E91E63?style=for-the-badge" alt="Reanimated 4.x" /></a>
+  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/React%20Native-0.88.1%20(New%20Arch)-61DAFB?style=for-the-badge&logo=react" alt="React Native 0.88.1" /></a>
+  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/Architecture-Fabric%20%2B%20Nitro%20%2B%20Expo%20SDK%2058-764ABC?style=for-the-badge" alt="Architecture Fabric + Nitro + Expo SDK 58" /></a>
+  <a href="https://docs.swmansion.com/react-native-reanimated/"><img src="https://img.shields.io/badge/Reanimated-4.8%20Worklets-E91E63?style=for-the-badge" alt="Reanimated 4.8" /></a>
   <a href="https://zustand-demo.pmnd.rs"><img src="https://img.shields.io/badge/State-Zustand%205.x-orange?style=for-the-badge" alt="Zustand 5" /></a>
   <a href="https://shopify.github.io/flash-list/"><img src="https://img.shields.io/badge/Lists-FlashList%202.x-00D924?style=for-the-badge" alt="FlashList 2" /></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-Strict%20Mode-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript Strict" /></a>
@@ -28,7 +28,9 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 
 **DỪNG LẠI NGAY! Hãy để template này cứu rỗi thanh xuân của bạn.**
 
-Đây là bộ **Starter Template React Native 0.84+ New Architecture (Fabric & Nitro Modules)** được đúc kết từ nhiều năm chinh chiến thực tế, tối ưu đến từng byte bộ nhớ và từng frame hình, với triết lý: **Clone về là chạy — Code là ra sản phẩm — Máy cỏ vẫn mượt 120 FPS.**
+Đây là bộ **Starter Template React Native 0.88+ New Architecture (Fabric, Nitro Modules & Expo Modules SDK 58)** được đúc kết từ nhiều năm chinh chiến thực tế, tối ưu đến từng byte bộ nhớ và từng frame hình, với triết lý: **Clone về là chạy — Code là ra sản phẩm — Máy cỏ vẫn mượt 120 FPS.**
+
+> 📋 Xem danh sách rủi ro sau nâng cấp, nợ kỹ thuật và lộ trình tối ưu P0 → P2 tại [TODO.md](./TODO.md).
 
 ---
 
@@ -37,7 +39,7 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 | Tính năng nổi bật                            | Giá trị mang lại cho dự án                                                                                                                                                                                                                                                                                                     | Trạng thái |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------: |
 | 🕵️ **In-App Requests Inspector (Local Lib)** | **Vũ khí bí mật số 1!** Soi full traffic HTTP/HTTPS trực tiếp ngay trong app (REST API, request/response payload, latency ms, status 2xx/4xx/5xx). Bong bóng nổi kéo thả hít mép, **Copy cURL 1 chạm**, bóc tách Bearer token, search & filter siêu tốc — hoàn toàn zero external dependency (`src/libs/requests-inspector/`). |     ✅     |
-| 🚀 **React Native 0.84+ New Architecture**   | Bật sẵn **Fabric Renderer** & **TurboModules / Nitro Modules**. Tốc độ native JSI trực tiếp, không phụ thuộc Bridge cũ kỹ.                                                                                                                                                                                                     |     ✅     |
+| 🚀 **React Native 0.88.1 New Architecture**  | Bật sẵn **Fabric Renderer**, **TurboModules / Nitro Modules 0.37** & **Expo Modules SDK 58** (Shared Animation Backend, W3C EventTarget, iOS `SceneDelegate`, Android Edge-to-Edge). Tốc độ native JSI trực tiếp, không phụ thuộc Bridge cũ kỹ. |     ✅     |
 | ⚡ **Zero Re-render Architecture**           | Áp dụng triệt để Reanimated 4 Worklets, `useImperativeHandle`, `memo` comparators. Countdown OTP, Timer quay phim, Draggable HUD chạy 100% trên UI Thread — JS Thread rảnh rỗi tuyệt đối!                                                                                                                                      |     ✅     |
 | 📊 **Real-time DevHUD (FPS & Nav Speed)**    | Widget nổi hợp nhất đo **UI Thread FPS (60/120Hz)** và **thời gian chuyển trang (ms)**. Kéo thả tự do, tap mở rộng xem full screen name và **Copy 1 chạm**, zero re-render JS!                                                                                                                                                 |     ✅     |
 | 🧩 **Interactive Component Gallery**         | Màn hình tra cứu & test trực tiếp toàn bộ UI/UX components trong repo (3D Buttons, Ripple Touch, Modals, DevTools...). Phân loại trực quan, demo live tương tác tức thì!                                                                                                                                                       |     ✅     |
@@ -50,6 +52,7 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 | 🚀 **FlashList 2.x & SuperGallery**          | Danh sách lướt cuộn 120 FPS tải hàng ngàn items không drop frame. Trình xem ảnh full-screen pinch-to-zoom + swipe dismiss không re-render parent.                                                                                                                                                                              |     ✅     |
 | 🔢 **Premium OTP System**                    | 4 style OTP đẳng cấp (Stripe, Apple, Dashed, Revolt), SMS Auto-fill, Countdown Reanimated chạy 100% trên UI thread.                                                                                                                                                                                                            |     ✅     |
 | 🤖 **Built-in AI Agent Skills**              | Tích hợp sẵn bộ quy chuẩn `.agents/skills/rn-best-performance-dev` giúp Antigravity, Cursor, Claude Code sinh mã chuẩn kiến trúc template 100%.                                                                                                                                                                                |     ✅     |
+| 🏢 **Super App Ready Foundation**            | Tách biệt **Encrypted `secureStorage`** (AES MMKV riêng cho Auth Token) vs `publicStorage`, **Design System Core** (`Tokens`, `AppText`, `AppHeader`, `EmptyState`), **Analytics Facade + Crash Reporting Hook**, **Feature Flags + Offline / Force-Update / Maintenance Gates**, và **Feature-Sliced Reference Module** (`src/features/auth/`). |     ✅     |
 
 ---
 
@@ -59,7 +62,7 @@ Bảng đối chiếu dựa trên các giải pháp kỹ thuật cụ thể đã
 
 | Tiêu chí kỹ thuật      | Setup mặc định thông thường (`react-native init`)                  | Template này (`react-native-template-best-performance`)                     | Lợi ích thực tế                                                              |
 | :--------------------- | :----------------------------------------------------------------- | :-------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| **Kiến trúc Native**   | Cấu hình mặc định, thường tắt Fabric do xung đột Pods              | **Fabric Renderer & TurboModules / Nitro Modules bật sẵn**                  | Truy cập JSI trực tiếp, loại bỏ độ trễ serialization của Bridge cũ           |
+| **Kiến trúc Native**   | Cấu hình mặc định, thường tắt Fabric do xung đột Pods              | **Fabric + Nitro Modules 0.37 + Expo Modules SDK 58 bật sẵn**               | Truy cập JSI trực tiếp, hỗ trợ iOS `SceneDelegate`, Android Edge-to-Edge, `expo-image` cache native |
 | **Soi HTTP Traffic**   | Phụ thuộc Flipper (dễ crash/bị deprecate) hoặc Charles Proxy       | **In-App Requests Inspector tích hợp sẵn** (`src/libs/requests-inspector/`) | Soi payload, copy cURL 1 chạm, bóc Bearer token trực tiếp trên màn hình app  |
 | **Giám sát FPS & Lag** | Cắm dây qua Metro Profiler / Xcode Instruments                     | **Draggable DevHUD tích hợp sẵn** (`src/components/portals/FpsHUD.tsx`)     | Đo UI Thread FPS thời gian thực qua `useFrameCallback` + đo ms chuyển trang  |
 | **Hiển thị Danh Sách** | `FlatList` mặc định (dễ drop frame khi danh sách dài)              | **`@shopify/flash-list` 2.x**                                               | Tái sử dụng View cell hiệu quả, duy trì 60-120 FPS khi cuộn danh sách lớn    |
@@ -93,57 +96,36 @@ Bảng đối chiếu dựa trên các giải pháp kỹ thuật cụ thể đã
 
 ---
 
-## 🛠️ Scaffolding Generator Script — Sinh Code Màn Hình Thần Tốc
+## 🛠️ Scaffolding Generator CLI — Sinh Màn Hình & Feature Module Thần Tốc
 
-Bạn mệt mỏi vì mỗi lần tạo màn hình mới phải: tạo folder, tạo file tsx, tạo file styles, import `useStyles`, copy paste boilerplate, rồi mò vào `AppNavigation.tsx` khai báo route, rồi mò vào `vi.json`/`en.json` thêm key?
-
-Chỉ cần một câu lệnh duy nhất:
+Template có sẵn **2 lệnh sinh code tự động** (chạy có tham số hoặc chạy không tham số để nhập trực tiếp từ bàn phím):
 
 ```bash
-yarn gen:screen <ScreenName>
-```
-
-### 🎯 Ví dụ thực tế:
-
-```bash
-# Tạo màn hình Profile
-yarn gen:screen Profile
-
-# Hoặc tạo màn hình OrderDetail
+# 1. Sinh nhanh 1 màn hình đơn lẻ trong src/screens/
 yarn gen:screen OrderDetail
+
+# 2. Sinh trọn bộ 1 Feature-Sliced Module chuẩn Super App trong src/features/
+yarn gen:feature Wallet
 ```
 
-### ⚡ Script sẽ tự động thực hiện 5 việc trong 0.5 giây:
+### ⚡ `yarn gen:screen <Name>` tự động làm 5 việc trong 0.5 giây:
+1. 📁 Tạo `src/screens/orderDetail/OrderDetailScreen.tsx` & `.styles.ts` dùng sẵn Design System (`AppScreen`, `AppHeader`, `AppText`, `AppButton`, `Tokens`), `useStyles`, `useRenderLog`, `React.memo`.
+2. 🧭 Tự đăng ký import (`@/screens/...`) + route vào `src/navigation/AppNavigation.tsx`.
+3. 📐 Tự thêm kiểu tham số vào `src/navigation/types.ts` (`RootStackParamList`).
+4. 🌍 Tự chèn key dịch vào cả `src/i18n/locales/vi.json` và `en.json`.
+5. ✨ Tự format chuẩn Prettier.
 
-1. 📁 **Tạo Component Màn hình (`src/screens/orderDetail/OrderDetailScreen.tsx`)**:
+### 🏢 `yarn gen:feature <Domain>` (Khuyên dùng cho Super App nhiều team):
+Sinh trọn bộ cấu trúc độc lập tại `src/features/<domain>/`:
+- `api/<domain>Api.ts` (gắn sẵn `apiClient`)
+- `screens/<Domain>Screen.tsx` & `.styles.ts` (gắn sẵn `AppHeader`, `EmptyState`, `analytics.trackEvent`)
+- `index.ts` (Public barrel export duy nhất của module)
+- Tự đăng ký Route + Type + Deep Link (`template://<domain>`) + i18n!
 
-   - Tự bọc trong `AppScreen` với safe area chuẩn chỉ.
-   - Gắn sẵn hook `useStyles` reactive theo theme tokens.
-   - Gắn `useRenderLog` để soi re-render ngay khi code.
-   - Bọc `React.memo` chuẩn zero re-render.
-   - Tạo sẵn nút bấm mẫu dùng `AppButton` 3D depth và `toast`.
-
-2. 🎨 **Tạo File Styles (`src/screens/orderDetail/OrderDetailScreen.styles.ts`)**:
-
-   - Sử dụng hàm chuẩn responsive: `s()`, `vs()`, `ms()`, `fs()`.
-   - Kết nối trực tiếp với bảng màu `AppTheme`.
-
-3. 🧭 **Tự động đăng ký Route vào Navigation**:
-
-   - Tự động thêm `import OrderDetailScreen` vào `src/navigation/AppNavigation.tsx`.
-   - Tự động chèn route vào `MainStack` với header chuẩn.
-
-4. 🌍 **Tự động thêm i18n Key**:
-
-   - Tự thêm bản dịch vào cả `src/i18n/locales/vi.json` và `src/i18n/locales/en.json`.
-
-5. ✨ **Tự động format chuẩn Prettier**:
-   - Code sinh ra bóng bẩy, thụt lề chuẩn, không cần format lại bằng tay.
-
-Sau khi lệnh chạy xong, bạn chỉ việc gọi ngay:
+Sau khi lệnh chạy xong, bạn chỉ việc điều hướng ngay:
 
 ```tsx
-NavigationService.navigate('OrderDetailScreen');
+NavigationService.navigate('WalletScreen');
 ```
 
 ---
@@ -156,17 +138,27 @@ template/
 │   └── skills/
 │       └── rn-best-performance-dev/ # Quy chuẩn code, zero re-render, git commit
 ├── scripts/                   # 🛠️ Bộ công cụ tự động hóa phát triển
-│   └── genScreen.js           #     Scaffolding screen generator (yarn gen:screen)
+│   ├── genScreen.js           #     Sinh màn hình đơn chuẩn Design System (yarn gen:screen)
+│   ├── genFeature.js          #     Sinh Feature-Sliced Module Super App (yarn gen:feature)
+│   ├── switchEnv.js           #     Multi-env switcher đa HĐH dev/staging/prod
+│   ├── bumpVersion.js         #     Đồng bộ Version & Build Number Android + iOS + Env
+│   ├── pruneModules.js        #     Gỡ gọn module tùy chọn + deps (yarn modules:prune)
+│   └── initProject.js         #     Đổi tên App / Bundle ID / Scheme (yarn init:project)
 ├── docs/                      # 📚 Tài liệu & screenshots thực tế
 │   └── screenshots/           #     Ảnh chụp màn hình từ Simulator/Device
 ├── App.tsx                    # 🏠 Entry point — sạch sẽ, bao bọc bởi AppProvider
-├── index.js                   # 📌 Đăng ký app
-├── build.sh                   # 🏗️ Script build multi-env (dev/prod)
+├── index.js                   # 📌 Đăng ký app + FCM Background Handler
 │
 ├── src/
 │   ├── api/                   # 🌐 API Layer
-│   │   ├── apiClient.ts       #     Axios client (tự động gắn requests-inspector)
+│   │   ├── apiClient.ts       #     Axios client (Bearer, 401 Refresh Queue, ApiError, Inspector)
 │   │   └── endpoints.ts       #     Danh sách API endpoints
+│   │
+│   ├── features/              # 🏢 Kiến trúc Feature-Sliced (Super App Modules)
+│   │   └── auth/              #     Reference slice chuẩn: api/, screens/LoginScreen, index.ts
+│   │
+│   ├── storage/               # 🔐 MMKV v4 Nitro Storage
+│   │   └── mmkv.ts            #     Tách riêng publicStorage & encrypted secureStorage (AES)
 │   │
 │   ├── assets/                # 🎨 Tài nguyên tĩnh
 │   │   ├── icon/              #     ✨ SVG Icon System (react-native-svg, độc lập, không lỗi font)
@@ -175,17 +167,22 @@ template/
 │   │
 │   ├── components/            # 🧩 Components tái sử dụng
 │   │   ├── portals/           #     Components toàn cục treo trên root
-│   │   │   ├── AppProvider.tsx         # Provider tổng: SafeArea, ErrorBoundary, FpsHUD, Modal, FCM...
+│   │   │   ├── AppProvider.tsx         # Provider tổng: SafeArea, ErrorBoundary, FpsHUD, Gates, FCM...
+│   │   │   ├── OfflineBanner.tsx       # 📡 Banner cảnh báo mất kết nối mạng toàn cục
+│   │   │   ├── AppGateOverlay.tsx      # 🚧 Force Update & Maintenance Mode overlay toàn màn hình
 │   │   │   ├── FpsHUD.tsx              # 📊 Draggable DevHUD đo FPS UI Thread + Nav Speed + Copy Screen
 │   │   │   ├── ButtonSwitchTheme.tsx   # 🎨 Floating pill chuyển 3 chế độ Theme
 │   │   │   ├── GlobalLoadingComponent  # Loading overlay chặn tương tác toàn app
 │   │   │   └── alert/                  # Custom Alert + Toast system (không phụ thuộc thư viện)
 │   │   │
-│   │   └── ui/                #     UI Kit hiệu năng cao
+│   │   └── ui/                #     UI Kit hiệu năng cao (Design System)
+│   │       ├── appText/       #     Typography chuẩn (variant/color/weight, maxFontSizeMultiplier)
+│   │       ├── appHeader/     #     Header màn hình dùng chung (back button, subtitle, safeTop)
+│   │       ├── emptyState/    #     Trạng thái rỗng / lỗi / bảo trì có CTA button
 │   │       ├── appScreen/     #     Khung màn hình chuẩn, tự tính safe area insets
 │   │       ├── appButton/     #     Button 3D với depth effect và spring physics
 │   │       ├── appPress/      #     Pressable với ripple animation tối ưu cao
-│   │       ├── appImage/      #     Image 3-layer (skeleton → thumbnail → full)
+│   │       ├── appImage/      #     Image hiệu năng cao dựa trên expo-image (memory/disk cache, recyclingKey)
 │   │       ├── skeleton/      #     Skeleton loading placeholder
 │   │       ├── superGallery/  #     🖼️ Full-screen image viewer (zoom + swipe)
 │   │       ├── superBanner/   #     Carousel auto-play với parallax
@@ -207,15 +204,17 @@ template/
 │   │   ├── networkSimulator/  #     🌐 Mô phỏng 12 kịch bản API thực tế + Concurrent Blast
 │   │   ├── chatDemo/          #     💬 Màn hình chat 1v1 & nhóm thực chiến
 │   │   ├── chatSimulator/     #     🧪 Giả lập dội bom tin nhắn (>150 msg/min)
-│   │   ├── camera/            #     📸 Pro Camera Module (Nitro Modules, Tap-to-focus)
+│   │   ├── camera/            #     📸 Modern Camera (expo-camera, Glassmorphism UI, Zoom/Lens, Timer, Grid, Flash/Torch)
 │   │   ├── qrScan/            #     🔍 QR/Barcode Scanner (Flashlight, Gallery scan)
 │   │   ├── otp/               #     🔢 Premium OTP input (4 styles, Zero re-render timer)
 │   │   └── swipeable/         #     🖐️ FlashList 120 FPS + Swipe-to-action
 │   │
-│   ├── store/                 # 🗃️ State Management (Zustand 5)
-│   │   ├── useLoadingStore    #     Global loading state (gọi được ngoài component)
+│   ├── store/                 # 🗃️ State Management (Zustand 5 + MMKV v4 Persist)
+│   │   ├── useAuthStore       #     Auth session (persisted vào Encrypted secureStorage)
+│   │   ├── useFeatureFlagStore#     Feature flags + isOffline + Maintenance + ForceUpdate gates
+│   │   ├── useLoadingStore    #     Global loading ref-counter (gọi được ngoài component)
 │   │   ├── useNavigationStore #     Track màn hình hiện tại + thời gian chuyển ms
-│   │   └── useThemeStore      #     Theme state: 'light' | 'dark' | 'auto'
+│   │   └── useThemeStore      #     Theme state: 'light' | 'dark' | 'system' (persisted)
 │   │
 │   ├── theme/                 # 🎨 Design System
 │   │   ├── Colors.ts          #     Theme tokens (light / dark)
@@ -269,11 +268,40 @@ yarn start
 # 🍎 Chạy trên iOS Simulator (tự động chuyển môi trường Dev)
 yarn ios
 
-# 🤖 Chạy trên Android Emulator (tự động chuyển môi trường Dev)
+# 🤖 Chạy trên Android Emulator (tự động chuyển môi trường Dev + adb reverse 8081)
 yarn android
 ```
 
-> 💡 **Bí kíp**: Lệnh `yarn ios` và `yarn android` đã tự động kích hoạt script `build.sh` để switch sang môi trường **Development** (Firebase config, app name, package name). Bạn không cần động tay vào cấu hình native!
+> 💡 **Cơ chế đổi môi trường mới (`scripts/switchEnv.js` + Native Flavors):**
+> - Lệnh `yarn ios` / `yarn android` / `yarn android:staging` / `yarn android-live` tự động gọi `scripts/switchEnv.js` để cập nhật `src/env/index.tsx` và đồng bộ `google-services.json` / `GoogleService-Info.plist` (nếu có trong `src/env/config/<env>/`) mà **không làm bẩn file native trên Git**.
+> - Android sử dụng sẵn **3 Product Flavors** (`dev` suffix `.dev`, `staging` suffix `.staging`, `prod`) giúp cài song song cả 3 bản trên cùng 1 máy. iOS có sẵn 3 file `ios/Config/{Dev,Staging,Prod}.xcconfig`.
+> - Khi cần tăng version release cho cả 2 nền tảng cùng lúc, chỉ cần chạy: `yarn version:bump 1.2.0 15`.
+
+### 4️⃣ Khởi tạo dự án thật từ Template (3 lệnh xong ngay)
+
+```bash
+# Bước 1: Đổi tên App, Bundle ID, Application ID & Deep Link Scheme
+yarn init:project
+
+# Bước 2: Xem và gỡ các module demo nặng không dùng tới (Camera, QR, Chat, Social...)
+yarn modules:list
+yarn modules:prune --remove=camera,qr-scan   # hoặc --core-only để giữ đúng phần lõi
+
+# Bước 3: Cài lại deps & Pods sau khi prune
+yarn install && yarn pod
+```
+
+### 5️⃣ Bật phím tắt chạy nhanh toàn bộ Scripts (`Shift + Cmd + R` trên VS Code / Cursor)
+
+Template đi kèm sẵn danh sách task nhanh (có popup nhập tên cho `gen:screen`, `gen:feature`, `version:bump`). Để bấm **`Shift + Cmd + R`** bung ngay menu chọn lệnh:
+1. Mở Command Palette (`Cmd + Shift + P`) → **`Preferences: Open Keyboard Shortcuts (JSON)`**
+2. Thêm:
+   ```json
+   {
+     "key": "shift+cmd+r",
+     "command": "workbench.action.tasks.runTask"
+   }
+   ```
 
 ---
 
@@ -281,7 +309,7 @@ yarn android
 
 ### 🕵️ 1. In-App Requests Inspector (Local Library)
 
-Nằm tại `src/libs/requests-inspector/` (đã được bóc tách và tích hợp trực tiếp, không phụ thuộc npm ngoài):
+Nằm tại `src/libs/requests-inspector/` (đã được bóc tách và tích hợp trực tiếp, không phụ thuộc npm ngoài). Cả `RequestsInspector`, `FpsHUD`, `ButtonSwitchTheme` và `Reactotron` đều tự động bật khi `__DEV__ || IS_DEV` (theo `src/env/index.tsx`) để test được cả trên bản **Dev Release**, trong khi `logger` vẫn chỉ ghi console ở `__DEV__`:
 
 - **Tự động bắt request**: Đã được gắn vào `apiClient.ts` qua `attachRequestsInspector(apiClient)`. Toàn bộ REST API, status 2xx/4xx/5xx, duration ms đều hiển thị trực quan.
 - **Bong bóng nổi di động**: Tự động hít vào mép màn hình trái/phải, hiển thị badge số lượng request mới, kéo thả không giật lag.
@@ -304,7 +332,7 @@ Nằm tại `src/components/portals/FpsHUD.tsx`, được nhúng sẵn tại roo
 
 ### 🛡️ 3. Zero-Dependency Error Boundary & Crash Recovery Screen
 
-Nằm tại `src/components/portals/errorBoundary/`.
+Nằm tại `src/libs/error-boundary/`.
 
 - **Vấn đề thực tế**: Trong React Native, một lỗi JS bất ngờ (ví dụ: `Cannot read properties of undefined`) sẽ làm sập app ngay lập tức (Crash to Home), khách hàng không hiểu chuyện gì xảy ra.
 - **Giải pháp**: Bọc toàn bộ ứng dụng bằng `AppErrorBoundary`. Khi phát sinh exception:
@@ -316,52 +344,65 @@ Nằm tại `src/components/portals/errorBoundary/`.
 
 ### 🔑 4. Universal Permission Rationale Modal & Hook
 
-Nằm tại `src/components/portals/permission/`.
+Nằm tại `src/libs/permissions/`.
 
 - **UX chuẩn Apple / Google**: Tuyệt đối không gọi thẳng native permission popup mà không báo trước cho người dùng.
-- **Hook `usePermission` & `showPermissionRationaleModal`**:
+- **API `showPermissionRationale` & `DEFAULT_RATIONALE_CONFIGS`**:
 
   ```tsx
-  import { showPermissionRationaleModal } from '@/components/portals/permission/PermissionRationaleModal';
+  import { showPermissionRationale, DEFAULT_RATIONALE_CONFIGS } from '@/libs/permissions';
 
   // Hiện modal giải thích trước khi xin quyền
-  showPermissionRationaleModal({
-    permissionType: 'camera',
-    title: 'Quyền sử dụng Máy ảnh',
-    description:
-      'Ứng dụng cần quyền Camera để bạn có thể quét mã QR thanh toán và chụp ảnh tài liệu.',
-    onConfirm: async () => {
+  showPermissionRationale(
+    DEFAULT_RATIONALE_CONFIGS.camera,
+    async () => {
       // Gọi lệnh request permission native
     },
-    onCancel: () => {
+    () => {
       // Người dùng chưa đồng ý
     },
-  });
+  );
   ```
 
 - **Hỗ trợ Settings Redirection**: Nếu người dùng đã chọn "Don't ask again" (Android) hoặc từ chối vĩnh viễn (iOS), modal tự động hiển thị nút **Mở Cài đặt** (`Linking.openSettings()`).
 
-### 🎨 5. Theme System 3 Trạng thái (Light / Dark / Auto)
+### 🎨 5. Theme System 3 Trạng thái (Light / Dark / System — MMKV Persisted)
 
-Hệ thống theme token được quản lý bởi Zustand qua `src/store/useThemeStore.ts`:
+Hệ thống theme token được quản lý bởi Zustand + lưu bền vững 0ms bằng MMKV tại `src/store/useThemeStore.ts`:
 
 ```tsx
 import { useThemeStore } from '@/store/useThemeStore';
 
-const mode = useThemeStore(state => state.mode); // 'light' | 'dark' | 'auto'
-const setMode = useThemeStore(state => state.setMode);
+const mode = useThemeStore(state => state.mode); // 'light' | 'dark' (đã resolve thực tế)
+const themePreference = useThemeStore(state => state.themePreference); // 'light' | 'dark' | 'system'
+const setThemePreference = useThemeStore(state => state.setThemePreference);
 
-// Chuyển sang Light
-setMode('light');
-
-// Chuyển sang Dark
-setMode('dark');
-
-// Chuyển sang Tự động theo hệ thống máy (Appearance)
-setMode('auto');
+setThemePreference('light');  // Cố định Light
+setThemePreference('dark');   // Cố định Dark
+setThemePreference('system'); // Tự động theo hệ thống máy (Appearance)
 ```
 
-Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động re-render và đổi màu mượt mà khi theme thay đổi.
+Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đổi màu mượt mà ngay khi theme thay đổi.
+
+### 🏢 6. Bộ Lõi Kiến Trúc Super App (Storage, Design System, API, Analytics & Gates)
+
+1. **Bảo mật 2 tầng Storage (`src/storage/mmkv.ts`):**
+   - `publicStorage` / `mmkvStorage`: lưu theme, ngôn ngữ, feature flags, cache công khai.
+   - `secureStorage` / `secureMmkvStorage` (**mã hóa AES riêng biệt**): dùng cho `useAuthStore` (accessToken, refreshToken, user). Khi chạy Production có thể truyền khóa từ Keychain/Keystore lúc bootstrap qua `configureSecureStorageKey(masterKey)`.
+2. **Design System Core (`src/theme/Tokens.ts` & `src/components/ui/`):**
+   - Dùng `Spacing`, `Radius`, `Typography`, `Shadows` cùng bộ component `<AppText variant="h2" color="secondary" />`, `<AppHeader title="..." />`, `<EmptyState ... />` để đồng bộ giao diện toàn Super App.
+3. **API Client & 401 Refresh Token Queue (`src/api/apiClient.ts`):**
+   - Tự động đính `Authorization: Bearer <token>`, gom hàng đợi các request 401 đồng thời để chỉ refresh token 1 lần rồi tự retry. Dự án tùy biến endpoint refresh qua `setRefreshTokenHandler(...)`.
+4. **Observability, Feature Flags & App Gates:**
+   - **Analytics & Crash Reporting:** Gắn provider thực tế (Firebase Analytics, Mixpanel, Sentry, Crashlytics) chỉ 1 lần lúc khởi động qua `setAnalyticsProvider(...)` (`src/utils/analytics.ts`) và `setErrorReporter(...)` (`src/utils/logger.ts`). `AppNavigation` tự động `trackScreen` mỗi khi chuyển trang và `ErrorBoundary` tự gửi lỗi về `logger.error`.
+   - **Feature Flags & Global Overlays (`src/store/useFeatureFlagStore.ts`):**
+     ```tsx
+     const isNewCheckout = useFeatureFlag('new_checkout', false);
+     useFeatureFlagStore.getState().setOffline(true); // Hiện OfflineBanner toàn cục
+     useFeatureFlagStore.getState().setForceUpdate(true, { storeUrl: 'https://...' }); // Chặn AppGateOverlay
+     ```
+5. **Feature-Sliced Reference Module (`src/features/auth/`):**
+   - Xem `src/features/auth/` làm chuẩn mẫu cho mọi domain mới (Wallet, Payments, Booking...), hoặc sinh tự động bằng `yarn gen:feature <Domain>`.
 
 ---
 
@@ -369,39 +410,54 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động re-
 
 ### 🏃 Chạy & Phát triển
 
-| Lệnh                     | Mô tả                                                      |
-| ------------------------ | ---------------------------------------------------------- |
-| `yarn start`             | Khởi động Metro bundler (tự reset cache)                   |
-| `yarn ios`               | Build & chạy iOS Simulator (Môi trường Dev)                |
-| `yarn android`           | Build & chạy Android Emulator (Môi trường Dev)             |
-| `yarn ios-live`          | Build & chạy iOS (Môi trường Production)                   |
-| `yarn android-live`      | Build & chạy Android (Môi trường Production)               |
-| `yarn gen:screen <Name>` | 🛠️ **Sinh mã tự động Screen + Styles + Navigation + i18n** |
+| Lệnh                      | Mô tả                                                                   |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `yarn start`              | Khởi động Metro bundler (tự reset cache)                                |
+| `yarn ios`                | Chạy iOS Simulator (Môi trường Dev)                                     |
+| `yarn ios:staging`        | Chạy iOS Simulator (Môi trường Staging)                                 |
+| `yarn ios-live`           | Chạy iOS (Môi trường Production)                                        |
+| `yarn android`            | Chạy Android Emulator/Device (`devDebug`, suffix `.dev`, reverse `8081`) |
+| `yarn android:staging`    | Chạy Android (`stagingDebug`, suffix `.staging`, reverse `8081`)        |
+| `yarn android-live`       | Chạy Android (`prodDebug`)                                              |
+| `yarn pod`                | Cài nhanh CocoaPods cho iOS (`cd ios && bundle exec pod install`)       |
+| `yarn gen:screen <Name>`  | 🛠️ **Sinh nhanh 1 Screen + Styles + Navigation + Types + i18n**        |
+| `yarn gen:feature <Name>` | 🏢 **Sinh trọn bộ Feature-Sliced Module (`api/`, `screens/`, `index.ts`)** |
 
-### 📦 Đóng gói & Release
+### 📦 Đóng gói, Đổi Môi Trường & Release
 
-| Lệnh                     | Mô tả                                                       |
-| ------------------------ | ----------------------------------------------------------- |
-| `yarn android-build-APK` | Build file APK Release (tự động đặt tên file theo ngày giờ) |
-| `yarn android-build-AAB` | Build file AAB Release để tải lên Google Play Console       |
-| `yarn open-folder-apk`   | Mở thư mục chứa file APK đã build trên máy                  |
-| `yarn open-folder-aab`   | Mở thư mục chứa file AAB đã build trên máy                  |
-| `yarn export-all`        | Export bundle cho cả Android và iOS                         |
+| Lệnh                                | Mô tả                                                                |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `yarn switch-dev`                   | Chuyển `src/env/index.tsx` & Firebase config sang **Development**    |
+| `yarn switch-staging`               | Chuyển `src/env/index.tsx` & Firebase config sang **Staging**        |
+| `yarn switch-live`                  | Chuyển `src/env/index.tsx` & Firebase config sang **Production**     |
+| `yarn version:bump <ver> <build>`   | 🔖 Đồng bộ Version & Build Number cho Android, iOS, `package.json`, Env |
+| `yarn android-build-APK`            | Build file APK `ProdRelease` (incremental, tự đặt tên theo ngày)   |
+| `yarn android-build-APK:dev`        | Chuyển Dev (`IS_DEV = true`) & build APK Release có sẵn Dev Tools    |
+| `yarn android-build-AAB`            | Build file AAB `ProdRelease` để tải lên Google Play Console          |
+| `yarn open-folder-apk` / `...-aab`  | Mở nhanh thư mục chứa file APK / AAB đã build                        |
+| `yarn export-all`                   | Export production JS bundle cho cả Android và iOS                    |
 
 ### 🧹 Dọn dẹp & Sửa lỗi Native
 
-| Lệnh                 | Mô tả                                                                     |
-| -------------------- | ------------------------------------------------------------------------- |
-| `yarn clean:android` | Dọn dẹp Gradle cache và build cache Android                               |
-| `yarn clean:ios`     | Nuclear clean iOS (Xóa sạch Pods, DerivedData, Podfile.lock và build lại) |
+| Lệnh                 | Mô tả                                                                        |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `yarn clean:android` | Dọn dẹp Gradle build cache Android                                           |
+| `yarn clean:ios`     | Dọn sạch an toàn `ios/build` & `ios/Pods` rồi chạy lại `pod install`         |
+| `yarn clean:hard`    | Nuclear reset toàn bộ (DerivedData, CocoaPods cache, `node_modules`, reinstall) |
+| `yarn port`          | Map cổng Metro `adb reverse tcp:8081 tcp:8081` cho thiết bị Android thật     |
 
-### 🔧 Chất lượng mã nguồn (Code Quality)
+### 🔧 Chất lượng mã nguồn & Khởi tạo Dự án (Template CLI)
 
-| Lệnh              | Mô tả                                                        |
-| ----------------- | ------------------------------------------------------------ |
-| `yarn lint`       | Kiểm tra toàn bộ mã nguồn bằng ESLint                        |
-| `yarn lint:fix`   | Tự động sửa các lỗi cú pháp và sắp xếp import                |
-| `yarn lint:check` | Kiểm tra nghiêm ngặt không cho phép warning (dùng cho CI/CD) |
+| Lệnh                         | Mô tả                                                                            |
+| ---------------------------- | -------------------------------------------------------------------------------- |
+| `yarn verify`                | ✅ Chạy trọn bộ 3 cổng chất lượng: `typecheck` + `lint:check` + `test`           |
+| `yarn init:project`          | 🚀 Đổi tên App, Bundle ID, Application ID & URL Scheme khi khởi tạo dự án mới    |
+| `yarn modules:list`          | 📦 Xem danh sách các feature modules tùy chọn đang bật trong repo                |
+| `yarn modules:prune`         | ✂️ Gỡ sạch các module nặng không dùng (code, route, dependency, permission, i18n) |
+| `yarn typecheck`             | Kiểm tra toàn bộ kiểu dữ liệu TypeScript (`tsc --noEmit`)                        |
+| `yarn test`                  | Chạy bộ Unit Test Jest (đã mock sẵn toàn bộ native modules)                      |
+| `yarn lint` / `lint:fix`     | Kiểm tra / tự động sửa lỗi ESLint                                                |
+| `yarn lint:check`            | Kiểm tra nghiêm ngặt 0 warning (dùng cho CI/CD)                                  |
 
 ---
 
@@ -409,25 +465,27 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động re-
 
 | Công nghệ                | Phiên bản   | Vai trò & Giá trị                                                                                  |
 | ------------------------ | ----------- | -------------------------------------------------------------------------------------------------- |
-| **React Native**         | 0.84.0      | Framework di động thế hệ mới, bật sẵn New Architecture                                             |
-| **React**                | 19.2.3      | Thư viện UI nền tảng                                                                               |
-| **TypeScript**           | 5.8+        | Strict mode 100%, bảo đảm an toàn kiểu dữ liệu                                                     |
-| **Reanimated**           | 4.2.2       | Thư viện diễn hoạt hiệu năng cao chạy trên UI Thread                                               |
-| **FlashList (@shopify)** | 2.2.x       | Danh sách tái sử dụng cell cực nhanh, đạt chuẩn 120 FPS                                            |
-| **Zustand**              | 5.x         | Quản trị state nhẹ, nhanh, gọi trực tiếp được cả bên ngoài React tree                              |
-| **React Navigation**     | 8.x (alpha) | Điều hướng toàn diện với Static API mới nhất                                                       |
-| **Gesture Handler**      | 2.30.x      | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                   |
-| **Vision Camera**        | 5.0.x       | Pro Camera Module với Nitro Modules JSI siêu tốc                                                   |
-| **MMKV**                 | 4.1.x       | Lưu trữ key-value siêu tốc, nhanh gấp 30 lần AsyncStorage                                          |
-| **Firebase Messaging**   | 23.8.x      | Push notifications đa nền tảng với Modular API v23                                                 |
-| **Notifee**              | 9.1.x       | Thông báo nội bộ (Local notifications)                                                             |
-| **Keyboard Controller**  | 1.20.x      | Đồng bộ bàn phím native giữa iOS và Android                                                        |
-| **React Native SVG**     | 15.15.x     | Hệ thống vector icon nội bộ, loại bỏ hoàn toàn lỗi font vỡ icon                                    |
-| **Requests Inspector**   | Local       | Thư viện in-app HTTP/HTTPS network debugger (`src/libs/requests-inspector/`)                       |
-| **Error Boundary**       | Local       | Hệ thống bắt crash JS và màn hình phục hồi cứu hộ (`src/components/portals/errorBoundary/`)        |
-| **FPS HUD**              | Local       | Widget đo FPS UI/JS Thread và RAM thời gian thực (`src/components/ui/fpsHud/`)                     |
-| **Permission Modal**     | Local       | Modal xin quyền hệ thống thân thiện kèm điều hướng Settings (`src/components/portals/permission/`) |
-| **AI Agent Skills**      | Built-in    | Bộ quy chuẩn `.agents/skills/rn-best-performance-dev` hỗ trợ AI assistant                          |
+| **React Native**         | 0.88.1      | Framework di động thế hệ mới (New Architecture, Shared Animation Backend, W3C EventTarget, iOS `SceneDelegate`) |
+| **React**                | 19.3.0      | Thư viện UI nền tảng                                                                                            |
+| **Expo Modules SDK**     | 58.x        | Lớp native chuẩn cho Bare RN (`expo-image`, `expo-blur`, `expo-linear-gradient`, `expo-notifications`, `expo-media-library`, `expo-camera`) |
+| **TypeScript**           | 5.9+        | Strict mode, bảo đảm an toàn kiểu dữ liệu                                                                       |
+| **Reanimated**           | 4.8.0       | Thư viện diễn hoạt hiệu năng cao chạy trên UI Thread (cùng `react-native-worklets` 0.14.1)                      |
+| **FlashList (@shopify)** | 2.3.x       | Danh sách tái sử dụng cell cực nhanh, đạt chuẩn 120 FPS                                                         |
+| **Zustand**              | 5.x         | Quản trị state nhẹ, nhanh, gọi trực tiếp được cả bên ngoài React tree                                           |
+| **React Navigation**     | 8.x (alpha) | Điều hướng toàn diện với Static API mới nhất                                                                    |
+| **Gesture Handler**      | 3.5.x       | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                                |
+| **Expo Camera**          | 58.0.x      | Module Camera chụp ảnh, quay video & QR Scanner (Flash/Torch, Zoom/Lens, Timer, Grid 3×3, chống rung)            |
+| **MMKV**                 | 4.3.x       | Lưu trữ key-value Nitro JSI siêu tốc, nhanh gấp 30 lần AsyncStorage                                             |
+| **Firebase Messaging**   | 27.2.x      | Push notifications đa nền tảng với Modular API                                                                  |
+| **Expo Notifications**   | 58.1.x      | Hiển thị thông báo nội bộ (Local notifications) cho FCM foreground, thay thế Notifee                            |
+| **Expo Image**           | 58.0.x      | Render & cache ảnh native (SDWebImage iOS / Glide Android), hỗ trợ `recyclingKey` chống nháy trên FlashList     |
+| **Keyboard Controller**  | 1.25.x      | Đồng bộ bàn phím native giữa iOS và Android                                                                     |
+| **React Native SVG**     | 15.16.x     | Hệ thống vector icon nội bộ, loại bỏ hoàn toàn lỗi font vỡ icon                                                 |
+| **Requests Inspector**   | Local       | Thư viện in-app HTTP/HTTPS network debugger (`src/libs/requests-inspector/`)                                    |
+| **Error Boundary**       | Local       | Hệ thống bắt crash JS và màn hình phục hồi cứu hộ (`src/libs/error-boundary/`)                                  |
+| **FPS HUD**              | Local       | Widget đo FPS UI Thread và tốc độ chuyển màn hình (`src/components/portals/FpsHUD.tsx`)                         |
+| **Permission Modal**     | Local       | Modal xin quyền hệ thống thân thiện kèm điều hướng Settings (`src/libs/permissions/`)                           |
+| **AI Agent Skills**      | Built-in    | Bộ quy chuẩn `.agents/skills/rn-best-performance-dev` hỗ trợ AI assistant                                       |
 
 ---
 

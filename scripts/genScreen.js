@@ -61,6 +61,12 @@ async function main() {
 
   // Normalize: Strip trailing 'Screen' if user provided it
   const cleanName = rawName.replace(/Screen$/i, '').trim();
+  if (!/^[a-zA-Z][a-zA-Z0-9_\-\s]*$/.test(cleanName)) {
+    console.error(
+      `❌ Tên màn hình "${rawName}" không hợp lệ! Chỉ dùng chữ cái không dấu, số, gạch ngang/dưới và bắt đầu bằng chữ cái (vd: OrderDetail).`,
+    );
+    process.exit(1);
+  }
   const pascalName = toPascalCase(cleanName);
   const screenName = `${pascalName}Screen`;
   const folderName = toCamelCase(cleanName);
@@ -73,7 +79,6 @@ async function main() {
   const screenFilePath = path.join(screenDir, `${screenName}.tsx`);
   const stylesFilePath = path.join(screenDir, `${screenName}.styles.ts`);
 
-  // Check if directory or file already exists
   if (fs.existsSync(screenFilePath)) {
     console.error(`❌ Màn hình ${screenName} đã tồn tại tại: ${screenFilePath}`);
     process.exit(1);
@@ -83,53 +88,36 @@ async function main() {
     fs.mkdirSync(screenDir, { recursive: true });
   }
 
-  // 1. Tạo file Styles (chuẩn AppTheme, s, vs, ms, fs)
+  // 1. Tạo file Styles (chuẩn Design System Tokens + AppTheme)
   const stylesContent = `import { StyleSheet } from 'react-native';
-import { AppTheme } from '@/theme/Colors';
-import { s, vs, ms, fs } from '@/theme/Responsive';
+import type { AppTheme } from '@/theme/Colors';
+import { vs } from '@/theme/Responsive';
+import { Radius, Shadows, Spacing } from '@/theme/Tokens';
 
 export const createStyles = (theme: AppTheme) =>
   StyleSheet.create({
-    container: {
+    root: {
       flex: 1,
       backgroundColor: theme.background,
     },
     content: {
       flex: 1,
-      paddingHorizontal: s(16),
-      paddingVertical: vs(16),
+      padding: Spacing.lg,
     },
     card: {
       backgroundColor: theme.card,
-      borderRadius: ms(16),
-      padding: ms(20),
+      borderRadius: Radius.lg,
+      padding: Spacing.xl,
       borderWidth: 1,
       borderColor: theme.border,
-      shadowColor: theme.shadow,
-      shadowOffset: { width: 0, height: vs(4) },
-      shadowOpacity: 0.05,
-      shadowRadius: ms(8),
-      elevation: 3,
       marginBottom: vs(16),
+      ...Shadows.sm,
     },
     title: {
-      fontSize: fs(20),
-      fontWeight: '700',
-      color: theme.text,
       marginBottom: vs(8),
     },
-    description: {
-      fontSize: fs(14),
-      color: theme.textSecondary,
-      lineHeight: fs(20),
-    },
     actionButton: {
-      width: '100%',
-      height: vs(48),
       marginTop: vs(12),
-    },
-    backButtonText: {
-      color: theme.text,
     },
   });
 `;
@@ -137,18 +125,19 @@ export const createStyles = (theme: AppTheme) =>
   fs.writeFileSync(stylesFilePath, stylesContent, 'utf8');
   console.log(`  ✅ Đã tạo: src/screens/${folderName}/${screenName}.styles.ts`);
 
-  // 2. Tạo file Component (chuẩn memo, useStyles, useTranslation, useRenderLog, zero inline style)
+  // 2. Tạo file Component (chuẩn Design System: AppScreen, AppHeader, AppText, AppButton)
   const screenContent = `import React, { memo, useCallback } from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { useStyles } from '@/theme/useStyles';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
 import useRenderLog from '@/hooks/useRenderLog';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
+import AppHeader from '@/components/ui/appHeader/AppHeader';
+import AppText from '@/components/ui/appText/AppText';
 import AppButton from '@/components/ui/appButton/AppButton';
 import { toast } from '@/components/ui/alert/useAlertStore';
-import NavigationService from '@/navigation/NavigationService';
 import { createStyles } from './${screenName}.styles';
 
 const ${screenName}: React.FC = () => {
@@ -156,42 +145,34 @@ const ${screenName}: React.FC = () => {
   const styles = useStyles(createStyles);
   const { t } = useTranslation();
   const mode = useThemeStore(state => state.mode);
-  const currentTheme = ThemeTokens[mode] || ThemeTokens.light;
+  const theme = ThemeTokens[mode];
 
   const handleAction = useCallback(() => {
     toast.success('Hành động thành công trên ${displayName}!');
   }, []);
 
-  const handleGoBack = useCallback(() => {
-    NavigationService.back();
-  }, []);
-
   return (
-    <AppScreen isPaddingBottom style={styles.container}>
-      <View style={styles.content}>
-        <View style={styles.card}>
-          <Text style={styles.title}>{t('${snakeKey}.title', { defaultValue: '${displayName}' })}</Text>
-          <Text style={styles.description}>
-            {t('${snakeKey}.description', {
-              defaultValue: 'Màn hình được sinh tự động theo chuẩn hiệu năng cao Best Performance.',
-            })}
-          </Text>
+    <AppScreen edges={[]} backgroundColor={theme.background}>
+      <View style={styles.root}>
+        <AppHeader title={t('${snakeKey}.title', { defaultValue: '${displayName}' })} />
+        <View style={styles.content}>
+          <View style={styles.card}>
+            <AppText variant="h2" style={styles.title}>
+              {t('${snakeKey}.title', { defaultValue: '${displayName}' })}
+            </AppText>
+            <AppText variant="body" color="secondary">
+              {t('${snakeKey}.description', {
+                defaultValue: 'Màn hình được sinh tự động theo chuẩn Design System & Best Performance.',
+              })}
+            </AppText>
+          </View>
+
+          <AppButton
+            title="Bấm thử nghiệm"
+            onPress={handleAction}
+            style={styles.actionButton}
+          />
         </View>
-
-        <AppButton
-          title="Bấm thử nghiệm"
-          onPress={handleAction}
-          color={currentTheme.primary}
-          style={styles.actionButton}
-        />
-
-        <AppButton
-          title="Quay lại"
-          onPress={handleGoBack}
-          color={currentTheme.card}
-          textStyle={styles.backButtonText}
-          style={styles.actionButton}
-        />
       </View>
     </AppScreen>
   );
@@ -208,24 +189,49 @@ export default memo(${screenName});
   if (fs.existsSync(navPath)) {
     let navContent = fs.readFileSync(navPath, 'utf8');
 
-    // Add import statement
-    const importStatement = `import ${screenName} from '../screens/${folderName}/${screenName}';\n`;
-    if (!navContent.includes(importStatement)) {
-      const lastImportIndex = navContent.lastIndexOf('import ');
-      const endOfLastImport = navContent.indexOf('\n', lastImportIndex);
+    const importStatement = `import ${screenName} from '@/screens/${folderName}/${screenName}';\n`;
+    if (!navContent.includes(`import ${screenName} `)) {
+      const coreAnchor = navContent.indexOf("import { LoginScreen } from '@/features/auth';");
+      const fallbackAnchor = navContent.indexOf(
+        "import HomeScreen from '@/screens/home/HomeScreen';",
+      );
+      const anchorIdx =
+        coreAnchor !== -1
+          ? coreAnchor
+          : fallbackAnchor !== -1
+          ? fallbackAnchor
+          : navContent.lastIndexOf('import ');
+      const endOfAnchor = navContent.indexOf('\n', anchorIdx);
       navContent =
-        navContent.slice(0, endOfLastImport + 1) +
-        importStatement +
-        navContent.slice(endOfLastImport + 1);
+        navContent.slice(0, endOfAnchor + 1) + importStatement + navContent.slice(endOfAnchor + 1);
     }
 
-    // Add route to MainStack
-    const mainStackTarget = 'const MainStack = {';
-    if (navContent.includes(mainStackTarget) && !navContent.includes(`${screenName}: {`)) {
-      const routeConfig = `  ${screenName}: {\n    screen: ${screenName},\n    options: { title: '${displayName}', headerShown: true },\n  },\n`;
-      navContent = navContent.replace(mainStackTarget, `${mainStackTarget}\n${routeConfig}`);
+    const mainStackEndMarker = '};';
+    const mainStackStart = navContent.indexOf('const MainStack = {');
+    const mainStackEnd =
+      mainStackStart !== -1 ? navContent.indexOf(mainStackEndMarker, mainStackStart) : -1;
+    if (mainStackEnd !== -1 && !navContent.includes(`${screenName}: {`)) {
+      const routeConfig = `  ${screenName}: {\n    screen: ${screenName},\n    options: { title: '${displayName}', headerShown: false },\n  },\n`;
+      navContent = navContent.slice(0, mainStackEnd) + routeConfig + navContent.slice(mainStackEnd);
       fs.writeFileSync(navPath, navContent, 'utf8');
       console.log(`  ✅ Đã đăng ký route vào: src/navigation/AppNavigation.tsx`);
+    }
+  }
+
+  // 3b. Đăng ký type route vào src/navigation/types.ts
+  const navTypesPath = path.join(ROOT_DIR, 'src', 'navigation', 'types.ts');
+  if (fs.existsSync(navTypesPath)) {
+    let typesContent = fs.readFileSync(navTypesPath, 'utf8');
+    const endMarker = '};';
+    const startIdx = typesContent.indexOf('export type RootStackParamList = {');
+    const endIdx = startIdx !== -1 ? typesContent.indexOf(endMarker, startIdx) : -1;
+    if (endIdx !== -1 && !typesContent.includes(`${screenName}:`)) {
+      typesContent =
+        typesContent.slice(0, endIdx) +
+        `  ${screenName}: undefined;\n` +
+        typesContent.slice(endIdx);
+      fs.writeFileSync(navTypesPath, typesContent, 'utf8');
+      console.log(`  ✅ Đã đăng ký type vào: src/navigation/types.ts`);
     }
   }
 
@@ -254,12 +260,12 @@ export default memo(${screenName});
   updateLocaleJson(
     viPath,
     displayName,
-    'Màn hình được sinh tự động theo chuẩn hiệu năng cao Best Performance.',
+    'Màn hình được sinh tự động theo chuẩn Design System & Best Performance.',
   );
   updateLocaleJson(
     enPath,
     displayName,
-    'Screen automatically generated following Best Performance guidelines.',
+    'Screen automatically generated following Design System & Best Performance guidelines.',
   );
 
   // 5. Tự động format code theo Prettier chuẩn dự án

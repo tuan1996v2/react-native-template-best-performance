@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { vs, fs } from '../../theme/Responsive';
+import { s, vs, fs } from '../../theme/Responsive';
 import { AppTheme } from '../../theme/Colors';
 import { SCREEN_PADDING, SONG_HEIGHT } from './constants';
 
@@ -44,6 +44,7 @@ const createStyles = (theme: AppTheme) =>
     image: {
       height: vs(SONG_HEIGHT - 20),
       width: '100%',
+      borderRadius: s(8),
     },
     descriptionContainer: {
       width: '80%',

@@ -1,47 +1,83 @@
-import React from 'react';
-import { useNavigationStore } from '../store/useNavigationStore';
+import React, { useMemo } from 'react';
 import { createStaticNavigation, DefaultTheme, DarkTheme } from '@react-navigation/native';
-import { navigationRef, RootStackParamList } from '../navigation/NavigationService';
-import DetailScreen from '../screens/detail/DetailScreen';
-import HomeScreen from '../screens/home/HomeScreen';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BootSplash from 'react-native-bootsplash';
-import MyModalScreen from '../screens/home/MyModalScreen';
-import RegisterScreen from '@/components/ui/appTextInput/TmpMultiInput';
-import StoryScreen from '../screens/detail/StoryScreen';
-import SwipeableScreen from '../screens/swipeable/SwipeableScreen';
+import { useNavigationStore } from '@/store/useNavigationStore';
+import { useThemeStore } from '@/store/useThemeStore';
+import { ThemeTokens } from '@/theme/Colors';
+import logger from '@/utils/logger';
+import analytics from '@/utils/analytics';
+import { navigationRef } from './NavigationService';
+import { linking } from './linking';
+import type { ScreenName } from './types';
+import HomeScreen from '@/screens/home/HomeScreen';
+import MyModalScreen from '@/screens/home/MyModalScreen';
+import { LoginScreen } from '@/features/auth';
+// @module:social-feed:start
+import DetailScreen from '@/screens/detail/DetailScreen';
+import StoryScreen from '@/screens/detail/StoryScreen';
+// @module:social-feed:end
+// @module:swipeable:start
+import SwipeableScreen from '@/screens/swipeable/SwipeableScreen';
+// @module:swipeable:end
+// @module:camera:start
+import { CameraScreen } from '@/screens/camera/screens/CameraScreen';
 import { PhotoScreen } from '@/screens/camera/screens/PhotoScreen';
 import { VideoScreen } from '@/screens/camera/screens/VideoScreen';
-import { CameraScreen } from '@/screens/camera/screens/CameraScreen';
+// @module:camera:end
+// @module:qr-scan:start
 import QrScanScreen from '@/screens/qrScan/screen/QrScanScreen';
+// @module:qr-scan:end
+// @module:register-form:start
+import RegisterScreen from '@/screens/register/RegisterScreen';
+// @module:register-form:end
+// @module:otp:start
 import OtpDemoScreen from '@/screens/otp/OtpDemoScreen';
+// @module:otp:end
+// @module:chat:start
 import ChatSimulatorScreen from '@/screens/chatSimulator/ChatSimulatorScreen';
 import ChatDemoScreen from '@/screens/chatDemo/ChatDemoScreen';
+// @module:chat:end
+// @module:network-simulator:start
 import NetworkSimulatorScreen from '@/screens/networkSimulator/NetworkSimulatorScreen';
+// @module:network-simulator:end
+// @module:component-gallery:start
 import ComponentGalleryScreen from '@/screens/componentGallery/ComponentGalleryScreen';
-import { useThemeStore } from '../store/useThemeStore';
-import { ThemeTokens } from '../theme/Colors';
+// @module:component-gallery:end
 
 const MainStack = {
   HomeScreen: {
     screen: HomeScreen,
     options: { title: 'Trang chủ', headerShown: false },
   },
+  LoginScreen: {
+    screen: LoginScreen,
+    options: { title: 'Đăng nhập', headerShown: false },
+  },
+  // @module:social-feed:start
   DetailScreen: {
     screen: DetailScreen,
     options: { title: 'Màn Detail', headerShown: false },
   },
+  StoryScreen: {
+    screen: StoryScreen,
+    options: {
+      presentation: 'transparentModal' as const,
+      headerShown: false,
+      animation: 'fade' as const,
+    },
+  },
+  // @module:social-feed:end
+  // @module:swipeable:start
   SwipeableScreen: {
     screen: SwipeableScreen,
     options: { title: 'Swipeable List', headerShown: true },
   },
+  // @module:swipeable:end
+  // @module:camera:start
   CameraScreen: {
     screen: CameraScreen,
     options: { title: 'Camera', headerShown: false },
-  },
-  QrScanScreen: {
-    screen: QrScanScreen,
-    options: { title: 'QrScanScreen', headerShown: false },
   },
   PhotoScreen: {
     screen: PhotoScreen,
@@ -51,37 +87,35 @@ const MainStack = {
     screen: VideoScreen,
     options: { title: 'Video', headerShown: false },
   },
+  // @module:camera:end
+  // @module:qr-scan:start
+  QrScanScreen: {
+    screen: QrScanScreen,
+    options: { title: 'QrScanScreen', headerShown: false },
+  },
+  // @module:qr-scan:end
+  // @module:register-form:start
   RegisterScreen: {
     screen: RegisterScreen,
     options: { title: 'Màn RegisterScreen' },
   },
-  StoryScreen: {
-    screen: StoryScreen,
-    options: {
-      presentation: 'transparentModal',
-      headerShown: false,
-      animation: 'fade',
-    },
-  },
+  // @module:register-form:end
   MyModalScreen: {
     screen: MyModalScreen,
-    // options: {
-    //   presentation: 'modal', // Ép kiểu hiển thị Modal
-    //   headerShown: false,    // Thường Modal sẽ tự tùy chỉnh Header
-    //   animation: 'slide_from_bottom', // Hiệu ứng trượt từ dưới lên
-    // },
-
     options: {
-      presentation: 'transparentModal',
+      presentation: 'transparentModal' as const,
       headerShown: false,
       contentStyle: { backgroundColor: 'transparent' },
-      animation: 'fade_from_bottom',
+      animation: 'fade_from_bottom' as const,
     },
   },
+  // @module:otp:start
   OtpDemoScreen: {
     screen: OtpDemoScreen,
     options: { title: 'OTP Demo', headerShown: false },
   },
+  // @module:otp:end
+  // @module:chat:start
   ChatSimulatorScreen: {
     screen: ChatSimulatorScreen,
     options: { title: 'Mô phỏng Chat', headerShown: false },
@@ -90,22 +124,29 @@ const MainStack = {
     screen: ChatDemoScreen,
     options: { title: 'Mô phỏng Tin Nhắn', headerShown: false },
   },
+  // @module:chat:end
+  // @module:network-simulator:start
   NetworkSimulatorScreen: {
     screen: NetworkSimulatorScreen,
     options: { title: 'Network Simulator', headerShown: false },
   },
+  // @module:network-simulator:end
+  // @module:component-gallery:start
   ComponentGalleryScreen: {
     screen: ComponentGalleryScreen,
     options: { title: 'Thư Viện Component', headerShown: false },
   },
+  // @module:component-gallery:end
 };
+
 export const RootStack = createNativeStackNavigator({
+  initialRouteName: 'HomeScreen',
   screens: MainStack,
   screenOptions: {
     headerShown: true,
-    // animation: 'fade_from_bottom',
   },
 });
+
 const Navigation = createStaticNavigation(RootStack);
 
 const AppNavigation = () => {
@@ -113,32 +154,37 @@ const AppNavigation = () => {
   const mode = useThemeStore(state => state.mode);
   const theme = ThemeTokens[mode];
 
-  const navTheme = {
-    ...(mode === 'dark' ? DarkTheme : DefaultTheme),
-    dark: mode === 'dark',
-    colors: {
-      ...(mode === 'dark' ? DarkTheme.colors : DefaultTheme.colors),
-      primary: theme.primary,
-      background: theme.background,
-      card: theme.card,
-      text: theme.text,
-      border: theme.border,
-      notification: theme.error,
-    },
-  };
+  const navTheme = useMemo(
+    () => ({
+      ...(mode === 'dark' ? DarkTheme : DefaultTheme),
+      dark: mode === 'dark',
+      colors: {
+        ...(mode === 'dark' ? DarkTheme.colors : DefaultTheme.colors),
+        primary: theme.primary,
+        background: theme.background,
+        card: theme.card,
+        text: theme.text,
+        border: theme.border,
+        notification: theme.error,
+      },
+    }),
+    [mode, theme],
+  );
 
   return (
     <Navigation
       theme={navTheme}
+      linking={linking}
       onReady={() => {
-        console.log('onReady');
-        BootSplash.hide();
+        logger.debug('[Navigation] Ready');
+        BootSplash.hide({ fade: true });
       }}
       ref={navigationRef}
       onStateChange={() => {
         const currentRoute = navigationRef.getCurrentRoute();
         if (currentRoute) {
-          setEndTransition(currentRoute.name as keyof RootStackParamList);
+          setEndTransition(currentRoute.name as ScreenName);
+          analytics.trackScreen(currentRoute.name);
         }
       }}
     />

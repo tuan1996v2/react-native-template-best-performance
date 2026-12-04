@@ -1,134 +1,180 @@
-import { useCallback, useEffect, useRef } from 'react';
-import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
+import React, { forwardRef, useCallback, useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
+  runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { Line, Rect, Svg } from 'react-native-svg';
-import { Camera, type CameraRef, type CameraViewProps } from 'react-native-vision-camera';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { CameraView as ExpoCameraView, type CameraViewProps } from 'expo-camera';
+import Svg, { Line, Rect } from 'react-native-svg';
 import { s } from '@/theme/Responsive';
 
-type Props = Omit<
-  CameraViewProps,
-  'ref' | 'style' | 'enableNativeZoomGesture' | 'enableNativeTapToFocusGesture'
->;
+interface Props extends CameraViewProps {
+  showGrid?: boolean;
+  onDoubleTap?: () => void;
+  onZoomChange?: (zoom: number) => void;
+}
 
-export function CameraView({ device, constraints, ...props }: Props) {
-  const camera = useRef<CameraRef>(null);
+const FOCUS_SIZE = s(64);
+const HALF_FOCUS = FOCUS_SIZE / 2;
 
-  useEffect(() => {
-    if (typeof device === 'string') {
-      console.log(`Device changed: "${device}"`);
-    } else {
-      console.log(`Device changed: ${device.localizedName}`);
-      console.log(`  - Supported Pixel Formats:`, device.supportedPixelFormats);
-      console.log(`  - Supported Photo Resolutions:`, device.getSupportedResolutions('photo'));
-      console.log(`  - Supported Video Resolutions:`, device.getSupportedResolutions('video'));
-      console.log(`  - Supported FPS Ranges:`, device.supportedFPSRanges);
-      console.log(`  - Supported Dynamic Ranges:`, device.supportedVideoDynamicRanges);
-    }
-  }, [device]);
-
+export const CameraView = forwardRef<ExpoCameraView, Props>(function CameraView(
+  { showGrid = false, onDoubleTap, onZoomChange, zoom = 0, ...cameraProps },
+  ref,
+) {
   const focusX = useSharedValue(0);
   const focusY = useSharedValue(0);
   const focusScale = useSharedValue(1);
   const focusOpacity = useSharedValue(0);
 
-  const onPress = useCallback(
-    async (event: GestureResponderEvent) => {
-      if (camera.current == null) throw new Error(`Camera ref is not yet ready!`);
+  const currentZoom = useSharedValue(zoom);
+  const pinchStartZoom = useSharedValue(zoom);
 
-      const x = event.nativeEvent.locationX;
-      const y = event.nativeEvent.locationY;
+  useEffect(() => {
+    currentZoom.value = zoom;
+  }, [zoom, currentZoom]);
 
-      // Update focus indicator position and animate
+  const showFocusIndicator = useCallback(
+    (x: number, y: number) => {
+      'worklet';
       focusX.value = x;
       focusY.value = y;
-      focusScale.value = 1.5;
+      focusScale.value = 1.45;
       focusOpacity.value = 1;
 
-      // Scale down and then fade out
-      focusScale.value = withSpring(1, { damping: 15, stiffness: 200 });
-      focusOpacity.value = withDelay(2000, withTiming(0, { duration: 500 }));
-
-      try {
-        console.log(`Focusing to (${x.toFixed(0)}, ${y.toFixed(0)})...`);
-        await camera.current.focusTo(
-          { x, y },
-          {
-            adaptiveness: 'continuous',
-            autoResetAfter: 3,
-            responsiveness: 'snappy',
-          },
-        );
-      } catch (error) {
-        console.error(`Failed to focus!`, error);
-      }
+      focusScale.value = withSpring(1, { damping: 16, stiffness: 220 });
+      focusOpacity.value = withDelay(1500, withTiming(0, { duration: 400 }));
     },
     [focusX, focusY, focusScale, focusOpacity],
   );
 
+  const handleDoubleTap = useCallback(() => {
+    onDoubleTap?.();
+  }, [onDoubleTap]);
+
+  const handleZoomUpdate = useCallback(
+    (nextZoom: number) => {
+      onZoomChange?.(nextZoom);
+    },
+    [onZoomChange],
+  );
+
+  const singleTapGesture = Gesture.Tap()
+    .maxDuration(250)
+    .onEnd(event => {
+      showFocusIndicator(event.x, event.y);
+    });
+
+  const doubleTapGesture = Gesture.Tap()
+    .numberOfTaps(2)
+    .maxDuration(250)
+    .onEnd(() => {
+      if (onDoubleTap) {
+        runOnJS(handleDoubleTap)();
+      }
+    });
+
+  const pinchGesture = Gesture.Pinch()
+    .onStart(() => {
+      pinchStartZoom.value = currentZoom.value;
+    })
+    .onUpdate(event => {
+      if (!onZoomChange) return;
+      const delta = (event.scale - 1) * 0.45;
+      const clamped = Math.min(1, Math.max(0, pinchStartZoom.value + delta));
+      const rounded = Math.round(clamped * 100) / 100;
+      runOnJS(handleZoomUpdate)(rounded);
+    });
+
+  const composedGesture = Gesture.Simultaneous(
+    pinchGesture,
+    Gesture.Exclusive(doubleTapGesture, singleTapGesture),
+  );
+
   const focusIndicatorStyle = useAnimatedStyle(() => ({
     position: 'absolute',
-    left: focusX.value - width, // center the 60x60 square
-    top: focusY.value - width,
+    left: focusX.value - HALF_FOCUS,
+    top: focusY.value - HALF_FOCUS,
     opacity: focusOpacity.value,
     transform: [{ scale: focusScale.value }],
   }));
 
   return (
-    <View style={styles.flex} onTouchEnd={onPress}>
-      <Camera
-        {...props}
-        ref={camera}
-        style={styles.camera}
-        device={device}
-        constraints={constraints}
-        onSubjectAreaChanged={() => {
-          console.log(`Subject Area Changed! Resetting Focus...`);
-          camera.current?.resetFocus();
-          focusOpacity.value = withTiming(0);
-        }}
-        onSessionConfigSelected={config => {
-          console.log(`Given Constraints:`, constraints);
-          console.log(`Resolved SessionConfig:`, config.toString());
-        }}
-      />
+    <GestureDetector gesture={composedGesture}>
+      <View style={styles.container}>
+        <ExpoCameraView {...cameraProps} zoom={zoom} ref={ref} style={styles.camera} />
 
-      {/* Focus Indicator */}
-      <Animated.View style={focusIndicatorStyle} pointerEvents="none">
-        <Svg width={s(60)} height={s(60)} viewBox="0 0 60 60">
-          <Rect
-            x="2"
-            y="2"
-            width="56"
-            height="56"
-            stroke="#FFD60A"
-            strokeWidth="2"
-            fill="transparent"
-          />
-          <Line x1="30" y1="2" x2="30" y2="10" stroke="#FFD60A" strokeWidth="2" />
-          <Line x1="30" y1="50" x2="30" y2="58" stroke="#FFD60A" strokeWidth="2" />
-          <Line x1="2" y1="30" x2="10" y2="30" stroke="#FFD60A" strokeWidth="2" />
-          <Line x1="50" y1="30" x2="58" y2="30" stroke="#FFD60A" strokeWidth="2" />
-        </Svg>
-      </Animated.View>
-    </View>
+        {/* Rule of Thirds Grid */}
+        {showGrid && (
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
+            <View style={[styles.gridLineV, styles.gridV1]} />
+            <View style={[styles.gridLineV, styles.gridV2]} />
+            <View style={[styles.gridLineH, styles.gridH1]} />
+            <View style={[styles.gridLineH, styles.gridH2]} />
+          </View>
+        )}
+
+        {/* Tap Focus Reticle */}
+        <Animated.View style={focusIndicatorStyle} pointerEvents="none">
+          <Svg width={FOCUS_SIZE} height={FOCUS_SIZE} viewBox="0 0 60 60">
+            <Rect
+              x="2"
+              y="2"
+              width="56"
+              height="56"
+              rx="6"
+              stroke="#FFD60A"
+              strokeWidth="1.8"
+              fill="transparent"
+            />
+            <Line x1="30" y1="2" x2="30" y2="10" stroke="#FFD60A" strokeWidth="1.8" />
+            <Line x1="30" y1="50" x2="30" y2="58" stroke="#FFD60A" strokeWidth="1.8" />
+            <Line x1="2" y1="30" x2="10" y2="30" stroke="#FFD60A" strokeWidth="1.8" />
+            <Line x1="50" y1="30" x2="58" y2="30" stroke="#FFD60A" strokeWidth="1.8" />
+          </Svg>
+        </Animated.View>
+      </View>
+    </GestureDetector>
   );
-}
-
-const width = s(30);
+});
 
 const styles = StyleSheet.create({
-  flex: {
+  container: {
     flex: 1,
+    overflow: 'hidden',
+    borderRadius: s(24),
   },
   camera: {
     flex: 1,
-    borderRadius: s(25),
-    overflow: 'hidden',
+  },
+  gridLineV: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: StyleSheet.hairlineWidth,
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
+  },
+  gridV1: {
+    left: '33.33%',
+  },
+  gridV2: {
+    left: '66.66%',
+  },
+  gridLineH: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: 'rgba(255, 255, 255, 0.28)',
+  },
+  gridH1: {
+    top: '33.33%',
+  },
+  gridH2: {
+    top: '66.66%',
   },
 });

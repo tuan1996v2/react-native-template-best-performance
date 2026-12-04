@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import apiClient from '@/api/apiClient';
@@ -230,7 +230,7 @@ export const NetworkSimulatorScreen: FC = () => {
   return (
     <AppScreen edges={[]} backgroundColor={theme.background} statusBarStyle="light-content">
       <View style={styles.root}>
-        <StatusBar barStyle="light-content" translucent />
+        <StatusBar barStyle="light-content" />
 
         {/* Header with Gradient */}
         <View style={[styles.headerContainer, headerPaddingStyle]}>

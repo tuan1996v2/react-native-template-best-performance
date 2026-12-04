@@ -60,7 +60,7 @@ export const createStyles = (theme: AppTheme) =>
       textShadowRadius: 2,
     },
     tapAreaContainer: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       flexDirection: 'row',
     },
     tapArea: {

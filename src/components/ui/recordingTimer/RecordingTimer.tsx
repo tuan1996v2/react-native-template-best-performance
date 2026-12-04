@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, TextInput } from 'react-native';
+import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import Animated, {
   type SharedValue,
   useAnimatedProps,
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export const RecordingTimer = React.memo(function RecordingTimer({ elapsedTime }: Props) {
-  const animatedProps = useAnimatedProps<{ text: string }>(() => {
+  const animatedProps = useAnimatedProps(() => {
     const totalSeconds = Math.floor(elapsedTime.value / 1000);
     const minutes = Math.floor(totalSeconds / 60);
     const seconds = totalSeconds % 60;
@@ -25,7 +25,7 @@ export const RecordingTimer = React.memo(function RecordingTimer({ elapsedTime }
 
     return {
       text: `${mm}:${ss}`,
-    };
+    } as unknown as TextInputProps;
   });
 
   // Only visible when elapsedTime > 0

@@ -26,7 +26,7 @@ const GlobalLoadingComponent = () => {
 
 const styles = StyleSheet.create({
   container: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.4)', // Làm tối màn hình
     justifyContent: 'center',
     alignItems: 'center',

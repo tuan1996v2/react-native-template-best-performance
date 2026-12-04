@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
-import { TextInput, View, Text, Pressable, Clipboard } from 'react-native';
+import { IS_DEV } from '@/env';
+import { TextInput, View, Text, Pressable } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedProps,
@@ -7,11 +8,12 @@ import Animated, {
   useFrameCallback,
   runOnJS,
 } from 'react-native-reanimated';
-import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useStyles } from '@/theme/useStyles';
 import { createStyles } from './FpsHUD.styles';
 import { useNavigationStore } from '@/store/useNavigationStore';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
+import { copyToClipboard } from '@/libs/requests-inspector';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
@@ -40,10 +42,9 @@ export const FpsHUD: React.FC = () => {
     setIsExpanded(prev => !prev);
   };
 
-  const handleCopyScreenName = useCallback(() => {
+  const handleCopyScreenName = useCallback(async () => {
     const screenStr = String(currentScreen || 'HomeScreen');
-    if (Clipboard && typeof Clipboard.setString === 'function') {
-      Clipboard.setString(screenStr);
+    if (await copyToClipboard(screenStr)) {
       showToast(`Đã copy: "${screenStr}"`, 'success');
     }
   }, [currentScreen, showToast]);
@@ -116,7 +117,7 @@ export const FpsHUD: React.FC = () => {
     defaultValue: fpsString.value,
   }));
 
-  if (!__DEV__) {
+  if (!__DEV__ && !IS_DEV) {
     return null;
   }
 
@@ -124,50 +125,45 @@ export const FpsHUD: React.FC = () => {
 
   return (
     <Animated.View style={[styles.container, animatedContainerStyle]}>
-      <GestureHandlerRootView>
-        <GestureDetector gesture={composedGesture}>
-          <Animated.View style={styles.widgetCard}>
-            {/* Top Row: FPS Indicator & Transition Speed */}
-            <View style={styles.topRow}>
-              <Animated.View style={[styles.dot, animatedDotStyle]} />
-              <AnimatedTextInput
-                underlineColorAndroid="transparent"
-                editable={false}
-                style={styles.fpsInput}
-                animatedProps={animatedTextProps}
-              />
+      <GestureDetector gesture={composedGesture}>
+        <Animated.View style={styles.widgetCard}>
+          {/* Top Row: FPS Indicator & Transition Speed */}
+          <View style={styles.topRow}>
+            <Animated.View style={[styles.dot, animatedDotStyle]} />
+            <AnimatedTextInput
+              underlineColorAndroid="transparent"
+              editable={false}
+              style={styles.fpsInput}
+              animatedProps={animatedTextProps}
+            />
 
-              <View style={styles.divider} />
+            <View style={styles.divider} />
 
-              <View style={styles.speedBadge}>
-                <Text
-                  style={[
-                    styles.speedText,
-                    transitionTime > 500 ? styles.colorSlow : styles.colorFast,
-                  ]}>
-                  {transitionTime > 0 ? `${transitionTime}ms` : 'Ready'}
-                </Text>
-              </View>
-
-              <Text style={styles.toggleHint}>{isExpanded ? '▲' : '▼'}</Text>
+            <View style={styles.speedBadge}>
+              <Text
+                style={[
+                  styles.speedText,
+                  transitionTime > 500 ? styles.colorSlow : styles.colorFast,
+                ]}>
+                {transitionTime > 0 ? `${transitionTime}ms` : 'Ready'}
+              </Text>
             </View>
 
-            {/* Bottom Row (Expanded): Full Screen Name + Tap to Copy */}
-            {isExpanded && (
-              <View style={styles.expandedRow}>
-                <Pressable
-                  onPress={handleCopyScreenName}
-                  style={styles.screenNameButton}
-                  hitSlop={4}>
-                  <Text style={styles.screenLabel}>Screen:</Text>
-                  <Text style={styles.screenNameText}>{screenFullName}</Text>
-                  <Text style={styles.copyBadge}>COPY</Text>
-                </Pressable>
-              </View>
-            )}
-          </Animated.View>
-        </GestureDetector>
-      </GestureHandlerRootView>
+            <Text style={styles.toggleHint}>{isExpanded ? '▲' : '▼'}</Text>
+          </View>
+
+          {/* Bottom Row (Expanded): Full Screen Name + Tap to Copy */}
+          {isExpanded && (
+            <View style={styles.expandedRow}>
+              <Pressable onPress={handleCopyScreenName} style={styles.screenNameButton} hitSlop={4}>
+                <Text style={styles.screenLabel}>Screen:</Text>
+                <Text style={styles.screenNameText}>{screenFullName}</Text>
+                <Text style={styles.copyBadge}>COPY</Text>
+              </Pressable>
+            </View>
+          )}
+        </Animated.View>
+      </GestureDetector>
     </Animated.View>
   );
 };

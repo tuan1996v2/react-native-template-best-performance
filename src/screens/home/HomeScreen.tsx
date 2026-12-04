@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, useRef, type ComponentRef } from 'react';
 import useRenderLog from '@/hooks/useRenderLog';
 import { Pressable, Text, View, ScrollView } from 'react-native';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
@@ -6,29 +6,17 @@ import AppPress from '@/components/ui/appPress/AppPress';
 import NavigationService from '../../navigation/NavigationService';
 import { GlobalLoading } from '../../store/useLoadingStore';
 import { useTranslation } from 'react-i18next';
-import i18n from '../../i18n/i18n';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { useStyles } from '../../theme/useStyles';
 import { getFCMTokenAndSendToServer } from '@/firebase/fcmService';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { showPermissionRationale, DEFAULT_RATIONALE_CONFIGS } from '@/libs/permissions';
 import { s, vs } from '@/theme/Responsive';
 
-import {
-  IconSocial,
-  IconModal,
-  IconLoading,
-  IconAlert,
-  IconNotification,
-  IconRegister,
-  IconTheme,
-  IconComment,
-  IconNetwork,
-  IconMore,
-} from '@/assets/icon';
+import * as AppIcons from '@/assets/icon';
 
 import createStyles from './HomeScreen.styles';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
-import { CameraIcon } from '../camera/icons/CameraIcon';
 import { BUILD_VERSION } from '@/env';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
@@ -90,7 +78,7 @@ const HomeScreen = () => {
   const setThemePreference = useThemeStore(state => state.setThemePreference);
   const theme = ThemeTokens[mode];
 
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const [triggerCrash, setTriggerCrash] = useState(false);
 
   useEffect(() => {
@@ -98,45 +86,67 @@ const HomeScreen = () => {
     getFCMTokenAndSendToServer();
   }, []);
 
+  const handleNavigateToLogin = useCallback(() => {
+    NavigationService.navigate('LoginScreen');
+  }, []);
+
+  // @module:social-feed:start
   const handleNavigateToDetail = useCallback(() => {
     NavigationService.navigate('DetailScreen', { productId: 123 });
   }, []);
+  // @module:social-feed:end
 
+  // @module:swipeable:start
   const handleNavigateToSwipeable = useCallback(() => {
     NavigationService.navigate('SwipeableScreen');
   }, []);
+  // @module:swipeable:end
 
   const showModal = useCallback(() => {
     NavigationService.navigate('MyModalScreen');
   }, []);
 
+  // @module:register-form:start
   const goToRegister = useCallback(() => {
     NavigationService.navigate('RegisterScreen');
   }, []);
+  // @module:register-form:end
 
+  // @module:camera:start
   const handleNavigateToCamera = useCallback(() => {
     NavigationService.navigate('CameraScreen');
   }, []);
+  // @module:camera:end
 
+  // @module:qr-scan:start
   const handleNavigateToQrScanScreen = useCallback(() => {
     NavigationService.navigate('QrScanScreen');
   }, []);
+  // @module:qr-scan:end
 
+  // @module:otp:start
   const handleNavigateToOtp = useCallback(() => {
     NavigationService.navigate('OtpDemoScreen');
   }, []);
+  // @module:otp:end
 
+  // @module:network-simulator:start
   const handleNavigateToNetworkSimulator = useCallback(() => {
     NavigationService.navigate('NetworkSimulatorScreen');
   }, []);
+  // @module:network-simulator:end
 
+  // @module:chat:start
   const handleNavigateToChatSimulator = useCallback(() => {
     NavigationService.navigate('ChatSimulatorScreen');
   }, []);
+  // @module:chat:end
 
+  // @module:component-gallery:start
   const handleNavigateToGallery = useCallback(() => {
     NavigationService.navigate('ComponentGalleryScreen');
   }, []);
+  // @module:component-gallery:end
 
   const handleShowLoading = useCallback(() => {
     GlobalLoading.show(t('home.actions.saving_data'));
@@ -162,7 +172,7 @@ const HomeScreen = () => {
 
   const handleChangeLanguage = useCallback(() => {
     const newLang = i18n.language === 'en' ? 'vi' : 'en';
-    i18n.changeLanguage(newLang);
+    changeAppLanguage(newLang);
     showToast(
       newLang === 'en' ? t('home.actions.switched_to_en') : t('home.actions.switched_to_vi'),
       'success',
@@ -221,7 +231,7 @@ const HomeScreen = () => {
                 <Text style={styles.liveText}>Ready</Text>
               </View>
             </View>
-            <Text style={styles.headerSubtitle}>React Native 0.84+ • New Architecture</Text>
+            <Text style={styles.headerSubtitle}>React Native 0.88+ • New Architecture</Text>
           </View>
 
           <View style={styles.headerActions}>
@@ -236,7 +246,7 @@ const HomeScreen = () => {
               onPress={handleToggleTheme}
               style={styles.themeActionButton}
               rippleColor={theme.primary + '33'}>
-              <IconTheme width={s(15)} height={s(15)} fill={theme.text} />
+              <AppIcons.IconTheme width={s(15)} height={s(15)} fill={theme.text} />
               <Text style={styles.themeBadgeText}>
                 {themePreference === 'system'
                   ? 'AUTO'
@@ -256,7 +266,7 @@ const HomeScreen = () => {
           {/* Tech Specs & Architecture Bar */}
           <View style={styles.specsContainer}>
             <View style={styles.specItem}>
-              <Text style={styles.specValue}>0.84+</Text>
+              <Text style={styles.specValue}>0.88+</Text>
               <Text style={styles.specLabel}>Fabric</Text>
             </View>
             <View style={styles.specDivider} />
@@ -283,17 +293,27 @@ const HomeScreen = () => {
             </View>
             <View style={styles.grid}>
               <BentoCard
+                title="Auth Feature"
+                subtitle="Feature-Sliced + Secure MMKV"
+                icon={AppIcons.IconRegister}
+                badge="Super App"
+                color={theme.mode === 'light' ? '#6366F1' : '#818CF8'}
+                onPress={handleNavigateToLogin}
+              />
+              {/* @module:network-simulator:start */}
+              <BentoCard
                 title={t('home.features.network.title')}
                 subtitle={t('home.features.network.subtitle')}
-                icon={IconNetwork}
+                icon={AppIcons.IconNetwork}
                 badge="DevTools"
                 color={theme.mode === 'light' ? '#0EA5E9' : '#38BDF8'}
                 onPress={handleNavigateToNetworkSimulator}
               />
+              {/* @module:network-simulator:end */}
               <BentoCard
                 title="Error Boundary"
                 subtitle="Kích nổ crash test render JS"
-                icon={IconAlert}
+                icon={AppIcons.IconAlert}
                 badge="Recovery"
                 color={theme.mode === 'light' ? '#EF4444' : '#F87171'}
                 onPress={handleTriggerCrash}
@@ -301,19 +321,21 @@ const HomeScreen = () => {
               <BentoCard
                 title="Hộp thoại Xin Quyền"
                 subtitle="Mở Rationale Modal chuẩn UX"
-                icon={IconNotification}
+                icon={AppIcons.IconNotification}
                 badge="Rationale"
                 color={theme.mode === 'light' ? '#10B981' : '#34D399'}
                 onPress={handleTestPermission}
               />
+              {/* @module:swipeable:start */}
               <BentoCard
                 title={t('home.features.swipe.title')}
                 subtitle={t('home.features.swipe.subtitle')}
-                icon={IconMore}
+                icon={AppIcons.IconMore}
                 badge="Gesture"
                 color={theme.mode === 'light' ? '#8B5CF6' : '#A78BFA'}
                 onPress={handleNavigateToSwipeable}
               />
+              {/* @module:swipeable:end */}
             </View>
           </View>
 
@@ -323,38 +345,46 @@ const HomeScreen = () => {
               <Text style={styles.sectionTitle}>{t('home.categories.performance')}</Text>
             </View>
             <View style={styles.grid}>
+              {/* @module:social-feed:start */}
               <BentoCard
                 title={t('home.features.social_feed.title')}
                 subtitle={t('home.features.social_feed.subtitle')}
-                icon={IconSocial}
+                icon={AppIcons.IconSocial}
                 badge="120 FPS"
                 color={theme.mode === 'light' ? '#6366F1' : '#818CF8'}
                 onPress={handleNavigateToDetail}
               />
+              {/* @module:social-feed:end */}
+              {/* @module:otp:start */}
               <BentoCard
                 title={t('home.features.otp.title')}
                 subtitle={t('home.features.otp.subtitle')}
-                icon={IconRegister}
+                icon={AppIcons.IconRegister}
                 badge="Zero Lag"
                 color={theme.mode === 'light' ? '#4F46E5' : '#818CF8'}
                 onPress={handleNavigateToOtp}
               />
+              {/* @module:otp:end */}
+              {/* @module:chat:start */}
               <BentoCard
                 title={t('home.features.chat_simulator.title')}
                 subtitle={t('home.features.chat_simulator.subtitle')}
-                icon={IconComment}
+                icon={AppIcons.IconComment}
                 badge="Queue"
                 color={theme.mode === 'light' ? '#2563EB' : '#60A5FA'}
                 onPress={handleNavigateToChatSimulator}
               />
+              {/* @module:chat:end */}
+              {/* @module:register-form:start */}
               <BentoCard
                 title={t('home.features.register.title')}
                 subtitle={t('home.features.register.subtitle')}
-                icon={IconRegister}
+                icon={AppIcons.IconRegister}
                 badge="Keyboard"
                 color={theme.mode === 'light' ? '#EC4899' : '#F472B6'}
                 onPress={goToRegister}
               />
+              {/* @module:register-form:end */}
             </View>
           </View>
 
@@ -364,22 +394,26 @@ const HomeScreen = () => {
               <Text style={styles.sectionTitle}>{t('home.categories.hardware')}</Text>
             </View>
             <View style={styles.grid}>
+              {/* @module:camera:start */}
               <BentoCard
                 title={t('home.features.camera.title')}
                 subtitle={t('home.features.camera.subtitle')}
-                icon={CameraIcon}
-                badge="Vision v4"
+                icon={AppIcons.IconCamera}
+                badge="Vision v5"
                 color={theme.mode === 'light' ? '#F43F5E' : '#FB7185'}
                 onPress={handleNavigateToCamera}
               />
+              {/* @module:camera:end */}
+              {/* @module:qr-scan:start */}
               <BentoCard
                 title={t('home.features.qr.title')}
                 subtitle={t('home.features.qr.subtitle')}
-                icon={CameraIcon}
+                icon={AppIcons.IconCamera}
                 badge="Scanner"
                 color={theme.mode === 'light' ? '#06B6D4' : '#22D3EE'}
                 onPress={handleNavigateToQrScanScreen}
               />
+              {/* @module:qr-scan:end */}
             </View>
           </View>
 
@@ -392,7 +426,7 @@ const HomeScreen = () => {
               <BentoCard
                 title={t('home.features.modal.title')}
                 subtitle={t('home.features.modal.subtitle')}
-                icon={IconModal}
+                icon={AppIcons.IconModal}
                 badge="Sheet"
                 color={theme.mode === 'light' ? '#A855F7' : '#C084FC'}
                 onPress={showModal}
@@ -400,7 +434,7 @@ const HomeScreen = () => {
               <BentoCard
                 title={t('home.features.alert.title')}
                 subtitle={t('home.features.alert.subtitle')}
-                icon={IconAlert}
+                icon={AppIcons.IconAlert}
                 badge="Alert"
                 color={theme.mode === 'light' ? '#F59E0B' : '#FBBF24'}
                 onPress={handleShowAlert}
@@ -408,7 +442,7 @@ const HomeScreen = () => {
               <BentoCard
                 title={t('home.features.notification.title')}
                 subtitle={t('home.features.notification.subtitle')}
-                icon={IconNotification}
+                icon={AppIcons.IconNotification}
                 badge="Toast"
                 color={theme.mode === 'light' ? '#3B82F6' : '#60A5FA'}
                 onPress={handleShowToast}
@@ -416,19 +450,21 @@ const HomeScreen = () => {
               <BentoCard
                 title={t('home.features.loading.title')}
                 subtitle={t('home.features.loading.subtitle')}
-                icon={IconLoading}
+                icon={AppIcons.IconLoading}
                 badge="Loading"
                 color={theme.mode === 'light' ? '#10B981' : '#34D399'}
                 onPress={handleShowLoading}
               />
+              {/* @module:component-gallery:start */}
               <BentoCard
                 title={t('home.features.gallery.title')}
                 subtitle={t('home.features.gallery.subtitle')}
-                icon={IconMore}
+                icon={AppIcons.IconMore}
                 badge="All UI"
                 color={theme.mode === 'light' ? '#EC4899' : '#F472B6'}
                 onPress={handleNavigateToGallery}
               />
+              {/* @module:component-gallery:end */}
             </View>
           </View>
 

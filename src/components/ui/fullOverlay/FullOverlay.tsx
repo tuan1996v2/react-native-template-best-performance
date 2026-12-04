@@ -9,7 +9,7 @@ import { vs } from '@/theme/Responsive';
 
 const styles = StyleSheet.create({
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     marginTop: vs(15),
     marginBottom: vs(25),
   },

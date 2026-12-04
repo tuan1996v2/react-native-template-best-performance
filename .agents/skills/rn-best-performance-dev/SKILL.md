@@ -5,7 +5,7 @@ description: Use when developing, maintaining, refactoring, or adding features, 
 
 # React Native Best Performance Template Development Guide
 
-Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/UX và quy chuẩn kỹ thuật cho dự án **`react-native-template-best-performance`** (React Native 0.84+, React 19, TypeScript Strict Mode, Zustand 5, Reanimated 4, FlashList 2).
+Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/UX và quy chuẩn kỹ thuật cho dự án **`react-native-template-best-performance`** (React Native 0.88.1, React 19.3 + React Compiler, Expo Modules SDK 58, TypeScript Strict Mode, Zustand 5 + MMKV v4, Reanimated 4.8, FlashList 2).
 
 **REQUIRED BACKGROUND:** Trước khi bắt đầu BẤT KỲ tác vụ nào trong dự án này, bạn **BẮT BUỘC** phải đọc và tuân thủ 2 skill sau:
 1. **`using-superpowers`** — Quy tắc tìm và kích hoạt skill phù hợp trước MỌI hành động (kể cả đặt câu hỏi làm rõ). Nếu có skill liên quan, PHẢI dùng, không được bỏ qua.
@@ -80,21 +80,23 @@ Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/U
 
 ```
 src/
-├── api/                   # Axios client (apiClient.ts), endpoints danh sách URL
+├── api/                   # Axios client (apiClient.ts với 401 Refresh Queue), endpoints.ts
 ├── assets/                # icon/ (SVG icons), images/, fonts/, bootsplash/
 ├── components/
-│   ├── portals/           # AppProvider, GlobalLoading, Alert/Toast
-│   └── ui/                # AppButton (3D depth), AppPress (ripple), AppTextInput, AppImage,
-│                          # superGallery, superBanner, swipeItem, skeleton
-├── env/                   # Multi-env configs (development/production)
-├── firebase/              # fcmService.ts (Firebase Cloud Messaging v23)
+│   ├── portals/           # AppProvider, OfflineBanner, AppGateOverlay, FpsHUD, GlobalLoading, Alert/Toast
+│   └── ui/                # Design System (AppText, AppHeader, EmptyState, AppScreen, AppButton,
+│                          # AppPress, AppTextInput, AppImage, superGallery, superBanner, swipeItem, skeleton)
+├── env/                   # Multi-env configs (development/staging/production)
+├── features/              # Feature-Sliced Super App modules (mẫu: features/auth/{api,screens,index.ts})
+├── firebase/              # fcmService.ts (Firebase Cloud Messaging v27 + expo-notifications)
 ├── hooks/                 # useRenderLog.ts (Debug re-render count)
-├── i18n/                  # i18n.tsx, locales/vi.json, locales/en.json
-├── navigation/            # AppNavigation.tsx (Static API v8), NavigationService.ts
-├── screens/               # Các module màn hình (mỗi màn hình gồm .tsx và .styles.ts)
-├── store/                 # Zustand stores (useThemeStore, useLoadingStore, useAlertStore, useNavigationStore)
-├── theme/                 # Colors.ts (tokens), Responsive.ts (s, vs, ms, fs), useStyles.ts
-└── utils/                 # formatters.ts, validators.ts
+├── i18n/                  # i18n.tsx (MMKV persisted), locales/vi.json, locales/en.json
+├── navigation/            # AppNavigation.tsx (Static API v8), types.ts, linking.ts, NavigationService.ts
+├── screens/               # Các màn hình showcase tùy chọn (gỡ được qua yarn modules:prune)
+├── storage/               # mmkv.ts (publicStorage vs AES-encrypted secureStorage)
+├── store/                 # Zustand 5 stores (useAuthStore, useFeatureFlagStore, useThemeStore, useLoadingStore, useNavigationStore)
+├── theme/                 # Colors.ts, Tokens.ts (Spacing, Radius, Typography, Shadows), Responsive.ts, useStyles.ts
+└── utils/                 # analytics.ts, logger.ts, formatters.ts, validators.ts
 ```
 
 ---
@@ -221,7 +223,7 @@ Template sử dụng React Navigation Static API:
    ```
 2. **Toast & Alert Tức Thì:**
    ```tsx
-   import { toast, useAlertStore } from '@/components/portals/alert/useAlertStore';
+   import { toast, useAlertStore } from '@/components/ui/alert/useAlertStore';
 
    // Toast (gọi được ở cả ngoài component / trong axios interceptor)
    toast.success('Thao tác thành công!');

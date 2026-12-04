@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo } from 'react';
 import FallbackComponent from './FallbackComponent';
 import { ErrorBoundaryProps, ErrorBoundaryState } from './types';
+import { IS_DEV } from '@/env';
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
@@ -23,7 +24,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const stackTrace = errorInfo.componentStack || '';
     this.setState({ stackTrace });
 
-    if (__DEV__) {
+    if (__DEV__ || IS_DEV) {
       console.error('🚨 [ErrorBoundary] Caught unhandled render error:', error, stackTrace);
     }
 
@@ -31,7 +32,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       try {
         this.props.onError(error, stackTrace);
       } catch (e) {
-        if (__DEV__) {
+        if (__DEV__ || IS_DEV) {
           console.warn('[ErrorBoundary] Failed to execute onError callback:', e);
         }
       }
@@ -43,7 +44,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       try {
         this.props.onReset();
       } catch (e) {
-        if (__DEV__) {
+        if (__DEV__ || IS_DEV) {
           console.warn('[ErrorBoundary] Failed to execute onReset callback:', e);
         }
       }

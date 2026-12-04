@@ -2,13 +2,14 @@ import IconClose from '@/assets/icon/IconClose';
 import IconEyeOffOutline from '@/assets/icon/IconEyeOffOutline';
 import IconEyeOutline from '@/assets/icon/IconEyeOutline';
 import { fs, s, vs } from '@/theme/Responsive';
-import React, { memo, useState, forwardRef, useCallback } from 'react';
+import React, { memo, useState, forwardRef, useCallback, type ComponentRef } from 'react';
 import {
   View,
   TextInput,
   TouchableOpacity,
   TextInputProps,
   StyleProp,
+  StyleSheet,
   ViewStyle,
   TextStyle,
   Text,
@@ -51,7 +52,7 @@ export interface AppInputProps extends TextInputProps {
   onClear?: () => void; // Thay vì tự xử lý logic xóa bên trong, hãy để Cha quyết định
 }
 
-const AppTextInput = forwardRef<TextInput, AppInputProps>((props, ref) => {
+const AppTextInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps>((props, ref) => {
   const {
     label,
     required,
@@ -140,78 +141,70 @@ const AppTextInput = forwardRef<TextInput, AppInputProps>((props, ref) => {
   );
 });
 
-// 7. custom areEqual (Vũ khí bí mật cho Form lớn)
-// Bỏ qua việc so sánh các props là function (onChangeText, onBlur) vì cha thường truyền inline function.
-// Chỉ render lại khi value, error, hoặc các state UI quan trọng thực sự đổi.
-const arePropsEqual = (prevProps: AppInputProps, nextProps: AppInputProps) =>
-  prevProps.value === nextProps.value &&
-  prevProps.error === nextProps.error &&
-  prevProps.editable === nextProps.editable &&
-  prevProps.secureTextEntry === nextProps.secureTextEntry;
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: {
+      marginBottom: vs(16),
+    },
+    // --- Label styles ---
+    labelContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: vs(6),
+    },
+    inlineLabel: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 0,
+      marginRight: s(8),
+    },
+    labelText: {
+      fontSize: fs(14),
+      fontWeight: '600',
+      color: theme.text,
+    },
+    colorRed: {
+      color: theme.error,
+      fontSize: fs(14),
+      fontWeight: '600',
+    },
+    // --- Input styles ---
+    inputWrapper: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: vs(48),
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: s(8),
+      paddingHorizontal: s(12),
+      backgroundColor: theme.inputBg,
+    },
+    disabledWrapper: {
+      opacity: 0.6,
+    },
+    errorWrapper: {
+      borderColor: theme.error,
+    },
+    input: {
+      flex: 1,
+      fontSize: fs(14),
+      color: theme.text,
+      paddingVertical: 0, // Quan trọng trên Android để chữ không bị lệch
+    },
+    pl0: {
+      paddingLeft: s(8),
+    },
+    iconContainer: {
+      padding: s(4),
+      marginLeft: s(4),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    errorText: {
+      color: theme.error,
+      fontSize: fs(12),
+      marginTop: vs(4),
+    },
+  });
 
-const createStyles = (theme: AppTheme) => ({
-  container: {
-    marginBottom: vs(16),
-  },
-  // --- Label styles ---
-  labelContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: vs(6),
-  },
-  inlineLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 0,
-    marginRight: s(8),
-  },
-  labelText: {
-    fontSize: fs(14),
-    fontWeight: '600',
-    color: theme.text,
-  },
-  colorRed: {
-    color: theme.error,
-    fontSize: fs(14),
-    fontWeight: '600',
-  },
-  // --- Input styles ---
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: vs(48),
-    borderWidth: 1,
-    borderColor: theme.border,
-    borderRadius: s(8),
-    paddingHorizontal: s(12),
-    backgroundColor: theme.inputBg,
-  },
-  disabledWrapper: {
-    opacity: 0.6,
-  },
-  errorWrapper: {
-    borderColor: theme.error,
-  },
-  input: {
-    flex: 1,
-    fontSize: fs(14),
-    color: theme.text,
-    paddingVertical: 0, // Quan trọng trên Android để chữ không bị lệch
-  },
-  pl0: {
-    paddingLeft: s(8),
-  },
-  iconContainer: {
-    padding: s(4),
-    marginLeft: s(4),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  errorText: {
-    color: theme.error,
-    fontSize: fs(12),
-    marginTop: vs(4),
-  },
-});
-
-export default memo(AppTextInput, arePropsEqual);
+export default memo(AppTextInput);

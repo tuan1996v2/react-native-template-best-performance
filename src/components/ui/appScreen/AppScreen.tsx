@@ -37,7 +37,7 @@ const AppScreen = memo(
 
     return (
       <SafeAreaView edges={edges} style={containerStyle} mode="padding">
-        <StatusBar barStyle={finalStatusBarStyle} backgroundColor={finalBackgroundColor} />
+        <StatusBar barStyle={finalStatusBarStyle} />
         {children}
       </SafeAreaView>
     );

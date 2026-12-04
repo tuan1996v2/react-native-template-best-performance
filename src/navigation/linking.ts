@@ -1,0 +1,32 @@
+import type { LinkingOptions } from '@react-navigation/native';
+import type { RootStackParamList } from './types';
+
+/**
+ * Cấu hình Deep Linking & Universal Links mặc định cho Template.
+ * - Custom scheme: `template://detail/123`
+ * - Universal Link: `https://app.example.com/detail/123`
+ */
+export const linking: LinkingOptions<RootStackParamList> = {
+  prefixes: ['template://', 'https://app.example.com'],
+  config: {
+    screens: {
+      HomeScreen: '',
+      LoginScreen: 'login',
+      // @module:social-feed:start
+      DetailScreen: 'detail/:productId?',
+      // @module:social-feed:end
+      // @module:otp:start
+      OtpDemoScreen: 'otp',
+      // @module:otp:end
+      // @module:qr-scan:start
+      QrScanScreen: 'qr-scan',
+      // @module:qr-scan:end
+      // @module:chat:start
+      ChatDemoScreen: 'chat',
+      // @module:chat:end
+      // @module:network-simulator:start
+      NetworkSimulatorScreen: 'network',
+      // @module:network-simulator:end
+    },
+  },
+};

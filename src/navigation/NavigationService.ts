@@ -1,31 +1,28 @@
-// src/navigation/NavigationService.ts
 import {
   CommonActions,
   StackActions,
   createNavigationContainerRef,
-  type StaticParamList,
 } from '@react-navigation/native';
-import { useNavigationStore } from '../store/useNavigationStore';
-import { RootStack } from './AppNavigation';
+import { useNavigationStore } from '@/store/useNavigationStore';
+import type { RootStackParamList } from '@/navigation/types';
+import logger from '@/utils/logger';
 
-export type RootStackParamList = StaticParamList<typeof RootStack>;
+export type { RootStackParamList, ScreenName } from '@/navigation/types';
 
-// Tạo Ref với Type chặt chẽ
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
-// Hàm helper để bắt đầu đo thời gian
 const startTimer = () => useNavigationStore.getState().setStartTransition();
 
 const navigate = <RouteName extends keyof RootStackParamList>(
   name: RouteName,
   params?: RootStackParamList[RouteName],
 ): void => {
-  console.log('NavigationService.navigate called for:', name);
+  logger.debug('NavigationService.navigate called for:', name);
   if (navigationRef.isReady()) {
     startTimer();
-    navigationRef.navigate(name, params);
+    navigationRef.dispatch(CommonActions.navigate(name as string, params as object | undefined));
   } else {
-    console.warn('NavigationService.navigate failed: navigationRef is NOT ready');
+    logger.warn('NavigationService.navigate failed: navigationRef is NOT ready');
   }
 };
 
@@ -49,6 +46,21 @@ const replace = <RouteName extends keyof RootStackParamList>(
   }
 };
 
+const reset = <RouteName extends keyof RootStackParamList>(
+  name: RouteName,
+  params?: RootStackParamList[RouteName],
+): void => {
+  if (navigationRef.isReady()) {
+    startTimer();
+    navigationRef.dispatch(
+      CommonActions.reset({
+        index: 0,
+        routes: [{ name: name as string, params }],
+      }),
+    );
+  }
+};
+
 const back = (): void => {
   if (navigationRef.isReady()) {
     startTimer();
@@ -60,6 +72,7 @@ export default {
   navigate,
   push,
   replace,
+  reset,
   back,
   navigationRef,
 };

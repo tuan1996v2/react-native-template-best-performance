@@ -1,0 +1,3 @@
+APP_ENV = staging
+APP_DISPLAY_NAME = Template Staging
+PRODUCT_BUNDLE_IDENTIFIER = com.template.staging

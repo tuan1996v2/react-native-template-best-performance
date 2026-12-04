@@ -1,0 +1,3 @@
+APP_ENV = production
+APP_DISPLAY_NAME = Template
+PRODUCT_BUNDLE_IDENTIFIER = com.template

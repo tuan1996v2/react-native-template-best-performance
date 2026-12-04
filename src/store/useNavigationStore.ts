@@ -1,11 +1,6 @@
-// src/store/useNavigationStore.ts
 import { create } from 'zustand';
-import { StaticParamList } from '@react-navigation/native';
-import { RootStack } from '../navigation/AppNavigation';
-
-// Suy luận Type từ RootStack
-type RootStackParamList = StaticParamList<typeof RootStack>;
-type ScreenName = keyof RootStackParamList;
+import type { ScreenName } from '@/navigation/types';
+import logger from '@/utils/logger';
 
 interface NavigationState {
   currentScreen: ScreenName | undefined;
@@ -13,7 +8,6 @@ interface NavigationState {
   transitionTime: number;
   startTime: number;
 
-  // Actions
   setStartTransition: () => void;
   setEndTransition: (screenName: ScreenName) => void;
 }
@@ -26,14 +20,14 @@ export const useNavigationStore = create<NavigationState>(set => ({
 
   setStartTransition: () =>
     set({
-      startTime: performance.now(), // Dùng performance.now() để độ chính xác cao hơn Date.now()
+      startTime: performance.now(),
     }),
 
   setEndTransition: screenName =>
     set(state => {
       const endTime = performance.now();
       const duration = state.startTime > 0 ? endTime - state.startTime : 0;
-      console.log(`🚀 [PERF] Chuyển đến: ${screenName} | Thời gian: ${duration}ms`);
+      logger.debug(`[PERF] Chuyển đến: ${screenName} | Thời gian: ${Math.round(duration)}ms`);
 
       return {
         previousScreen: state.currentScreen,

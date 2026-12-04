@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useThemeStore } from '@/store/useThemeStore';
-import { ThemeTokens } from '@/theme/Colors';
+import { ThemeTokens, type AppTheme } from '@/theme/Colors';
 import { s, vs, ms, fs } from '@/theme/Responsive';
 import type { ChatMessage } from './types';
 

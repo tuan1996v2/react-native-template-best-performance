@@ -1,9 +1,5 @@
 import * as React from 'react';
-import {
-  TextInput,
-  type NativeSyntheticEvent,
-  type TextInputSelectionChangeEventData,
-} from 'react-native';
+import { TextInput, type TextInputSelectionChangeEvent } from 'react-native';
 import type { OTPInputProps, RenderProps } from './types';
 
 export function useInput({
@@ -31,7 +27,7 @@ export function useInput({
     [pattern],
   );
 
-  const inputRef = React.useRef<TextInput>(null);
+  const inputRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
   const suppressNextClearOnFocusRef = React.useRef(false);
 
   const [isFocused, setIsFocused] = React.useState(false);
@@ -72,7 +68,7 @@ export function useInput({
   }, []);
 
   const onSelectionChange = React.useCallback(
-    (e: NativeSyntheticEvent<TextInputSelectionChangeEventData>) => {
+    (e: TextInputSelectionChangeEvent) => {
       const { start, end } = e.nativeEvent.selection;
       if (start !== value.length || end !== value.length) {
         // Cursor moved away from end — force re-render to snap it back

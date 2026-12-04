@@ -3,7 +3,6 @@ import { Image, Text, View } from 'react-native';
 import { Song } from '../types';
 import { useStyles } from '@/theme/useStyles';
 import createStyles from '../SwipeableScreen.styles';
-import { s } from '@/theme/Responsive';
 
 interface SongItemProps {
   item: Song;
@@ -14,7 +13,7 @@ const SongItem = ({ item }: SongItemProps) => {
   return (
     <View style={styles.itemContainer}>
       <View style={styles.imageContainer}>
-        <Image source={{ uri: item.imageSrc }} style={styles.image} borderRadius={s(8)} />
+        <Image source={{ uri: item.imageSrc }} style={styles.image} />
       </View>
       <View style={styles.descriptionContainer}>
         <Text style={styles.title} numberOfLines={1}>

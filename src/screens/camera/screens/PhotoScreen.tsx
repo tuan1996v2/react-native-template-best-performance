@@ -41,7 +41,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   topBar: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     flexDirection: 'row',
     alignItems: 'flex-start',
     justifyContent: 'flex-end',

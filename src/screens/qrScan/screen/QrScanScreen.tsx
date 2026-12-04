@@ -18,16 +18,18 @@ export default function QrScanScreen() {
   const {
     isCameraPermissionGranted,
     isScanning,
+    isBulkMode,
     scannedData,
     flashEnabled,
     scanHistory,
     startScanning,
     stopScanning,
+    toggleBulkMode,
     toggleFlashlight,
-    releaseCamera,
     pickImage,
     clearHistory,
     checkCameraPermission,
+    handleBarcodeScanned,
   } = useQrScanner();
 
   if (!isCameraPermissionGranted) {
@@ -42,14 +44,19 @@ export default function QrScanScreen() {
     <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={styles.container}>
       <ScannerHeader isScanning={isScanning} />
 
-      <CameraViewfinder isScanning={isScanning} />
+      <CameraViewfinder
+        isScanning={isScanning}
+        flashEnabled={flashEnabled}
+        onBarcodeScanned={handleBarcodeScanned}
+      />
 
       <ScannerControls
         isScanning={isScanning}
+        isBulkMode={isBulkMode}
         flashEnabled={flashEnabled}
         onToggleScan={isScanning ? stopScanning : startScanning}
+        onToggleBulkMode={toggleBulkMode}
         onToggleFlash={toggleFlashlight}
-        onReleaseCamera={releaseCamera}
         onPickImage={pickImage}
       />
 

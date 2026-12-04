@@ -10,7 +10,7 @@ const createStyles = (theme: AppTheme) =>
       alignItems: 'center',
     },
     overlay: {
-      ...StyleSheet.absoluteFillObject,
+      ...StyleSheet.absoluteFill,
       backgroundColor: 'rgba(0, 0, 0, 0.5)',
     },
     alertBox: {

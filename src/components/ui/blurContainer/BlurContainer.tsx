@@ -1,13 +1,15 @@
-import { BlurView } from '@react-native-community/blur';
+import { BlurView } from 'expo-blur';
 import type React from 'react';
 import { Platform, StyleSheet, View, type ViewProps } from 'react-native';
 
 export interface BlurContainerProps extends ViewProps {
   tint?: 'dark' | 'light';
+  intensity?: number;
 }
 
 export function BlurContainer({
   tint = 'dark',
+  intensity = 50,
   style,
   children,
   ...props
@@ -15,18 +17,18 @@ export function BlurContainer({
   if (Platform.OS === 'ios') {
     return (
       <View style={style} {...props}>
-        <BlurView style={StyleSheet.absoluteFill} blurRadius={15} blurAmount={15} blurType={tint} />
-        {children}
-      </View>
-    );
-  } else {
-    const bgStyle = tint === 'dark' ? styles.dark : styles.light;
-    return (
-      <View style={[bgStyle, style]} {...props}>
+        <BlurView style={StyleSheet.absoluteFill} intensity={intensity} tint={tint} />
         {children}
       </View>
     );
   }
+
+  const bgStyle = tint === 'dark' ? styles.dark : styles.light;
+  return (
+    <View style={[bgStyle, style]} {...props}>
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
