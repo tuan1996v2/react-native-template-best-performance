@@ -1,30 +1,83 @@
 import React, { useState, memo, useMemo, useCallback, useEffect } from 'react';
 import {
   View,
-  Image,
   Text,
   ImageSourcePropType,
-  ImageProps,
   ActivityIndicator,
-  NativeSyntheticEvent,
-  ImageLoadEventData,
-  ImageErrorEventData,
+  StyleProp,
+  ViewStyle,
+  ImageResizeMode,
 } from 'react-native';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import {
+  Image as ExpoImage,
+  type ImageContentFit,
+  type ImageErrorEventData,
+  type ImageLoadEventData,
+  type ImageProps as ExpoImageProps,
+  type ImageSource,
+} from 'expo-image';
 import AppSkeleton from '../skeleton/AppSkeleton';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
 import { useStyles } from '@/theme/useStyles';
 import { createStyles } from './AppImage.style';
 
-interface AppImageProps extends ImageProps {
-  thumbnailSource?: ImageSourcePropType;
-  loadingSource?: ImageSourcePropType;
-  errorSource?: ImageSourcePropType;
+type AppImageSource = ImageSourcePropType | ImageSource | string;
+
+export interface AppImageProps
+  extends Omit<
+    ExpoImageProps,
+    'source' | 'style' | 'placeholder' | 'onLoad' | 'onError' | 'resizeMode'
+  > {
+  source?: AppImageSource;
+  thumbnailSource?: AppImageSource;
+  loadingSource?: AppImageSource;
+  errorSource?: AppImageSource;
   errorText?: string;
   showIconLoading?: boolean;
   animationDuration?: number;
+  resizeMode?: ImageResizeMode;
+  style?: StyleProp<ViewStyle>;
+  onLoad?: (event: ImageLoadEventData) => void;
+  onError?: (event: ImageErrorEventData) => void;
 }
+
+const mapResizeModeToContentFit = (resizeMode?: ImageResizeMode): ImageContentFit => {
+  switch (resizeMode) {
+    case 'contain':
+      return 'contain';
+    case 'stretch':
+      return 'fill';
+    case 'center':
+      return 'none';
+    case 'cover':
+    default:
+      return 'cover';
+  }
+};
+
+const toExpoSource = (source?: AppImageSource): ExpoImageProps['source'] => {
+  if (!source) return undefined;
+  if (typeof source === 'string' || typeof source === 'number') return source;
+  if (Array.isArray(source)) {
+    const first = source[0];
+    return first?.uri ? { uri: first.uri } : undefined;
+  }
+  return source as ImageSource;
+};
+
+const getStableSourceKey = (source?: AppImageSource): string | number | undefined => {
+  if (!source) return undefined;
+  if (typeof source === 'string' || typeof source === 'number') return source;
+  if (Array.isArray(source)) {
+    const first = source[0];
+    return typeof first === 'object' && first && 'uri' in first ? first.uri : undefined;
+  }
+  if (typeof source === 'object' && 'uri' in source) {
+    return source.uri;
+  }
+  return undefined;
+};
 
 const AppImage: React.FC<AppImageProps> = ({
   source,
@@ -34,7 +87,11 @@ const AppImage: React.FC<AppImageProps> = ({
   errorText = 'Ảnh bị lỗi',
   style,
   showIconLoading,
-  animationDuration = 400,
+  animationDuration = 300,
+  resizeMode = 'cover',
+  contentFit,
+  cachePolicy = 'memory-disk',
+  recyclingKey,
   onLoad,
   onError,
   ...rest
@@ -42,88 +99,82 @@ const AppImage: React.FC<AppImageProps> = ({
   const styles = useStyles(createStyles);
   const mode = useThemeStore(state => state.mode);
   const theme = ThemeTokens[mode];
+
+  const sourceKey = getStableSourceKey(source);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [isError, setIsError] = useState(false);
 
-  const mainOpacity = useSharedValue(0);
-  const placeholderOpacity = useSharedValue(1);
-
-  // 🚀 TỐI ƯU CỐT LÕI: RESET STATE KHI SOURCE THAY ĐỔI
-  // Sử dụng useEffect để tránh cảnh báo: [Reanimated] Writing to `value` during component render.
+  // Reset trạng thái dựa trên sourceKey ổn định (tránh flash khi parent truyền inline { uri })
   useEffect(() => {
-    mainOpacity.value = 0;
-    placeholderOpacity.value = 1;
-    if (isError) setIsError(false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [source]); // Reset khi source thay đổi
+    setIsLoaded(false);
+    setIsError(false);
+  }, [sourceKey]);
 
-  const finalSource = useMemo(() => {
-    if (isError && errorSource) return errorSource;
-    if (typeof source === 'string') return { uri: source };
-    return source;
-  }, [source, isError, errorSource]);
+  const resolvedContentFit = contentFit ?? mapResizeModeToContentFit(resizeMode);
 
-  const animatedMainStyle = useAnimatedStyle(() => ({
-    opacity: mainOpacity.value,
-  }));
+  const finalSource = useMemo(
+    () => toExpoSource(isError && errorSource ? errorSource : source),
+    [source, isError, errorSource],
+  );
+  const resolvedLoadingSource = useMemo(() => toExpoSource(loadingSource), [loadingSource]);
+  const resolvedThumbnailSource = useMemo(() => toExpoSource(thumbnailSource), [thumbnailSource]);
 
-  const animatedPlaceholderStyle = useAnimatedStyle(() => ({
-    opacity: placeholderOpacity.value,
-    zIndex: placeholderOpacity.value > 0.1 ? 1 : -1,
-  }));
-
-  const handleMainLoad = useCallback(
-    (e: NativeSyntheticEvent<ImageLoadEventData>) => {
-      mainOpacity.value = withTiming(1, { duration: animationDuration });
-      placeholderOpacity.value = withTiming(0, { duration: animationDuration });
+  const handleLoad = useCallback(
+    (e: ImageLoadEventData) => {
+      setIsLoaded(true);
       onLoad?.(e);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [animationDuration, onLoad],
+    [onLoad],
   );
 
   const handleError = useCallback(
-    (e: NativeSyntheticEvent<ImageErrorEventData>) => {
+    (e: ImageErrorEventData) => {
       setIsError(true);
-      placeholderOpacity.value = withTiming(0, { duration: 200 });
-
-      if (errorSource) {
-        mainOpacity.value = withTiming(1, { duration: 200 });
-      }
-
+      setIsLoaded(true);
       onError?.(e);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [errorSource, onError],
+    [onError],
   );
+
+  const resolvedRecyclingKey =
+    recyclingKey ?? (sourceKey !== undefined ? String(sourceKey) : undefined);
 
   return (
     <View style={[styles.container, style]}>
-      <Animated.View style={[styles.absoluteFull, animatedPlaceholderStyle]} pointerEvents="none">
-        {showIconLoading ? (
-          <ActivityIndicator color={theme.primary} style={styles.absoluteFull} />
-        ) : loadingSource ? (
-          <Image source={loadingSource} style={styles.absoluteFull} resizeMode="center" />
-        ) : (
-          <AppSkeleton width="100%" height="100%" />
-        )}
-      </Animated.View>
-
-      {thumbnailSource && (
-        <Animated.View style={[styles.absoluteFull, animatedPlaceholderStyle, styles.center]}>
-          <Animated.Image
-            source={thumbnailSource}
-            style={styles.absoluteFull}
-            resizeMode={rest.resizeMode || 'cover'}
-          />
-          <ActivityIndicator color={theme.accent} />
-        </Animated.View>
+      {!isLoaded && !isError && (
+        <View style={styles.absoluteFull} pointerEvents="none">
+          {showIconLoading ? (
+            <ActivityIndicator color={theme.primary} style={styles.absoluteFull} />
+          ) : resolvedLoadingSource ? (
+            <ExpoImage
+              source={resolvedLoadingSource}
+              style={styles.absoluteFull}
+              contentFit="none"
+            />
+          ) : resolvedThumbnailSource ? (
+            <View style={[styles.absoluteFull, styles.center]}>
+              <ExpoImage
+                source={resolvedThumbnailSource}
+                style={styles.absoluteFull}
+                contentFit={resolvedContentFit}
+              />
+              <ActivityIndicator color={theme.accent} />
+            </View>
+          ) : (
+            <AppSkeleton width="100%" height="100%" />
+          )}
+        </View>
       )}
 
-      <Animated.Image
+      <ExpoImage
         {...rest}
         source={finalSource}
-        style={[styles.absoluteFull, animatedMainStyle]}
-        onLoad={handleMainLoad}
+        style={styles.absoluteFull}
+        contentFit={resolvedContentFit}
+        cachePolicy={cachePolicy}
+        transition={animationDuration}
+        recyclingKey={resolvedRecyclingKey}
+        onLoad={handleLoad}
         onError={handleError}
       />
 

@@ -1,31 +1,41 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import BarcodeScanner, { type BarcodeResult } from '@pushpendersingh/react-native-scanner';
+import { Camera, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { launchImageLibrary } from 'react-native-image-picker';
+import { type BarcodeResult } from '../types';
+
+const mapExpoBarcodeResult = (item: BarcodeScanningResult): BarcodeResult => ({
+  type: String(item.type),
+  data: item.data,
+  bounds: item.bounds?.size
+    ? {
+        width: item.bounds.size.width,
+        height: item.bounds.size.height,
+      }
+    : undefined,
+});
 
 export const useQrScanner = () => {
   const { t } = useTranslation();
-  const [isCameraPermissionGranted, setIsCameraPermissionGranted] = useState(false);
+  const [permission, requestPermission] = useCameraPermissions();
   const [isScanning, setIsScanning] = useState(false);
   const [scannedData, setScannedData] = useState<BarcodeResult | null>(null);
   const [flashEnabled, setFlashEnabled] = useState(false);
   const [scanHistory, setScanHistory] = useState<BarcodeResult[]>([]);
 
+  const isCameraPermissionGranted = Boolean(permission?.granted);
+
   const checkCameraPermission = useCallback(async () => {
     try {
-      const hasPermission = await BarcodeScanner.hasCameraPermission();
-      if (hasPermission) {
-        setIsCameraPermissionGranted(true);
+      if (permission?.granted) {
         return;
       }
 
-      const granted = await BarcodeScanner.requestCameraPermission();
-      if (granted) {
-        setIsCameraPermissionGranted(true);
+      const response = await requestPermission();
+      if (response.granted) {
         Alert.alert(t('common.success'), t('qr_scan.messages.permission_granted'));
       } else {
-        setIsCameraPermissionGranted(false);
         Alert.alert(
           t('qr_scan.messages.permission_denied_title'),
           t('qr_scan.messages.permission_denied_msg'),
@@ -39,68 +49,43 @@ export const useQrScanner = () => {
       console.error('Error checking camera permission:', error);
       Alert.alert('Error', 'Failed to check camera permission');
     }
-  }, [t]);
-
-  const handleBarcodeScanned = useCallback((results: BarcodeResult[]) => {
-    console.log('Barcode / QR Code scanned:', results);
-    if (results.length > 0) {
-      const firstResult = results[0];
-      setScannedData(firstResult ?? null);
-      setScanHistory(
-        prev => [firstResult, ...prev].filter(Boolean).slice(0, 20) as BarcodeResult[],
-      );
-      stopScanning();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const startScanning = useCallback(async () => {
-    try {
-      await BarcodeScanner.startScanning(handleBarcodeScanned);
-      setIsScanning(true);
-      console.log('Scanning started');
-    } catch (error) {
-      console.error('Error starting scanner:', error);
-      Alert.alert('Error', error.message || 'Failed to start scanning');
-    }
-  }, [handleBarcodeScanned]);
+  }, [permission?.granted, requestPermission, t]);
 
   const stopScanning = useCallback(async () => {
-    try {
-      await BarcodeScanner.stopScanning();
-      setIsScanning(false);
-      console.log('Scanning stopped');
-    } catch (error) {
-      console.error('Error stopping scanner:', error);
-    }
+    setIsScanning(false);
+  }, []);
+
+  const handleBarcodeResults = useCallback(
+    (results: BarcodeResult[]) => {
+      if (results.length > 0) {
+        const firstResult = results[0];
+        setScannedData(firstResult ?? null);
+        setScanHistory(prev => [firstResult, ...prev].filter(Boolean).slice(0, 20));
+        stopScanning();
+      }
+    },
+    [stopScanning],
+  );
+
+  const handleBarcodeScanned = useCallback(
+    (result: BarcodeScanningResult) => {
+      if (!isScanning) return;
+      handleBarcodeResults([mapExpoBarcodeResult(result)]);
+    },
+    [handleBarcodeResults, isScanning],
+  );
+
+  const startScanning = useCallback(async () => {
+    setIsScanning(true);
   }, []);
 
   const toggleFlashlight = useCallback(async () => {
-    try {
-      if (flashEnabled) {
-        await BarcodeScanner.disableFlashlight();
-        setFlashEnabled(false);
-        console.log('Flashlight disabled');
-      } else {
-        await BarcodeScanner.enableFlashlight();
-        setFlashEnabled(true);
-        console.log('Flashlight enabled');
-      }
-    } catch (error) {
-      console.error('Error toggling flashlight:', error);
-      Alert.alert('Error', 'Could not toggle flashlight');
-    }
-  }, [flashEnabled]);
+    setFlashEnabled(prev => !prev);
+  }, []);
 
   const releaseCamera = useCallback(async () => {
-    try {
-      await BarcodeScanner.releaseCamera();
-      setIsScanning(false);
-      setFlashEnabled(false);
-      console.log('Camera released');
-    } catch (error) {
-      console.error('Error releasing camera:', error);
-    }
+    setIsScanning(false);
+    setFlashEnabled(false);
   }, []);
 
   const pickImage = useCallback(async () => {
@@ -111,45 +96,42 @@ export const useQrScanner = () => {
       });
 
       if (result.didCancel) {
-        console.log('User cancelled image picker');
-      } else if (result.errorMessage) {
-        console.error('ImagePicker Error: ', result.errorMessage);
+        return;
+      }
+      if (result.errorMessage) {
         Alert.alert('Error', result.errorMessage);
-      } else if (result.assets && result.assets.length > 0) {
-        const asset = result.assets[0];
-        if (asset && asset.uri) {
-          console.log('Scanning image:', asset.uri);
-          try {
-            const barcodes = await BarcodeScanner.scanImage(asset.uri);
-            handleBarcodeScanned(barcodes);
-            if (barcodes.length === 0) {
-              Alert.alert(t('qr_scan.messages.no_qr_found'), t('qr_scan.messages.no_qr_found_msg'));
-            }
-          } catch (e) {
-            console.error('Scan Error:', e);
-            Alert.alert('Error', t('qr_scan.messages.scan_error'));
-          }
+        return;
+      }
+
+      const uri = result.assets?.[0]?.uri;
+      if (!uri) return;
+
+      try {
+        const barcodes = await Camera.scanFromURLAsync(uri);
+        if (barcodes.length === 0) {
+          Alert.alert(t('qr_scan.messages.no_qr_found'), t('qr_scan.messages.no_qr_found_msg'));
+          return;
         }
+        handleBarcodeResults(barcodes.map(mapExpoBarcodeResult));
+      } catch (e) {
+        console.error('Scan Error:', e);
+        Alert.alert('Error', t('qr_scan.messages.scan_error'));
       }
     } catch (e) {
       console.error('Pick Image Error:', e);
     }
-  }, [handleBarcodeScanned, t]);
+  }, [handleBarcodeResults, t]);
 
   const clearHistory = useCallback(() => {
-    console.log('clear history', scanHistory);
     setScanHistory([]);
     setScannedData(null);
-  }, [scanHistory]);
+  }, []);
 
   useEffect(() => {
-    checkCameraPermission();
-    return () => {
-      if (isScanning) {
-        BarcodeScanner.stopScanning();
-      }
-    };
-  }, [checkCameraPermission, isScanning]);
+    if (permission && !permission.granted && permission.canAskAgain) {
+      checkCameraPermission();
+    }
+  }, [permission, checkCameraPermission]);
 
   return {
     isCameraPermissionGranted,
@@ -164,5 +146,6 @@ export const useQrScanner = () => {
     pickImage,
     clearHistory,
     checkCameraPermission,
+    handleBarcodeScanned,
   };
 };

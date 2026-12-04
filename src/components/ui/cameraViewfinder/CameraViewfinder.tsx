@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import { CameraView } from '@pushpendersingh/react-native-scanner';
+import { CameraView, type BarcodeScanningResult } from 'expo-camera';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -15,9 +15,15 @@ import createStyles from '@/screens/qrScan/screen/QrScanScreen.styles';
 
 interface CameraViewfinderProps {
   isScanning: boolean;
+  flashEnabled?: boolean;
+  onBarcodeScanned?: (result: BarcodeScanningResult) => void;
 }
 
-export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ isScanning }) => {
+export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({
+  isScanning,
+  flashEnabled = false,
+  onBarcodeScanned,
+}) => {
   const styles = useStyles(createStyles);
   const opacity = useSharedValue(0);
   const height = useSharedValue(0);
@@ -49,7 +55,14 @@ export const CameraViewfinder: React.FC<CameraViewfinderProps> = ({ isScanning }
 
   return (
     <Animated.View style={[styles.cameraContainer, containerStyle]}>
-      <CameraView style={styles.camera} />
+      {isScanning ? (
+        <CameraView
+          style={styles.camera}
+          facing="back"
+          enableTorch={flashEnabled}
+          onBarcodeScanned={onBarcodeScanned}
+        />
+      ) : null}
       <View style={styles.scannerOverlay}>
         <View style={styles.scannerFrame}>
           {/* Scanning Line Animation */}

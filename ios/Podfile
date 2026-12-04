@@ -1,3 +1,5 @@
+require File.join(File.dirname(`node --print "require.resolve('expo/package.json')"`), "scripts/autolinking")
+
 # Resolve react_native_pods.rb with node to allow for hoisting
 require Pod::Executable.execute_command('node', ['-p',
   'require.resolve(
@@ -5,39 +7,21 @@ require Pod::Executable.execute_command('node', ['-p',
     {paths: [process.argv[1]]},
   )', __dir__]).strip
 
-platform :ios, min_ios_version_supported
+platform :ios, '16.4'
 install! 'cocoapods', :deterministic_uuids => false
 prepare_react_native_project!
 
-# 1. Bật modular headers toàn cục để hỗ trợ module maps
-use_modular_headers! 
-
-# 2. KHÔNG sử dụng use_frameworks! ở đây để tránh lỗi với react-native-worklets
-# use_frameworks! :linkage => :static ❌ (Đã loại bỏ theo hướng dẫn của bạn)
-
-# 3. Ép Firebase chạy ở dạng Static Framework thông qua biến cờ
-$RNFirebaseAsStaticFramework = true
+# Required by @react-native-firebase v27+ (Firebase iOS SDK via SwiftPM)
+use_frameworks! :linkage => :dynamic
 
 target 'template' do
+  use_expo_modules!
   config = use_native_modules!
-  
-  pod 'SDWebImage', :modular_headers => true
 
   use_react_native!(
     :path => config[:reactNativePath],
     :app_path => "#{Pod::Config.instance.installation_root}/.."
   )
-
-  # 4. FIX QUAN TRỌNG: Chỉ ép các thư viện Firebase thành Static Library
-  pre_install do |installer|
-    installer.pod_targets.each do |pod|
-      if pod.name.start_with?('RNFB')
-        def pod.build_type
-          Pod::BuildType.static_library
-        end
-      end
-    end
-  end
 
   post_install do |installer|
     react_native_post_install(
@@ -46,7 +30,6 @@ target 'template' do
       :mac_catalyst_enabled => false,
     )
 
-    # 5. Vẫn giữ fix này để xử lý lỗi "non-modular header" trong ảnh của bạn
     installer.pods_project.targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStyles } from '@/theme/useStyles';
 import { useThemeStore } from '@/store/useThemeStore';
@@ -516,10 +516,7 @@ const ChatSimulatorScreen = () => {
     <AppScreen edges={['bottom']} backgroundColor={theme.background} statusBarStyle="light-content">
       <View style={styles.root}>
         {/* ─── HEADER ──────────────────────────────────────────── */}
-        <LinearGradient
-          colors={theme.gradient as string[]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}>
+        <LinearGradient colors={theme.gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
           <View style={[styles.headerContainer, headerPaddingStyle]}>
             <View style={styles.headerRow}>
               <View>

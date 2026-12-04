@@ -1,5 +1,5 @@
 import { Platform, PermissionsAndroid } from 'react-native';
-import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
+import * as Notifications from 'expo-notifications';
 import {
   getMessaging,
   getToken,
@@ -10,25 +10,31 @@ import {
   onNotificationOpenedApp,
   getInitialNotification,
   AuthorizationStatus,
-  FirebaseMessagingTypes,
+  type RemoteMessage,
 } from '@react-native-firebase/messaging';
-import NavigationService from '@/navigation/NavigationService';
+import NavigationService, { RootStackParamList } from '@/navigation/NavigationService';
 import { toast } from '@/components/ui/alert/useAlertStore';
-// import { toast } from '@/components/portals/alert/useAlertStore';
 
-// ─── SINGLETON (tránh gọi getMessaging() nhiều lần) ──────────
 const messaging = getMessaging();
-
 const CHANNEL_ID = 'default_channel_id_v2';
 
-// 1. Tạo Channel
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldPlaySound: true,
+    shouldSetBadge: false,
+    shouldShowBanner: true,
+    shouldShowList: true,
+  }),
+});
+
+// 1. Tạo Channel (Android)
 export const createDefaultNotificationChannel = async () => {
+  if (Platform.OS !== 'android') return;
   try {
-    await notifee.createChannel({
-      id: CHANNEL_ID,
+    await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Default Channel',
+      importance: Notifications.AndroidImportance.HIGH,
       sound: 'default',
-      importance: AndroidImportance.HIGH,
     });
     console.log('[FCM] ✅ Channel created');
   } catch (error) {
@@ -68,20 +74,19 @@ export const getFCMTokenAndSendToServer = async (setDeviceToken?: (token: string
   }
 };
 
-// 4. Hiển thị thông báo khi đang mở App (Foreground)
-const showLocalNotification = async (remoteMessage: FirebaseMessagingTypes.RemoteMessage) => {
+// 4. Hiển thị thông báo khi đang mở App (Foreground) qua expo-notifications
+const showLocalNotification = async (remoteMessage: RemoteMessage) => {
   if (!remoteMessage?.notification) return;
 
   try {
-    await notifee.displayNotification({
-      title: remoteMessage.notification.title,
-      body: remoteMessage.notification.body,
-      android: {
-        channelId: CHANNEL_ID,
-        pressAction: { id: 'default' },
-        importance: AndroidImportance.HIGH,
+    await Notifications.scheduleNotificationAsync({
+      content: {
+        title: remoteMessage.notification.title ?? undefined,
+        body: remoteMessage.notification.body ?? undefined,
+        data: (remoteMessage.data as Record<string, unknown>) ?? {},
+        sound: 'default',
       },
-      data: remoteMessage.data,
+      trigger: null,
     });
   } catch (error) {
     console.log('[FCM] ❌ Local notification error:', error);
@@ -89,18 +94,16 @@ const showLocalNotification = async (remoteMessage: FirebaseMessagingTypes.Remot
 };
 
 // 5. Xử lý điều hướng khi bấm vào thông báo
-const handleNotificationAction = (remoteMessage: FirebaseMessagingTypes.RemoteMessage | null) => {
-  if (!remoteMessage) return;
+const handleNotificationData = (data?: Record<string, unknown> | null) => {
+  if (!data) return;
 
-  const data = remoteMessage.data || remoteMessage;
-  const screen = data?.screen;
-
+  const screen = typeof data.screen === 'string' ? data.screen : undefined;
   console.log('[FCM] 👆 Action:', screen || 'Default');
 
   if (screen) {
-    NavigationService.navigate(screen, { data });
+    NavigationService.navigate(screen as keyof RootStackParamList);
   } else {
-    NavigationService.navigate('NotificationScreen');
+    NavigationService.navigate('HomeScreen');
   }
 };
 
@@ -131,27 +134,21 @@ export const setupFCM = async () => {
     console.log('[FCM] 💤 Background message');
   });
 
-  // Lắng nghe tương tác Foreground (Notifee)
-  notifee.onForegroundEvent(({ type, detail }) => {
-    if (type === EventType.PRESS) {
-      handleNotificationAction(detail.notification);
-    }
+  // Lắng nghe tương tác thông báo (expo-notifications)
+  Notifications.addNotificationResponseReceivedListener(response => {
+    const data = response.notification.request.content.data as Record<string, unknown> | undefined;
+    handleNotificationData(data);
   });
 
-  // 🔧 Background event handler (BẮT BUỘC cho Notifee)
-  notifee.onBackgroundEvent(async ({ type, detail }) => {
-    if (type === EventType.PRESS) {
-      handleNotificationAction(detail.notification);
-    }
-  });
-
-  // App mở từ background
+  // App mở từ background (Firebase)
   onNotificationOpenedApp(messaging, remoteMessage => {
-    handleNotificationAction(remoteMessage);
+    handleNotificationData(remoteMessage.data as Record<string, unknown> | undefined);
   });
 
   // App mở từ trạng thái tắt hẳn (Killed)
   getInitialNotification(messaging).then(remoteMessage => {
-    if (remoteMessage) handleNotificationAction(remoteMessage);
+    if (remoteMessage) {
+      handleNotificationData(remoteMessage.data as Record<string, unknown> | undefined);
+    }
   });
 };

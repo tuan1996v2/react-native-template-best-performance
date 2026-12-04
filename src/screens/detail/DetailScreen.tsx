@@ -5,7 +5,7 @@ import AppImage from '@/components/ui/appImage/AppImage';
 import { FlashList } from '@shopify/flash-list';
 
 import AppScreen from '@/components/ui/appScreen/AppScreen';
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,

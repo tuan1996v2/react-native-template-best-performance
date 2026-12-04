@@ -9,7 +9,7 @@ import {
   usePhotoOutput,
   useVideoOutput,
 } from 'react-native-vision-camera';
-import { CameraRoll } from '@react-native-camera-roll/camera-roll';
+import * as MediaLibrary from 'expo-media-library';
 import { CameraModeSelector, type CameraMode } from '../components/CameraModeSelector';
 import { CameraSelectorButton } from '../components/CameraSelectorButton';
 import { CameraView } from '../components/CameraView';
@@ -97,17 +97,19 @@ export function CameraScreen() {
         return;
       }
 
-      console.log(`[CameraRoll] Saving ${type}: ${uri}`);
+      console.log(`[MediaLibrary] Saving ${type}: ${uri}`);
 
-      // Using .save() as suggested by community fix
-      await CameraRoll.save(uri, {
-        type: type === 'video' ? 'video' : 'photo',
-        album: 'Camera',
-      });
+      const { granted } = await MediaLibrary.requestPermissionsAsync();
+      if (!granted) {
+        console.log(`[MediaLibrary] Permission denied for saving ${type}`);
+        return;
+      }
 
-      console.log(`[CameraRoll] Success: ${type} saved to gallery`);
+      await MediaLibrary.saveToLibraryAsync(uri);
+
+      console.log(`[MediaLibrary] Success: ${type} saved to gallery`);
     } catch (error) {
-      console.log(`[CameraRoll] Failed to save ${type}:`, error);
+      console.log(`[MediaLibrary] Failed to save ${type}:`, error);
     }
   }, []);
 

@@ -4,9 +4,9 @@
 > — **Tuấn**, Senior Mobile Dev đam mê 120 FPS ☕
 
 <p align="center">
-  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/React%20Native-0.84.0%20(New%20Arch)-61DAFB?style=for-the-badge&logo=react" alt="React Native 0.84.0" /></a>
-  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/Architecture-Fabric%20%2B%20Nitro%20Modules-764ABC?style=for-the-badge" alt="Architecture Fabric" /></a>
-  <a href="https://docs.swmansion.com/react-native-reanimated/"><img src="https://img.shields.io/badge/Reanimated-4.x%20Worklets-E91E63?style=for-the-badge" alt="Reanimated 4.x" /></a>
+  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/React%20Native-0.88.1%20(New%20Arch)-61DAFB?style=for-the-badge&logo=react" alt="React Native 0.88.1" /></a>
+  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/Architecture-Fabric%20%2B%20Nitro%20%2B%20Expo%20SDK%2058-764ABC?style=for-the-badge" alt="Architecture Fabric + Nitro + Expo SDK 58" /></a>
+  <a href="https://docs.swmansion.com/react-native-reanimated/"><img src="https://img.shields.io/badge/Reanimated-4.8%20Worklets-E91E63?style=for-the-badge" alt="Reanimated 4.8" /></a>
   <a href="https://zustand-demo.pmnd.rs"><img src="https://img.shields.io/badge/State-Zustand%205.x-orange?style=for-the-badge" alt="Zustand 5" /></a>
   <a href="https://shopify.github.io/flash-list/"><img src="https://img.shields.io/badge/Lists-FlashList%202.x-00D924?style=for-the-badge" alt="FlashList 2" /></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-Strict%20Mode-3178C6?style=for-the-badge&logo=typescript" alt="TypeScript Strict" /></a>
@@ -28,7 +28,9 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 
 **DỪNG LẠI NGAY! Hãy để template này cứu rỗi thanh xuân của bạn.**
 
-Đây là bộ **Starter Template React Native 0.84+ New Architecture (Fabric & Nitro Modules)** được đúc kết từ nhiều năm chinh chiến thực tế, tối ưu đến từng byte bộ nhớ và từng frame hình, với triết lý: **Clone về là chạy — Code là ra sản phẩm — Máy cỏ vẫn mượt 120 FPS.**
+Đây là bộ **Starter Template React Native 0.88+ New Architecture (Fabric, Nitro Modules & Expo Modules SDK 58)** được đúc kết từ nhiều năm chinh chiến thực tế, tối ưu đến từng byte bộ nhớ và từng frame hình, với triết lý: **Clone về là chạy — Code là ra sản phẩm — Máy cỏ vẫn mượt 120 FPS.**
+
+> 📋 Xem danh sách rủi ro sau nâng cấp, nợ kỹ thuật và lộ trình tối ưu P0 → P2 tại [TODO.md](./TODO.md).
 
 ---
 
@@ -37,7 +39,7 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 | Tính năng nổi bật                            | Giá trị mang lại cho dự án                                                                                                                                                                                                                                                                                                     | Trạng thái |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------: |
 | 🕵️ **In-App Requests Inspector (Local Lib)** | **Vũ khí bí mật số 1!** Soi full traffic HTTP/HTTPS trực tiếp ngay trong app (REST API, request/response payload, latency ms, status 2xx/4xx/5xx). Bong bóng nổi kéo thả hít mép, **Copy cURL 1 chạm**, bóc tách Bearer token, search & filter siêu tốc — hoàn toàn zero external dependency (`src/libs/requests-inspector/`). |     ✅     |
-| 🚀 **React Native 0.84+ New Architecture**   | Bật sẵn **Fabric Renderer** & **TurboModules / Nitro Modules**. Tốc độ native JSI trực tiếp, không phụ thuộc Bridge cũ kỹ.                                                                                                                                                                                                     |     ✅     |
+| 🚀 **React Native 0.88.1 New Architecture**  | Bật sẵn **Fabric Renderer**, **TurboModules / Nitro Modules 0.37** & **Expo Modules SDK 58** (Shared Animation Backend, W3C EventTarget, iOS `SceneDelegate`, Android Edge-to-Edge). Tốc độ native JSI trực tiếp, không phụ thuộc Bridge cũ kỹ. |     ✅     |
 | ⚡ **Zero Re-render Architecture**           | Áp dụng triệt để Reanimated 4 Worklets, `useImperativeHandle`, `memo` comparators. Countdown OTP, Timer quay phim, Draggable HUD chạy 100% trên UI Thread — JS Thread rảnh rỗi tuyệt đối!                                                                                                                                      |     ✅     |
 | 📊 **Real-time DevHUD (FPS & Nav Speed)**    | Widget nổi hợp nhất đo **UI Thread FPS (60/120Hz)** và **thời gian chuyển trang (ms)**. Kéo thả tự do, tap mở rộng xem full screen name và **Copy 1 chạm**, zero re-render JS!                                                                                                                                                 |     ✅     |
 | 🧩 **Interactive Component Gallery**         | Màn hình tra cứu & test trực tiếp toàn bộ UI/UX components trong repo (3D Buttons, Ripple Touch, Modals, DevTools...). Phân loại trực quan, demo live tương tác tức thì!                                                                                                                                                       |     ✅     |
@@ -59,7 +61,7 @@ Bảng đối chiếu dựa trên các giải pháp kỹ thuật cụ thể đã
 
 | Tiêu chí kỹ thuật      | Setup mặc định thông thường (`react-native init`)                  | Template này (`react-native-template-best-performance`)                     | Lợi ích thực tế                                                              |
 | :--------------------- | :----------------------------------------------------------------- | :-------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
-| **Kiến trúc Native**   | Cấu hình mặc định, thường tắt Fabric do xung đột Pods              | **Fabric Renderer & TurboModules / Nitro Modules bật sẵn**                  | Truy cập JSI trực tiếp, loại bỏ độ trễ serialization của Bridge cũ           |
+| **Kiến trúc Native**   | Cấu hình mặc định, thường tắt Fabric do xung đột Pods              | **Fabric + Nitro Modules 0.37 + Expo Modules SDK 58 bật sẵn**               | Truy cập JSI trực tiếp, hỗ trợ iOS `SceneDelegate`, Android Edge-to-Edge, `expo-image` cache native |
 | **Soi HTTP Traffic**   | Phụ thuộc Flipper (dễ crash/bị deprecate) hoặc Charles Proxy       | **In-App Requests Inspector tích hợp sẵn** (`src/libs/requests-inspector/`) | Soi payload, copy cURL 1 chạm, bóc Bearer token trực tiếp trên màn hình app  |
 | **Giám sát FPS & Lag** | Cắm dây qua Metro Profiler / Xcode Instruments                     | **Draggable DevHUD tích hợp sẵn** (`src/components/portals/FpsHUD.tsx`)     | Đo UI Thread FPS thời gian thực qua `useFrameCallback` + đo ms chuyển trang  |
 | **Hiển thị Danh Sách** | `FlatList` mặc định (dễ drop frame khi danh sách dài)              | **`@shopify/flash-list` 2.x**                                               | Tái sử dụng View cell hiệu quả, duy trì 60-120 FPS khi cuộn danh sách lớn    |
@@ -185,7 +187,7 @@ template/
 │   │       ├── appScreen/     #     Khung màn hình chuẩn, tự tính safe area insets
 │   │       ├── appButton/     #     Button 3D với depth effect và spring physics
 │   │       ├── appPress/      #     Pressable với ripple animation tối ưu cao
-│   │       ├── appImage/      #     Image 3-layer (skeleton → thumbnail → full)
+│   │       ├── appImage/      #     Image hiệu năng cao dựa trên expo-image (memory/disk cache, recyclingKey)
 │   │       ├── skeleton/      #     Skeleton loading placeholder
 │   │       ├── superGallery/  #     🖼️ Full-screen image viewer (zoom + swipe)
 │   │       ├── superBanner/   #     Carousel auto-play với parallax
@@ -304,7 +306,7 @@ Nằm tại `src/components/portals/FpsHUD.tsx`, được nhúng sẵn tại roo
 
 ### 🛡️ 3. Zero-Dependency Error Boundary & Crash Recovery Screen
 
-Nằm tại `src/components/portals/errorBoundary/`.
+Nằm tại `src/libs/error-boundary/`.
 
 - **Vấn đề thực tế**: Trong React Native, một lỗi JS bất ngờ (ví dụ: `Cannot read properties of undefined`) sẽ làm sập app ngay lập tức (Crash to Home), khách hàng không hiểu chuyện gì xảy ra.
 - **Giải pháp**: Bọc toàn bộ ứng dụng bằng `AppErrorBoundary`. Khi phát sinh exception:
@@ -316,27 +318,24 @@ Nằm tại `src/components/portals/errorBoundary/`.
 
 ### 🔑 4. Universal Permission Rationale Modal & Hook
 
-Nằm tại `src/components/portals/permission/`.
+Nằm tại `src/libs/permissions/`.
 
 - **UX chuẩn Apple / Google**: Tuyệt đối không gọi thẳng native permission popup mà không báo trước cho người dùng.
-- **Hook `usePermission` & `showPermissionRationaleModal`**:
+- **API `showPermissionRationale` & `DEFAULT_RATIONALE_CONFIGS`**:
 
   ```tsx
-  import { showPermissionRationaleModal } from '@/components/portals/permission/PermissionRationaleModal';
+  import { showPermissionRationale, DEFAULT_RATIONALE_CONFIGS } from '@/libs/permissions';
 
   // Hiện modal giải thích trước khi xin quyền
-  showPermissionRationaleModal({
-    permissionType: 'camera',
-    title: 'Quyền sử dụng Máy ảnh',
-    description:
-      'Ứng dụng cần quyền Camera để bạn có thể quét mã QR thanh toán và chụp ảnh tài liệu.',
-    onConfirm: async () => {
+  showPermissionRationale(
+    DEFAULT_RATIONALE_CONFIGS.camera,
+    async () => {
       // Gọi lệnh request permission native
     },
-    onCancel: () => {
+    () => {
       // Người dùng chưa đồng ý
     },
-  });
+  );
   ```
 
 - **Hỗ trợ Settings Redirection**: Nếu người dùng đã chọn "Don't ask again" (Android) hoặc từ chối vĩnh viễn (iOS), modal tự động hiển thị nút **Mở Cài đặt** (`Linking.openSettings()`).
@@ -409,25 +408,27 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động re-
 
 | Công nghệ                | Phiên bản   | Vai trò & Giá trị                                                                                  |
 | ------------------------ | ----------- | -------------------------------------------------------------------------------------------------- |
-| **React Native**         | 0.84.0      | Framework di động thế hệ mới, bật sẵn New Architecture                                             |
-| **React**                | 19.2.3      | Thư viện UI nền tảng                                                                               |
-| **TypeScript**           | 5.8+        | Strict mode 100%, bảo đảm an toàn kiểu dữ liệu                                                     |
-| **Reanimated**           | 4.2.2       | Thư viện diễn hoạt hiệu năng cao chạy trên UI Thread                                               |
-| **FlashList (@shopify)** | 2.2.x       | Danh sách tái sử dụng cell cực nhanh, đạt chuẩn 120 FPS                                            |
-| **Zustand**              | 5.x         | Quản trị state nhẹ, nhanh, gọi trực tiếp được cả bên ngoài React tree                              |
-| **React Navigation**     | 8.x (alpha) | Điều hướng toàn diện với Static API mới nhất                                                       |
-| **Gesture Handler**      | 2.30.x      | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                   |
-| **Vision Camera**        | 5.0.x       | Pro Camera Module với Nitro Modules JSI siêu tốc                                                   |
-| **MMKV**                 | 4.1.x       | Lưu trữ key-value siêu tốc, nhanh gấp 30 lần AsyncStorage                                          |
-| **Firebase Messaging**   | 23.8.x      | Push notifications đa nền tảng với Modular API v23                                                 |
-| **Notifee**              | 9.1.x       | Thông báo nội bộ (Local notifications)                                                             |
-| **Keyboard Controller**  | 1.20.x      | Đồng bộ bàn phím native giữa iOS và Android                                                        |
-| **React Native SVG**     | 15.15.x     | Hệ thống vector icon nội bộ, loại bỏ hoàn toàn lỗi font vỡ icon                                    |
-| **Requests Inspector**   | Local       | Thư viện in-app HTTP/HTTPS network debugger (`src/libs/requests-inspector/`)                       |
-| **Error Boundary**       | Local       | Hệ thống bắt crash JS và màn hình phục hồi cứu hộ (`src/components/portals/errorBoundary/`)        |
-| **FPS HUD**              | Local       | Widget đo FPS UI/JS Thread và RAM thời gian thực (`src/components/ui/fpsHud/`)                     |
-| **Permission Modal**     | Local       | Modal xin quyền hệ thống thân thiện kèm điều hướng Settings (`src/components/portals/permission/`) |
-| **AI Agent Skills**      | Built-in    | Bộ quy chuẩn `.agents/skills/rn-best-performance-dev` hỗ trợ AI assistant                          |
+| **React Native**         | 0.88.1      | Framework di động thế hệ mới (New Architecture, Shared Animation Backend, W3C EventTarget, iOS `SceneDelegate`) |
+| **React**                | 19.3.0      | Thư viện UI nền tảng                                                                                            |
+| **Expo Modules SDK**     | 58.x        | Lớp native chuẩn cho Bare RN (`expo-image`, `expo-blur`, `expo-linear-gradient`, `expo-notifications`, `expo-media-library`, `expo-camera`) |
+| **TypeScript**           | 5.9+        | Strict mode, bảo đảm an toàn kiểu dữ liệu                                                                       |
+| **Reanimated**           | 4.8.0       | Thư viện diễn hoạt hiệu năng cao chạy trên UI Thread (cùng `react-native-worklets` 0.14.1)                      |
+| **FlashList (@shopify)** | 2.3.x       | Danh sách tái sử dụng cell cực nhanh, đạt chuẩn 120 FPS                                                         |
+| **Zustand**              | 5.x         | Quản trị state nhẹ, nhanh, gọi trực tiếp được cả bên ngoài React tree                                           |
+| **React Navigation**     | 8.x (alpha) | Điều hướng toàn diện với Static API mới nhất                                                                    |
+| **Gesture Handler**      | 3.5.x       | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                                |
+| **Vision Camera**        | 5.2.x       | Pro Camera Module với Nitro Modules 0.37 JSI siêu tốc                                                           |
+| **MMKV**                 | 4.3.x       | Lưu trữ key-value Nitro JSI siêu tốc, nhanh gấp 30 lần AsyncStorage                                             |
+| **Firebase Messaging**   | 27.2.x      | Push notifications đa nền tảng với Modular API                                                                  |
+| **Expo Notifications**   | 58.1.x      | Hiển thị thông báo nội bộ (Local notifications) cho FCM foreground, thay thế Notifee                            |
+| **Expo Image**           | 58.0.x      | Render & cache ảnh native (SDWebImage iOS / Glide Android), hỗ trợ `recyclingKey` chống nháy trên FlashList     |
+| **Keyboard Controller**  | 1.25.x      | Đồng bộ bàn phím native giữa iOS và Android                                                                     |
+| **React Native SVG**     | 15.16.x     | Hệ thống vector icon nội bộ, loại bỏ hoàn toàn lỗi font vỡ icon                                                 |
+| **Requests Inspector**   | Local       | Thư viện in-app HTTP/HTTPS network debugger (`src/libs/requests-inspector/`)                                    |
+| **Error Boundary**       | Local       | Hệ thống bắt crash JS và màn hình phục hồi cứu hộ (`src/libs/error-boundary/`)                                  |
+| **FPS HUD**              | Local       | Widget đo FPS UI Thread và tốc độ chuyển màn hình (`src/components/portals/FpsHUD.tsx`)                         |
+| **Permission Modal**     | Local       | Modal xin quyền hệ thống thân thiện kèm điều hướng Settings (`src/libs/permissions/`)                           |
+| **AI Agent Skills**      | Built-in    | Bộ quy chuẩn `.agents/skills/rn-best-performance-dev` hỗ trợ AI assistant                                       |
 
 ---
 

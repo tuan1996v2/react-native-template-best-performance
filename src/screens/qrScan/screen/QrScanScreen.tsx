@@ -28,6 +28,7 @@ export default function QrScanScreen() {
     pickImage,
     clearHistory,
     checkCameraPermission,
+    handleBarcodeScanned,
   } = useQrScanner();
 
   if (!isCameraPermissionGranted) {
@@ -42,7 +43,11 @@ export default function QrScanScreen() {
     <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false} style={styles.container}>
       <ScannerHeader isScanning={isScanning} />
 
-      <CameraViewfinder isScanning={isScanning} />
+      <CameraViewfinder
+        isScanning={isScanning}
+        flashEnabled={flashEnabled}
+        onBarcodeScanned={handleBarcodeScanned}
+      />
 
       <ScannerControls
         isScanning={isScanning}

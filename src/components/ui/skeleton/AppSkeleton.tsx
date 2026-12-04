@@ -7,8 +7,7 @@ import {
   LayoutChangeEvent,
   DimensionValue,
 } from 'react-native';
-// import { LinearGradient } from 'expo-linear-gradient';
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -74,7 +73,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#EBEBEB',
   },
   background: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
   },
 });
 

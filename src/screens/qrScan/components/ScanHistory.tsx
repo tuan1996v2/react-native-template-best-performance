@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { type BarcodeResult } from '@pushpendersingh/react-native-scanner';
+import { type BarcodeResult } from '../types';
 import createStyles from '../screen/QrScanScreen.styles';
 import { useStyles } from '@/theme/useStyles';
 
