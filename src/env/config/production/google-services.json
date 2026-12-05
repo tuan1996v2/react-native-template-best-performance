@@ -1,21 +1,40 @@
 {
   "project_info": {
-    "project_number": "822847217892",
-    "project_id": "template84-ec230",
-    "storage_bucket": "template84-ec230.firebasestorage.app"
+    "project_number": "715908645208",
+    "project_id": "tuan-core",
+    "storage_bucket": "tuan-core.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:822847217892:android:98a818749f754a78778cf1",
+        "mobilesdk_app_id": "1:715908645208:android:0f5544cab991caca1ce52d",
         "android_client_info": {
-          "package_name": "com.template"
+          "package_name": "com.tuanos.tuancore"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBTf7f7SrzAwbH8UOco39xAIyEu5_a3oSI"
+          "current_key": "AIzaSyC6b47anPS0IcVedDTt7oXk_-sTeOLbpwk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:715908645208:android:9e75865009b995ea1ce52d",
+        "android_client_info": {
+          "package_name": "com.tuanos.tuancore.dev"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC6b47anPS0IcVedDTt7oXk_-sTeOLbpwk"
         }
       ],
       "services": {

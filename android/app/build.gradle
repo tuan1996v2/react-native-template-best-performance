@@ -2,6 +2,7 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 apply plugin: 'com.google.gms.google-services'
+apply plugin: 'com.google.firebase.crashlytics'
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -79,7 +80,7 @@ android {
 
     namespace "com.template"
     defaultConfig {
-        applicationId "com.template"
+        applicationId "com.tuanos.tuancore"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -92,19 +93,19 @@ android {
             applicationIdSuffix ".dev"
             versionNameSuffix "-dev"
             manifestPlaceholders = [usesCleartextTraffic: "true"]
-            resValue "string", "app_name", "Template Dev"
+            resValue "string", "app_name", "Tuấn Core Dev"
         }
         staging {
             dimension "env"
             applicationIdSuffix ".staging"
             versionNameSuffix "-staging"
             manifestPlaceholders = [usesCleartextTraffic: "false"]
-            resValue "string", "app_name", "Template Staging"
+            resValue "string", "app_name", "Tuấn Core Staging"
         }
         prod {
             dimension "env"
             manifestPlaceholders = [usesCleartextTraffic: "false"]
-            resValue "string", "app_name", "Template"
+            resValue "string", "app_name", "Tuấn Core"
         }
     }
     signingConfigs {

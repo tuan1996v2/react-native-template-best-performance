@@ -2129,6 +2129,30 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - RNFBAnalytics (27.2.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - RNFBApp
+    - Yoga
   - RNFBApp (27.2.0):
     - hermes-engine
     - RCTRequired
@@ -2152,7 +2176,55 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
+  - RNFBCrashlytics (27.2.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - RNFBApp
+    - Yoga
   - RNFBMessaging (27.2.0):
+    - hermes-engine
+    - RCTRequired
+    - RCTTypeSafety
+    - React-bridging
+    - React-Core
+    - React-Core-prebuilt
+    - React-cxxstableapi
+    - React-debug
+    - React-Fabric
+    - React-featureflags
+    - React-graphics
+    - React-ImageManager
+    - React-jsi
+    - React-NativeModulesApple
+    - React-RCTFabric
+    - React-renderercss
+    - React-rendererdebug
+    - React-utils
+    - ReactCodegen
+    - ReactCommon/turbomodule/core
+    - ReactNativeDependencies
+    - RNFBApp
+    - Yoga
+  - RNFBRemoteConfig (27.2.0):
     - hermes-engine
     - RCTRequired
     - RCTTypeSafety
@@ -2633,8 +2705,11 @@ DEPENDENCIES:
   - ReactNativeVideo (from `../node_modules/react-native-video`)
   - "ReactNavigation (from `../node_modules/@react-navigation/native`)"
   - RNBootSplash (from `../node_modules/react-native-bootsplash`)
+  - "RNFBAnalytics (from `../node_modules/@react-native-firebase/analytics`)"
   - "RNFBApp (from `../node_modules/@react-native-firebase/app`)"
+  - "RNFBCrashlytics (from `../node_modules/@react-native-firebase/crashlytics`)"
   - "RNFBMessaging (from `../node_modules/@react-native-firebase/messaging`)"
+  - "RNFBRemoteConfig (from `../node_modules/@react-native-firebase/remote-config`)"
   - RNGestureHandler (from `../node_modules/react-native-gesture-handler`)
   - RNLocalize (from `../node_modules/react-native-localize`)
   - RNReanimated (from `../node_modules/react-native-reanimated`)
@@ -2884,10 +2959,16 @@ EXTERNAL SOURCES:
     :path: "../node_modules/@react-navigation/native"
   RNBootSplash:
     :path: "../node_modules/react-native-bootsplash"
+  RNFBAnalytics:
+    :path: "../node_modules/@react-native-firebase/analytics"
   RNFBApp:
     :path: "../node_modules/@react-native-firebase/app"
+  RNFBCrashlytics:
+    :path: "../node_modules/@react-native-firebase/crashlytics"
   RNFBMessaging:
     :path: "../node_modules/@react-native-firebase/messaging"
+  RNFBRemoteConfig:
+    :path: "../node_modules/@react-native-firebase/remote-config"
   RNGestureHandler:
     :path: "../node_modules/react-native-gesture-handler"
   RNLocalize:
@@ -3023,8 +3104,11 @@ SPEC CHECKSUMS:
   ReactNativeVideo: 63257996f50f323cb819ce7a0ed89f838cce8308
   ReactNavigation: 97806a099123371425d41bf4b66d5c2f052e7001
   RNBootSplash: 839a6619c02ef80ccff13590dc3afce4fbb965dd
+  RNFBAnalytics: 43ba7bf5d6d2aad60d4cbd34bb264834f491547b
   RNFBApp: 5cb761c89ac207e6ddab1f5387104d54f9352e1e
+  RNFBCrashlytics: 1e00ea1f055705b2e45c4d061e05f580d910d9d0
   RNFBMessaging: d9e35f596489eece28e02889f972f40e10ecb4cd
+  RNFBRemoteConfig: 00bf16e5a6efd1025719ac284172cdc0a1132e99
   RNGestureHandler: 46eae322c68a556212ec61146f2e041e3c735d83
   RNLocalize: 680ec6ead065683e16f621b9b385f1418a862067
   RNReanimated: 64471e205ecc0f9d37a3666367b41dd49dccb196

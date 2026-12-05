@@ -185,6 +185,8 @@ jest.mock('@react-native-firebase/app', () => ({
 jest.mock('@react-native-firebase/messaging', () => ({
   getMessaging: jest.fn(() => ({})),
   getToken: jest.fn().mockResolvedValue('mock-fcm-token'),
+  isDeviceRegisteredForRemoteMessages: jest.fn(() => true),
+  registerDeviceForRemoteMessages: jest.fn().mockResolvedValue(undefined),
   onTokenRefresh: jest.fn(() => jest.fn()),
   requestPermission: jest.fn().mockResolvedValue(1),
   onMessage: jest.fn(() => jest.fn()),
@@ -192,6 +194,41 @@ jest.mock('@react-native-firebase/messaging', () => ({
   onNotificationOpenedApp: jest.fn(() => jest.fn()),
   getInitialNotification: jest.fn().mockResolvedValue(null),
   AuthorizationStatus: { AUTHORIZED: 1, PROVISIONAL: 2, DENIED: 0 },
+}));
+
+jest.mock('@react-native-firebase/crashlytics', () => ({
+  getCrashlytics: jest.fn(() => ({})),
+  log: jest.fn(),
+  recordError: jest.fn(),
+  setUserId: jest.fn().mockResolvedValue(null),
+  setAttribute: jest.fn().mockResolvedValue(null),
+  setAttributes: jest.fn().mockResolvedValue(null),
+  setCrashlyticsCollectionEnabled: jest.fn().mockResolvedValue(null),
+  crash: jest.fn(),
+}));
+
+jest.mock('@react-native-firebase/analytics', () => ({
+  getAnalytics: jest.fn(() => ({})),
+  logScreenView: jest.fn().mockResolvedValue(undefined),
+  logEvent: jest.fn().mockResolvedValue(undefined),
+  setUserId: jest.fn().mockResolvedValue(undefined),
+  resetAnalyticsData: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('@react-native-firebase/remote-config', () => ({
+  getRemoteConfig: jest.fn(() => ({
+    settings: { minimumFetchIntervalMillis: 0, fetchTimeoutMillis: 15000 },
+    defaultConfig: {},
+  })),
+  fetchAndActivate: jest.fn().mockResolvedValue(false),
+  activate: jest.fn().mockResolvedValue(false),
+  getString: jest.fn(() => ''),
+  getValue: jest.fn(() => ({
+    asString: () => '',
+    asBoolean: () => false,
+    asNumber: () => 0,
+  })),
+  onConfigUpdate: jest.fn(() => jest.fn()),
 }));
 
 jest.mock('expo-image', () => {

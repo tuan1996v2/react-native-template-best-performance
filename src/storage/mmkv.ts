@@ -8,7 +8,7 @@ export const STORAGE_KEYS = {
   FEATURE_FLAGS: 'app.feature_flags',
 } as const;
 
-const DEFAULT_SECURE_KEY = 'rn-template-secure-storage-v1';
+const DEFAULT_SECURE_KEY = 'tu-n-core-secure-storage-v1';
 
 let publicInstance: MMKV | null = null;
 let secureInstance: MMKV | null = null;
