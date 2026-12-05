@@ -273,7 +273,8 @@ Template sử dụng React Navigation Static API:
    useNetworkStore.getState().setModalVisible(true);
    ```
 3. **Phân biệt cờ Dev Tools và Console Log:**
-   - **UI / Dev Tools** (`RequestsInspector`, `FpsHUD`, `ButtonSwitchTheme`, `ReactotronConfig`, `ErrorBoundary` dev logs): bật theo điều kiện `__DEV__ || IS_DEV` (import `IS_DEV` từ `@/env`) để hoạt động cả trên bản **Dev Release** (`yarn android-build-APK:dev`).
+   - **UI / Dev Tools & Telemetry** (`RequestsInspector`, `FpsHUD`, `HomeScreen` card của `FlightRecorderScreen`, `perfMonitor` startup/navigation telemetry, `ButtonSwitchTheme`, `ReactotronConfig`, `ErrorBoundary` dev logs): bật theo điều kiện `__DEV__ || IS_DEV` (import `IS_DEV` từ `@/env`) để hoạt động cả trên bản **Dev Release** (`yarn android-build-APK:dev`) và ẩn khỏi màn chính trên Production Release.
+   - **Production Observability (`src/libs/observability/`)**: Hệ thống bắt crash & ghi Flight Recorder 100 breadcrumbs (MMKV + Firebase Crashlytics + Sentry adapter) luôn chạy an toàn ở mọi môi trường (đã có `piiScrubber` che dữ liệu nhạy cảm); trên Production có thể mở `FlightRecorderScreen` bằng thao tác bấm 5 lần vào Version footer ở `HomeScreen`.
    - **Console Log** (`logger` tại `src/utils/logger.ts`, `useRenderLog` tại `src/hooks/useRenderLog.ts`): **chỉ** bật khi `__DEV__`, tuyệt đối không ăn theo `IS_DEV`.
 4. **Camera (`expo-camera`):** Các màn `src/screens/camera/` và `src/screens/qrScan/` dùng **`expo-camera`** (không dùng `react-native-vision-camera`), nên không gọi các API không tồn tại như `cameraRef.focus({ x, y })`.
 

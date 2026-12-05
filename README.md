@@ -6,6 +6,8 @@
 <p align="center">
   <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/React%20Native-0.88.1%20(New%20Arch)-61DAFB?style=for-the-badge&logo=react" alt="React Native 0.88.1" /></a>
   <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/Architecture-Fabric%20%2B%20Nitro%20%2B%20Expo%20SDK%2058-764ABC?style=for-the-badge" alt="Architecture Fabric + Nitro + Expo SDK 58" /></a>
+  <a href="./docs/OBSERVABILITY.md"><img src="https://img.shields.io/badge/Tracking-Crashlytics%20%2B%20Flight%20Recorder-FF6D00?style=for-the-badge&logo=firebase" alt="Crashlytics + Flight Recorder" /></a>
+  <a href="./remote_config.json"><img src="https://img.shields.io/badge/Remote%20Config-Liquid%20Glass%20Gate-00B8D4?style=for-the-badge&logo=firebase" alt="Remote Config Liquid Glass Gate" /></a>
   <a href="https://docs.swmansion.com/react-native-reanimated/"><img src="https://img.shields.io/badge/Reanimated-4.8%20Worklets-E91E63?style=for-the-badge" alt="Reanimated 4.8" /></a>
   <a href="https://zustand-demo.pmnd.rs"><img src="https://img.shields.io/badge/State-Zustand%205.x-orange?style=for-the-badge" alt="Zustand 5" /></a>
   <a href="https://shopify.github.io/flash-list/"><img src="https://img.shields.io/badge/Lists-FlashList%202.x-00D924?style=for-the-badge" alt="FlashList 2" /></a>
@@ -13,6 +15,16 @@
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge" alt="License: MIT" /></a>
   <a href="https://github.com/tuan1996v2/react-native-template-best-performance/actions"><img src="https://img.shields.io/badge/CI-Passing-brightgreen?style=for-the-badge&logo=githubactions" alt="CI Status" /></a>
 </p>
+
+> [!IMPORTANT]
+> ### 🔥 SIÊU TÍNH NĂNG ĐỘC QUYỀN: PRODUCTION OBSERVABILITY & OFFLINE FLIGHT RECORDER ("HỘP ĐEN MÁY BAY")
+> **Khách hàng báo "app lỗi rồi em ơi" nhưng không nhớ bấm gì, đang mất mạng, không chụp màn hình?** Template này giải quyết triệt để ngay từ ngày đầu:
+> - 🛰️ **3 Lớp Truy Vết Chuẩn Production (`src/libs/observability/`)**: **Firebase Crashlytics** (miễn phí 100%, bắt cả Native + JS Crash) + **Firebase Analytics** (tự động track mọi màn hình & hành động) + **MMKV Offline Flight Recorder** (hộp đen lưu 100 sự kiện gần nhất với tốc độ micro-giây, **không mất dấu vết kể cả khi mất mạng**) + **Pluggable Sentry Adapter**.
+> - 🔒 **PII Scrubber Tự Động**: Mọi `password`, `token`, `authorization`, `Bearer ...`, `cookie`, `otp` đều bị che sạch trước khi ghi xuống máy hay đẩy lên Cloud.
+> - 🧪 **Giao Diện Hộp Đen Cho Tester & Cổng Bí Mật Production**: Màn hình `FlightRecorderScreen` chuẩn iOS/Android hiện đại, lọc nhanh theo `Lỗi / Màn hình / API`, **1 chạm `Copy gửi Dev`** ra JSON đầy đủ lịch sử trước crash — thậm chí trên bản **Production** chỉ cần **chạm 5 lần vào dòng Version** là mở được hộp đen trên máy khách!
+> - 🚦 **Firebase Remote Config + iOS Liquid Glass App Gate**: Bật/tắt **Bảo trì hệ thống** hoặc **Ép cập nhật phiên bản** từ xa bằng 2 JSON key gọn nhẹ (`maintenance_config`, `force_update_config`), tự động khoá & mở khoá real-time không cần ra bản build mới!
+>
+> 👉 Xem kiến trúc chi tiết tại [docs/OBSERVABILITY.md](./docs/OBSERVABILITY.md).
 
 ---
 
@@ -38,10 +50,12 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 
 | Tính năng nổi bật                            | Giá trị mang lại cho dự án                                                                                                                                                                                                                                                                                                     | Trạng thái |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------: |
-| 🕵️ **In-App Requests Inspector (Local Lib)** | **Vũ khí bí mật số 1!** Soi full traffic HTTP/HTTPS trực tiếp ngay trong app (REST API, request/response payload, latency ms, status 2xx/4xx/5xx). Bong bóng nổi kéo thả hít mép, **Copy cURL 1 chạm**, bóc tách Bearer token, search & filter siêu tốc — hoàn toàn zero external dependency (`src/libs/requests-inspector/`). |     ✅     |
+| 🔥 **Production Observability & Flight Recorder** | **Siêu tính năng số 1!** Hộp đen MMKV lưu 100 breadcrumbs gần nhất (Navigation, API, Lifecycle, Error) ngay cả khi **offline**, đồng bộ **Firebase Crashlytics** (miễn phí 100%) + **Firebase Analytics** + **PII Scrubbing** tự che token/password + **Pluggable Sentry Adapter**. Giao diện Timeline cho Tester kèm nút **Copy gửi Dev 1 chạm** & chạm 5 lần Version mở ngay trên Production! |     ✅     |
+| 🚦 **Remote Config & iOS Liquid Glass Gate** | Điều khiển **Bảo trì hệ thống** và **Ép cập nhật phiên bản (Semver)** từ xa qua **Firebase Remote Config** chỉ với **2 JSON key** (`maintenance_config`, `force_update_config`). Giao diện Liquid Glass Blur chuẩn iOS mới (hỗ trợ cả Android & Tablet), tự động mở khoá real-time qua `onConfigUpdate` + nút **Kiểm tra lại**. |     ✅     |
+| 🕵️ **In-App Requests Inspector (Local Lib)** | Soi full traffic HTTP/HTTPS trực tiếp ngay trong app (REST API, request/response payload, latency ms, status 2xx/4xx/5xx). Bong bóng nổi kéo thả hít mép, **Copy cURL 1 chạm**, bóc tách Bearer token, search & filter siêu tốc — hoàn toàn zero external dependency (`src/libs/requests-inspector/`). |     ✅     |
 | 🚀 **React Native 0.88.1 New Architecture**  | Bật sẵn **Fabric Renderer**, **TurboModules / Nitro Modules 0.37** & **Expo Modules SDK 58** (Shared Animation Backend, W3C EventTarget, iOS `SceneDelegate`, Android Edge-to-Edge). Tốc độ native JSI trực tiếp, không phụ thuộc Bridge cũ kỹ. |     ✅     |
 | ⚡ **Zero Re-render Architecture**           | Áp dụng triệt để Reanimated 4 Worklets, `useImperativeHandle`, `memo` comparators. Countdown OTP, Timer quay phim, Draggable HUD chạy 100% trên UI Thread — JS Thread rảnh rỗi tuyệt đối!                                                                                                                                      |     ✅     |
-| 📊 **Real-time DevHUD (FPS & Nav Speed)**    | Widget nổi hợp nhất đo **UI Thread FPS (60/120Hz)** và **thời gian chuyển trang (ms)**. Kéo thả tự do, tap mở rộng xem full screen name và **Copy 1 chạm**, zero re-render JS!                                                                                                                                                 |     ✅     |
+| 📊 **Real-time DevHUD (UI/JS FPS, Jank, TTFD/TTI)** | Widget nổi hợp nhất đo **UI Thread FPS (60/120Hz)**, **JS Thread FPS**, **Jank / Dropped Frames (>20ms)**, **JS Boot**, **TTFD** và **TTI** chuyển màn thực tế. Kéo thả tự do, tap mở rộng xem chi tiết và **Copy 1 chạm**, zero re-render JS! |     ✅     |
 | 🧩 **Interactive Component Gallery**         | Màn hình tra cứu & test trực tiếp toàn bộ UI/UX components trong repo (3D Buttons, Ripple Touch, Modals, DevTools...). Phân loại trực quan, demo live tương tác tức thì!                                                                                                                                                       |     ✅     |
 | 🛡️ **Zero-Dependency Error Boundary**        | Khi có lỗi render JS bất ngờ, thay vì sập app văng ra màn hình chính, app tự động kích hoạt **Crash Recovery Screen** hiển thị chi tiết stack trace, nút Copy Crash Log và Thử lại / Khởi động lại app an toàn.                                                                                                                |     ✅     |
 | 🔑 **Universal Permission Rationale Modal**  | Modal xin quyền hệ thống (Camera, Micro, Thư viện, Thông báo) giao diện cao cấp, giải thích lý do trước khi kích hoạt native prompt. Tự động hỗ trợ mở App Settings nếu quyền bị từ chối vĩnh viễn.                                                                                                                            |     ✅     |
@@ -62,9 +76,11 @@ Bảng đối chiếu dựa trên các giải pháp kỹ thuật cụ thể đã
 
 | Tiêu chí kỹ thuật      | Setup mặc định thông thường (`react-native init`)                  | Template này (`react-native-template-best-performance`)                     | Lợi ích thực tế                                                              |
 | :--------------------- | :----------------------------------------------------------------- | :-------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
+| **Tracking & Crash Production** | Mù thông tin khi khách gặp lỗi, phải tự gắn Sentry/Crashlytics từng màn | **Observability 3 lớp + MMKV Flight Recorder + PII Scrubbing** (`src/libs/observability/`) | Tự động ghi 100 bước thao tác offline, gửi Crashlytics + Analytics miễn phí 100%, Tester copy JSON gửi Dev trong 1 chạm |
+| **Điều khiển App từ xa** | Muốn bảo trì hoặc ép update phải tự viết API + màn hình chặn từ đầu | **Firebase Remote Config (2 JSON key) + iOS Liquid Glass Gate** (`remote_config.json`) | Khoá/mở khoá Bảo trì & Force Update theo Semver real-time từ Firebase Console, tự mở khoá khi tắt cờ |
 | **Kiến trúc Native**   | Cấu hình mặc định, thường tắt Fabric do xung đột Pods              | **Fabric + Nitro Modules 0.37 + Expo Modules SDK 58 bật sẵn**               | Truy cập JSI trực tiếp, hỗ trợ iOS `SceneDelegate`, Android Edge-to-Edge, `expo-image` cache native |
 | **Soi HTTP Traffic**   | Phụ thuộc Flipper (dễ crash/bị deprecate) hoặc Charles Proxy       | **In-App Requests Inspector tích hợp sẵn** (`src/libs/requests-inspector/`) | Soi payload, copy cURL 1 chạm, bóc Bearer token trực tiếp trên màn hình app  |
-| **Giám sát FPS & Lag** | Cắm dây qua Metro Profiler / Xcode Instruments                     | **Draggable DevHUD tích hợp sẵn** (`src/components/portals/FpsHUD.tsx`)     | Đo UI Thread FPS thời gian thực qua `useFrameCallback` + đo ms chuyển trang  |
+| **Giám sát FPS & Lag** | Cắm dây qua Metro Profiler / Xcode Instruments                     | **Draggable DevHUD tích hợp sẵn** (`src/components/portals/FpsHUD.tsx`)     | Đo **UI FPS + JS FPS + Jank (>20ms) + JS Boot + TTFD/TTI** theo thời gian thực không gây re-render |
 | **Hiển thị Danh Sách** | `FlatList` mặc định (dễ drop frame khi danh sách dài)              | **`@shopify/flash-list` 2.x**                                               | Tái sử dụng View cell hiệu quả, duy trì 60-120 FPS khi cuộn danh sách lớn    |
 | **Animation & Timer**  | `Animated` core hoặc `useState` đếm ngược                          | **Reanimated 4.x Worklets & AnimatedTextInput**                             | Đếm ngược OTP, timer ghi hình cập nhật 100% trên UI Thread, zero re-render   |
 | **Xử lý Crash JS**     | Văng trắng màn hình hoặc popup RedBox dev                          | **Error Boundary & Crash Recovery Screen** (`src/libs/error-boundary/`)     | Bắt lỗi render, hiển thị stack trace kèm nút Copy Log và Thử lại an toàn     |
@@ -145,14 +161,22 @@ template/
 │   ├── pruneModules.js        #     Gỡ gọn module tùy chọn + deps (yarn modules:prune)
 │   └── initProject.js         #     Đổi tên App / Bundle ID / Scheme (yarn init:project)
 ├── docs/                      # 📚 Tài liệu & screenshots thực tế
+│   ├── OBSERVABILITY.md       #     🔥 Hướng dẫn kiến trúc Tracking, Crashlytics, Flight Recorder & Remote Config
 │   └── screenshots/           #     Ảnh chụp màn hình từ Simulator/Device
+├── remote_config.json         # 🚦 Template 2-key JSON cho Firebase Remote Config (Bảo trì & Force Update)
+├── firebase.json              # 🔥 Cấu hình Firebase (FCM, Crashlytics, Remote Config template)
 ├── App.tsx                    # 🏠 Entry point — sạch sẽ, bao bọc bởi AppProvider
-├── index.js                   # 📌 Đăng ký app + FCM Background Handler
+├── index.js                   # 📌 Đăng ký app + JS Cold Start marker + FCM Background Handler
 │
 ├── src/
 │   ├── api/                   # 🌐 API Layer
-│   │   ├── apiClient.ts       #     Axios client (Bearer, 401 Refresh Queue, ApiError, Inspector)
+│   │   ├── apiClient.ts       #     Axios client (Bearer, 401 Refresh Queue, ApiError, Inspector, Auto Breadcrumb)
 │   │   └── endpoints.ts       #     Danh sách API endpoints
+│   │
+│   ├── firebase/              # 🔥 Firebase Modular SDK v27.2 Services
+│   │   ├── analyticsService.ts#     Auto Screen/Event Tracking & User ID sync
+│   │   ├── remoteConfigService.ts # 2-key JSON Force Update & Maintenance (Real-time onConfigUpdate)
+│   │   └── fcmService.ts      #     Push Notifications & Foreground local notification
 │   │
 │   ├── features/              # 🏢 Kiến trúc Feature-Sliced (Super App Modules)
 │   │   └── auth/              #     Reference slice chuẩn: api/, screens/LoginScreen, index.ts
@@ -167,13 +191,14 @@ template/
 │   │
 │   ├── components/            # 🧩 Components tái sử dụng
 │   │   ├── portals/           #     Components toàn cục treo trên root
-│   │   │   ├── AppProvider.tsx         # Provider tổng: SafeArea, ErrorBoundary, FpsHUD, Gates, FCM...
+│   │   │   ├── AppProvider.tsx         # Provider tổng: Observability, Analytics, RemoteConfig, ErrorBoundary, HUD...
 │   │   │   ├── OfflineBanner.tsx       # 📡 Banner cảnh báo mất kết nối mạng toàn cục
-│   │   │   ├── AppGateOverlay.tsx      # 🚧 Force Update & Maintenance Mode overlay toàn màn hình
-│   │   │   ├── FpsHUD.tsx              # 📊 Draggable DevHUD đo FPS UI Thread + Nav Speed + Copy Screen
+│   │   │   ├── AppGateOverlay.tsx      # 🚦 Modal iOS Liquid Glass cho Force Update & Maintenance Mode
+│   │   │   ├── FpsHUD.tsx              # 📊 Draggable DevHUD đo UI/JS FPS, Jank, Boot, TTFD/TTI + Copy Screen
+│   │   │   ├── CrashTestFloatingButton.tsx # 🧪 Nút nổi giả lập Native/JS/Non-Fatal Crash (chỉ bật ở Dev)
 │   │   │   ├── ButtonSwitchTheme.tsx   # 🎨 Floating pill chuyển 3 chế độ Theme
 │   │   │   ├── GlobalLoadingComponent  # Loading overlay chặn tương tác toàn app
-│   │   │   └── alert/                  # Custom Alert + Toast system (không phụ thuộc thư viện)
+│   │   │   └── alert/                  # Custom Alert (tự stack dọc khi > 2 nút chuẩn iOS) + Toast system
 │   │   │
 │   │   └── ui/                #     UI Kit hiệu năng cao (Design System)
 │   │       ├── appText/       #     Typography chuẩn (variant/color/weight, maxFontSizeMultiplier)
@@ -190,16 +215,18 @@ template/
 │   │       └── toast/         #     💬 ChatToastManager + ChatToastContainer
 │   │
 │   ├── libs/                  # 📦 Thư viện nội bộ độc lập (Local Libraries)
+│   │   ├── observability/     #     🔥 Hộp đen Flight Recorder (MMKV) + PII Scrubber + Crashlytics & Sentry Adapter
 │   │   ├── requests-inspector/#     🕵️ In-app Network Inspector (Floating bubble, cURL copy, token copy)
 │   │   ├── error-boundary/    #     🛡️ Local Error Boundary & Crash Recovery Screen
 │   │   └── permissions/       #     🔑 Universal Permission Rationale Modal & Hook
 │   │
 │   ├── navigation/            # 🧭 Điều hướng
-│   │   ├── AppNavigation.tsx  #     Stack navigator (React Navigation v8 Static API)
+│   │   ├── AppNavigation.tsx  #     Stack navigator (React Navigation v8 Static API) + Auto Tracking & TTFD/TTI
 │   │   └── NavigationService  #     navigate(), push(), replace(), back() — gọi ở mọi nơi
 │   │
 │   ├── screens/               # 📱 Màn hình ứng dụng
-│   │   ├── home/              #     Trang chủ Bento Grid, Tech Specs, Bottom Sheet Modal
+│   │   ├── home/              #     Trang chủ Bento Grid, Tech Specs, Bottom Sheet Modal, 5-tap QA Trigger
+│   │   ├── diagnostics/       #     🔥 FlightRecorderScreen — Nhật ký hộp đen Timeline & 1-Tap Copy JSON gửi Dev
 │   │   ├── componentGallery/  #     🧩 Thư viện tra cứu & demo toàn bộ UI components
 │   │   ├── networkSimulator/  #     🌐 Mô phỏng 12 kịch bản API thực tế + Concurrent Blast
 │   │   ├── chatDemo/          #     💬 Màn hình chat 1v1 & nhóm thực chiến
@@ -307,9 +334,49 @@ Template đi kèm sẵn danh sách task nhanh (có popup nhập tên cho `gen:sc
 
 ## 🎯 Chi tiết các "Vũ khí hạng nặng"
 
-### 🕵️ 1. In-App Requests Inspector (Local Library)
+### 🔥 1. Production Observability, Crashlytics & Offline Flight Recorder ("Hộp đen máy bay")
 
-Nằm tại `src/libs/requests-inspector/` (đã được bóc tách và tích hợp trực tiếp, không phụ thuộc npm ngoài). Cả `RequestsInspector`, `FpsHUD`, `ButtonSwitchTheme` và `Reactotron` đều tự động bật khi `__DEV__ || IS_DEV` (theo `src/env/index.tsx`) để test được cả trên bản **Dev Release**, trong khi `logger` vẫn chỉ ghi console ở `__DEV__`:
+Nằm tại `src/libs/observability/` và `src/screens/diagnostics/FlightRecorderScreen.tsx` (xem tài liệu đầy đủ tại [docs/OBSERVABILITY.md](./docs/OBSERVABILITY.md)). Đây là hệ thống truy vết lỗi chuẩn Production giúp đội Dev **định vị nguyên nhân crash chỉ trong vài giây** mà không tốn phí vận hành:
+
+```text
+Auto-Instrumentation (Navigation • API Client • AppState • Auth • ErrorBoundary • Global ErrorUtils)
+        │
+        ▼
+  PII Scrubber (Tự động che password, token, authorization, Bearer ..., cookie, otp)
+        │
+        ├──► Layer 1: Local Flight Recorder (MMKV v4 Ring Buffer — 100 sự kiện gần nhất, chạy cả Offline)
+        │             └─ Tự động lưu Phiên Hiện Tại & Phiên Trước (gắn cờ CRASHED nếu vừa văng app)
+        │             └─ Màn hình Timeline hiện đại cho Tester + Nút "Copy gửi Dev" (JSON) 1 chạm
+        │
+        ├──► Layer 2: Firebase Crashlytics + Analytics (Miễn phí 100%, Native + JS Crash, Logs & Custom Keys)
+        │             └─ Mặc định tắt ở Debug (!__DEV__ & crashlytics_debug_enabled: false) để không rác Dashboard
+        │
+        └──► Layer 3: Pluggable Sentry Adapter — cắm thêm @sentry/react-native chỉ bằng 1 dòng code
+```
+
+- **Tự động gắn dấu vết toàn app (Zero Boilerplate)**:
+  - `NAV`: tự ghi mọi lần chuyển màn (`AppNavigation.tsx`) và tự đẩy `screen_view` lên Firebase Analytics.
+  - `API`: tự ghi `method`, `url`, `status`, `durationMs` của mọi request thành công/thất bại (`apiClient.ts`) mà không lưu body/header nhạy cảm.
+  - `LIFECYCLE` & `AUTH`: tự ghi chuyển trạng thái `active/background`, cảnh báo bộ nhớ OS, đồng bộ `userId` khi login/logout.
+  - **3 tầng bắt Crash JS + Native**: React `ErrorBoundary` + `ErrorUtils.setGlobalHandler` + `logger.error` + Firebase Crashlytics Native SDK.
+- **Trải nghiệm chuẩn QA / Tester**:
+  - Mở trực tiếp từ thẻ **Flight Recorder** ở bản Dev/Dev-Release, hoặc **chạm 5 lần liên tiếp vào dòng Version** ở cuối `HomeScreen` ngay trên bản **Production** để lấy log từ máy khách hàng.
+  - Giao diện Timeline sạch đẹp (chuẩn iOS/Android mới), có bộ lọc thân thiện (`Tất cả`, `Lỗi`, `Màn hình`, `API`, `Thao tác`), stack trace tự rút gọn URL bundle và nút **Copy gửi Dev** 1 chạm.
+  - Kèm nút nổi **Giả lập Crash (`CrashTestFloatingButton`)** chỉ bật ở `__DEV__ || IS_DEV` cho phép QA test nhanh cả **Native Crash**, **JS Fatal Crash** và **Non-Fatal Error**.
+
+### 🚦 2. Firebase Remote Config (2-Key JSON) & iOS Liquid Glass App Gate
+
+Nằm tại `src/firebase/remoteConfigService.ts`, `remote_config.json` và `src/components/portals/AppGateOverlay.tsx`.
+
+- **Thiết kế 2 JSON key siêu gọn, bật/tắt an toàn không sợ thiếu trường**:
+  - `maintenance_config`: `{ "enabled": false, "title": "...", "message": "..." }`
+  - `force_update_config`: `{ "enabled": false, "minVersion": "1.0.0", "title": "...", "message": "...", "storeUrlIos": "...", "storeUrlAndroid": "..." }`
+- **Real-time Khoá & Tự Động Mở Khoá**: Lắng nghe `onConfigUpdate` trực tiếp từ Firebase Remote Config + tự kiểm tra lại khi quay về foreground (`AppState`), kèm nút **Kiểm tra lại** trên màn hình khoá để người dùng tự mở khoá ngay khi bảo trì xong.
+- **Giao diện iOS Liquid Glass cao cấp**: Kết hợp `BlurView` + `LinearGradient` bo góc mềm mại, tự co giãn đẹp trên cả Phone lẫn Tablet (`maxWidth: 420`), chặn nút Back cứng Android và hiển thị so sánh phiên bản hiện tại vs phiên bản tối thiểu.
+
+### 🕵️ 3. In-App Requests Inspector (Local Library)
+
+Nằm tại `src/libs/requests-inspector/` (đã được bóc tách và tích hợp trực tiếp, không phụ thuộc npm ngoài). Cả `RequestsInspector`, `FpsHUD`, `CrashTestFloatingButton`, `ButtonSwitchTheme` và `Reactotron` đều tự động bật khi `__DEV__ || IS_DEV` (theo `src/env/index.tsx`) để test được cả trên bản **Dev Release**, trong khi `logger` vẫn chỉ ghi console ở `__DEV__`:
 
 - **Tự động bắt request**: Đã được gắn vào `apiClient.ts` qua `attachRequestsInspector(apiClient)`. Toàn bộ REST API, status 2xx/4xx/5xx, duration ms đều hiển thị trực quan.
 - **Bong bóng nổi di động**: Tự động hít vào mép màn hình trái/phải, hiển thị badge số lượng request mới, kéo thả không giật lag.
@@ -319,30 +386,31 @@ Nằm tại `src/libs/requests-inspector/` (đã được bóc tách và tích h
   - 📄 **Copy JSON Payload/Response**: Đã format sẵn thụt lề đẹp đẽ, gửi thẳng cho Backend dev đối soát.
 - **Bộ lọc thông minh**: Tìm kiếm theo URL, lọc theo Method (`GET`, `POST`, `PUT`, `DELETE`...) hoặc Status code (`2xx`, `4xx`, `5xx`).
 
-### 📊 2. Draggable Real-time FPS & Memory HUD
+### 📊 4. Draggable Real-time DevHUD (UI/JS FPS, Jank & TTFD/TTI Telemetry)
 
-Nằm tại `src/components/portals/FpsHUD.tsx`, được nhúng sẵn tại root `AppProvider`.
+Nằm tại `src/components/portals/FpsHUD.tsx` và `src/utils/perfMonitor.ts`, được nhúng sẵn tại root `AppProvider`.
 
-- **Cơ chế đo**:
-  - **UI Thread FPS**: Tính toán trực tiếp bằng Reanimated Worklet đo delta timestamp giữa các frame hình native.
-  - **JS Thread FPS**: Đo tần số dispatch event từ JS event loop.
-  - **RAM Memory**: Đo dung lượng memory heap theo thời gian thực.
-- **Zero Re-render**: Toàn bộ giá trị FPS và text được update trực tiếp qua `AnimatedTextInput` và Reanimated SharedValues. Component cha và các màn hình bên dưới **không hề bị re-render** khi số FPS nhảy liên tục!
-- **Kéo thả tự do**: Dùng `react-native-gesture-handler` cho phép kéo widget đến bất kỳ vị trí nào trên màn hình, vị trí mặc định nằm góc dưới bên trái tránh đè header màn hình.
+- **Cơ chế đo thực tế, không số ảo**:
+  - **UI Thread FPS (60/120Hz auto-calibrated)**: Tính trực tiếp bằng Reanimated `useFrameCallback` đo delta timestamp giữa các frame native.
+  - **JS Thread FPS**: Đo tần số vòng lặp JS `requestAnimationFrame` đổ thẳng vào Reanimated SharedValue (tự dọn dẹp khi unmount).
+  - **Jank / Dropped Frames**: Đếm số frame vượt ngưỡng `>20ms` trong cửa sổ gần nhất.
+  - **Navigation & Startup Telemetry**: Đo **JS Boot** (từ `index.js` đến lúc app sẵn sàng), **TTFD** (Time To First Draw — double `rAF` sau khi màn mount) và **TTI** (Time To Interactive — hoàn tất `transitionEnd`), lưu lịch sử 20 lần chuyển màn gần nhất.
+- **Zero Re-render**: Toàn bộ giá trị FPS được cập nhật trực tiếp qua `AnimatedTextInput` và Reanimated SharedValues. Component cha và các màn hình bên dưới **không hề bị re-render** khi số FPS nhảy liên tục!
+- **Kéo thả tự do**: Dùng `react-native-gesture-handler`, tap để mở rộng xem chi tiết `TTFD / TTI / Boot / Jank` và **Copy tên màn hình 1 chạm**.
 
-### 🛡️ 3. Zero-Dependency Error Boundary & Crash Recovery Screen
+### 🛡️ 5. Zero-Dependency Error Boundary & Crash Recovery Screen
 
 Nằm tại `src/libs/error-boundary/`.
 
 - **Vấn đề thực tế**: Trong React Native, một lỗi JS bất ngờ (ví dụ: `Cannot read properties of undefined`) sẽ làm sập app ngay lập tức (Crash to Home), khách hàng không hiểu chuyện gì xảy ra.
 - **Giải pháp**: Bọc toàn bộ ứng dụng bằng `AppErrorBoundary`. Khi phát sinh exception:
-  - Tự động bắt lỗi ở lifecycle `componentDidCatch`.
+  - Tự động bắt lỗi ở lifecycle `componentDidCatch` và tự động đẩy sang `observability.captureError` (ghi vào Flight Recorder + Firebase Crashlytics).
   - Hiển thị màn hình phục hồi **Crash Recovery Screen** cực kỳ chỉn chu.
   - Cung cấp nút **Copy Crash Log** (kèm full component stack) để gửi cho đội ngũ dev.
   - Cung cấp nút **Thử lại** hoặc **Khởi động lại ứng dụng** an toàn.
   - **Hoàn toàn độc lập**, không phụ thuộc vào thư viện bên thứ 3 nào.
 
-### 🔑 4. Universal Permission Rationale Modal & Hook
+### 🔑 6. Universal Permission Rationale Modal & Hook
 
 Nằm tại `src/libs/permissions/`.
 
@@ -366,7 +434,7 @@ Nằm tại `src/libs/permissions/`.
 
 - **Hỗ trợ Settings Redirection**: Nếu người dùng đã chọn "Don't ask again" (Android) hoặc từ chối vĩnh viễn (iOS), modal tự động hiển thị nút **Mở Cài đặt** (`Linking.openSettings()`).
 
-### 🎨 5. Theme System 3 Trạng thái (Light / Dark / System — MMKV Persisted)
+### 🎨 7. Theme System 3 Trạng thái (Light / Dark / System — MMKV Persisted)
 
 Hệ thống theme token được quản lý bởi Zustand + lưu bền vững 0ms bằng MMKV tại `src/store/useThemeStore.ts`:
 
@@ -384,7 +452,7 @@ setThemePreference('system'); // Tự động theo hệ thống máy (Appearance
 
 Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đổi màu mượt mà ngay khi theme thay đổi.
 
-### 🏢 6. Bộ Lõi Kiến Trúc Super App (Storage, Design System, API, Analytics & Gates)
+### 🏢 8. Bộ Lõi Kiến Trúc Super App (Storage, Design System, API, Analytics & Gates)
 
 1. **Bảo mật 2 tầng Storage (`src/storage/mmkv.ts`):**
    - `publicStorage` / `mmkvStorage`: lưu theme, ngôn ngữ, feature flags, cache công khai.
@@ -476,14 +544,18 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | **Gesture Handler**      | 3.5.x       | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                                |
 | **Expo Camera**          | 58.0.x      | Module Camera chụp ảnh, quay video & QR Scanner (Flash/Torch, Zoom/Lens, Timer, Grid 3×3, chống rung)            |
 | **MMKV**                 | 4.3.x       | Lưu trữ key-value Nitro JSI siêu tốc, nhanh gấp 30 lần AsyncStorage                                             |
+| **Firebase Crashlytics** | 27.2.x      | Báo cáo Native + JS Crash miễn phí 100%, custom keys & logs (tự tắt ở Debug để giữ sạch Dashboard)              |
+| **Firebase Analytics**   | 27.2.x      | Tự động track `screen_view`, sự kiện hành vi và đồng bộ User ID với Modular API                                 |
+| **Firebase Remote Config**| 27.2.x     | Điều khiển Bảo trì & Ép cập nhật Semver real-time (`onConfigUpdate`) bằng 2 JSON key                            |
 | **Firebase Messaging**   | 27.2.x      | Push notifications đa nền tảng với Modular API                                                                  |
 | **Expo Notifications**   | 58.1.x      | Hiển thị thông báo nội bộ (Local notifications) cho FCM foreground, thay thế Notifee                            |
 | **Expo Image**           | 58.0.x      | Render & cache ảnh native (SDWebImage iOS / Glide Android), hỗ trợ `recyclingKey` chống nháy trên FlashList     |
 | **Keyboard Controller**  | 1.25.x      | Đồng bộ bàn phím native giữa iOS và Android                                                                     |
 | **React Native SVG**     | 15.16.x     | Hệ thống vector icon nội bộ, loại bỏ hoàn toàn lỗi font vỡ icon                                                 |
+| **Observability & Flight Recorder** | Local | Hộp đen MMKV offline 100 sự kiện, PII Scrubber, màn hình Timeline cho Tester & Sentry Adapter (`src/libs/observability/`) |
 | **Requests Inspector**   | Local       | Thư viện in-app HTTP/HTTPS network debugger (`src/libs/requests-inspector/`)                                    |
 | **Error Boundary**       | Local       | Hệ thống bắt crash JS và màn hình phục hồi cứu hộ (`src/libs/error-boundary/`)                                  |
-| **FPS HUD**              | Local       | Widget đo FPS UI Thread và tốc độ chuyển màn hình (`src/components/portals/FpsHUD.tsx`)                         |
+| **FPS & Telemetry HUD**  | Local       | Widget đo UI/JS FPS, Jank (>20ms), JS Boot và TTFD/TTI chuyển màn (`src/components/portals/FpsHUD.tsx`)        |
 | **Permission Modal**     | Local       | Modal xin quyền hệ thống thân thiện kèm điều hướng Settings (`src/libs/permissions/`)                           |
 | **AI Agent Skills**      | Built-in    | Bộ quy chuẩn `.agents/skills/rn-best-performance-dev` hỗ trợ AI assistant                                       |
 
