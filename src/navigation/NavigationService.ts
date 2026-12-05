@@ -3,6 +3,7 @@ import {
   StackActions,
   createNavigationContainerRef,
 } from '@react-navigation/native';
+import { IS_DEV } from '@/env';
 import { useNavigationStore } from '@/store/useNavigationStore';
 import type { RootStackParamList } from '@/navigation/types';
 import logger from '@/utils/logger';
@@ -11,7 +12,11 @@ export type { RootStackParamList, ScreenName } from '@/navigation/types';
 
 export const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
-const startTimer = () => useNavigationStore.getState().setStartTransition();
+const startTimer = () => {
+  if (__DEV__ || IS_DEV) {
+    useNavigationStore.getState().setStartTransition();
+  }
+};
 
 const navigate = <RouteName extends keyof RootStackParamList>(
   name: RouteName,
