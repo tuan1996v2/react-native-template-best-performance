@@ -3,6 +3,8 @@ import * as Notifications from 'expo-notifications';
 import {
   getMessaging,
   getToken,
+  isDeviceRegisteredForRemoteMessages,
+  registerDeviceForRemoteMessages,
   onTokenRefresh,
   requestPermission,
   onMessage,
@@ -87,6 +89,10 @@ export const getFCMTokenAndSendToServer = async (setDeviceToken?: (token: string
       return;
     }
 
+    if (Platform.OS === 'ios' && !isDeviceRegisteredForRemoteMessages(messaging)) {
+      await registerDeviceForRemoteMessages(messaging);
+    }
+
     const token = await getToken(messaging);
     if (token) {
       setDeviceToken?.(token);
@@ -95,6 +101,24 @@ export const getFCMTokenAndSendToServer = async (setDeviceToken?: (token: string
       }
     }
   } catch (error) {
+    const errorCode = (error as { code?: string })?.code;
+    const errorMsg = String(error);
+    const isIosSimulatorUnsupported =
+      Platform.OS === 'ios' &&
+      (errorCode === 'messaging/unregistered' ||
+        errorCode === 'messaging/unknown' ||
+        errorCode === 'messaging/registration-timeout' ||
+        errorMsg.includes('unregistered') ||
+        errorMsg.includes('registration-timeout') ||
+        errorMsg.includes('APNs'));
+
+    if (isIosSimulatorUnsupported) {
+      if (__DEV__) {
+        console.warn('[FCM] APNs unavailable (expected on iOS Simulator):', error);
+      }
+      return;
+    }
+
     if (__DEV__) {
       console.error('[FCM] Token error:', error);
     }

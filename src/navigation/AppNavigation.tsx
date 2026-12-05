@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { createStaticNavigation, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import BootSplash from 'react-native-bootsplash';
@@ -7,6 +7,9 @@ import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
 import logger from '@/utils/logger';
 import analytics from '@/utils/analytics';
+import { IS_DEV } from '@/env';
+import { markAppReady } from '@/utils/perfMonitor';
+import { observability } from '@/libs/observability';
 import { navigationRef } from './NavigationService';
 import { linking } from './linking';
 import type { ScreenName } from './types';
@@ -44,6 +47,7 @@ import NetworkSimulatorScreen from '@/screens/networkSimulator/NetworkSimulatorS
 // @module:component-gallery:start
 import ComponentGalleryScreen from '@/screens/componentGallery/ComponentGalleryScreen';
 // @module:component-gallery:end
+import FlightRecorderScreen from '@/screens/diagnostics/FlightRecorderScreen';
 
 const MainStack = {
   HomeScreen: {
@@ -137,6 +141,10 @@ const MainStack = {
     options: { title: 'Thư Viện Component', headerShown: false },
   },
   // @module:component-gallery:end
+  FlightRecorderScreen: {
+    screen: FlightRecorderScreen,
+    options: { title: 'Flight Recorder', headerShown: false },
+  },
 };
 
 export const RootStack = createNativeStackNavigator({
@@ -145,14 +153,46 @@ export const RootStack = createNativeStackNavigator({
   screenOptions: {
     headerShown: true,
   },
+  screenListeners: ({ route }) => ({
+    transitionStart: e => {
+      if ((!__DEV__ && !IS_DEV) || e.data.closing) {
+        return;
+      }
+      const store = useNavigationStore.getState();
+      if (store.startTime === 0) {
+        store.setStartTransition();
+      }
+    },
+    transitionEnd: e => {
+      if ((!__DEV__ && !IS_DEV) || e.data.closing) {
+        return;
+      }
+      useNavigationStore.getState().markTransitionEnd(route.name as ScreenName);
+    },
+  }),
 });
 
 const Navigation = createStaticNavigation(RootStack);
 
 const AppNavigation = () => {
-  const setEndTransition = useNavigationStore(state => state.setEndTransition);
   const mode = useThemeStore(state => state.mode);
   const theme = ThemeTokens[mode];
+  const rafRef = useRef<{ outer: number | null; inner: number | null }>({
+    outer: null,
+    inner: null,
+  });
+
+  useEffect(() => {
+    const rafs = rafRef.current;
+    return () => {
+      if (rafs.outer !== null) {
+        cancelAnimationFrame(rafs.outer);
+      }
+      if (rafs.inner !== null) {
+        cancelAnimationFrame(rafs.inner);
+      }
+    };
+  }, []);
 
   const navTheme = useMemo(
     () => ({
@@ -176,6 +216,13 @@ const AppNavigation = () => {
       theme={navTheme}
       linking={linking}
       onReady={() => {
+        if (__DEV__ || IS_DEV) {
+          const startupMs = markAppReady();
+          if (startupMs !== null) {
+            useNavigationStore.getState().setJsStartupTime(startupMs);
+            logger.debug(`[PERF] JS Startup Ready: ${startupMs}ms`);
+          }
+        }
         logger.debug('[Navigation] Ready');
         BootSplash.hide({ fade: true });
       }}
@@ -183,8 +230,22 @@ const AppNavigation = () => {
       onStateChange={() => {
         const currentRoute = navigationRef.getCurrentRoute();
         if (currentRoute) {
-          setEndTransition(currentRoute.name as ScreenName);
-          analytics.trackScreen(currentRoute.name);
+          const routeName = currentRoute.name as ScreenName;
+          analytics.trackScreen(routeName);
+          observability.addBreadcrumb('NAV', `Screen -> ${routeName}`, { screen: routeName });
+          if (__DEV__ || IS_DEV) {
+            if (rafRef.current.outer !== null) {
+              cancelAnimationFrame(rafRef.current.outer);
+            }
+            if (rafRef.current.inner !== null) {
+              cancelAnimationFrame(rafRef.current.inner);
+            }
+            rafRef.current.outer = requestAnimationFrame(() => {
+              rafRef.current.inner = requestAnimationFrame(() => {
+                useNavigationStore.getState().markFirstDraw(routeName);
+              });
+            });
+          }
         }
       }}
     />

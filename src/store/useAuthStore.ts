@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { secureMmkvStorage, STORAGE_KEYS } from '@/storage/mmkv';
+import { observability } from '@/libs/observability';
+import analytics from '@/utils/analytics';
 
 export interface AuthUser {
   id: string;
@@ -26,26 +28,34 @@ export const useAuthStore = create<AuthState>()(
       refreshToken: null,
       user: null,
       isAuthenticated: false,
-      setSession: ({ accessToken, refreshToken, user }) =>
+      setSession: ({ accessToken, refreshToken, user }) => {
+        if (user?.id) {
+          observability.setUser({ id: user.id });
+          analytics.setUserId(user.id);
+        }
         set(state => ({
           accessToken,
           refreshToken: refreshToken ?? state.refreshToken,
           user: user ?? state.user,
           isAuthenticated: Boolean(accessToken),
-        })),
+        }));
+      },
       updateTokens: ({ accessToken, refreshToken }) =>
         set(state => ({
           accessToken,
           refreshToken: refreshToken ?? state.refreshToken,
           isAuthenticated: Boolean(accessToken),
         })),
-      clearSession: () =>
+      clearSession: () => {
+        observability.clearUser();
+        analytics.reset();
         set({
           accessToken: null,
           refreshToken: null,
           user: null,
           isAuthenticated: false,
-        }),
+        });
+      },
     }),
     {
       name: STORAGE_KEYS.AUTH,

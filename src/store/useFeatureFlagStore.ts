@@ -8,21 +8,29 @@ interface FeatureFlagState {
   flags: FeatureFlagMap;
   isOffline: boolean;
   isMaintenanceMode: boolean;
+  maintenanceTitle: string;
   maintenanceMessage: string;
   isForceUpdateRequired: boolean;
+  forceUpdateTitle: string;
   forceUpdateMessage: string;
+  requiredVersion: string;
   storeUrl: string;
   setFlags: (flags: FeatureFlagMap) => void;
   setFlag: (key: string, enabled: boolean) => void;
   setOffline: (offline: boolean) => void;
-  setMaintenance: (enabled: boolean, message?: string) => void;
-  setForceUpdate: (required: boolean, options?: { message?: string; storeUrl?: string }) => void;
+  setMaintenance: (enabled: boolean, message?: string, title?: string) => void;
+  setForceUpdate: (
+    required: boolean,
+    options?: { title?: string; message?: string; storeUrl?: string; requiredVersion?: string },
+  ) => void;
   resetRuntimeGates: () => void;
 }
 
+const DEFAULT_MAINTENANCE_TITLE = 'Hệ thống đang bảo trì';
 const DEFAULT_MAINTENANCE_MSG =
   'Hệ thống đang được bảo trì định kỳ để nâng cấp chất lượng dịch vụ. Vui lòng quay lại sau ít phút.';
 
+const DEFAULT_FORCE_UPDATE_TITLE = 'Yêu cầu cập nhật ứng dụng';
 const DEFAULT_FORCE_UPDATE_MSG =
   'Phiên bản hiện tại đã cũ. Vui lòng cập nhật lên phiên bản mới nhất để tiếp tục sử dụng.';
 
@@ -32,9 +40,12 @@ export const useFeatureFlagStore = create<FeatureFlagState>()(
       flags: {},
       isOffline: false,
       isMaintenanceMode: false,
+      maintenanceTitle: DEFAULT_MAINTENANCE_TITLE,
       maintenanceMessage: DEFAULT_MAINTENANCE_MSG,
       isForceUpdateRequired: false,
+      forceUpdateTitle: DEFAULT_FORCE_UPDATE_TITLE,
       forceUpdateMessage: DEFAULT_FORCE_UPDATE_MSG,
+      requiredVersion: '',
       storeUrl: '',
 
       setFlags: nextFlags =>
@@ -49,17 +60,20 @@ export const useFeatureFlagStore = create<FeatureFlagState>()(
 
       setOffline: offline => set({ isOffline: offline }),
 
-      setMaintenance: (enabled, message) =>
+      setMaintenance: (enabled, message, title) =>
         set(state => ({
           isMaintenanceMode: enabled,
+          maintenanceTitle: title ?? state.maintenanceTitle,
           maintenanceMessage: message ?? state.maintenanceMessage,
         })),
 
       setForceUpdate: (required, options) =>
         set(state => ({
           isForceUpdateRequired: required,
+          forceUpdateTitle: options?.title ?? state.forceUpdateTitle,
           forceUpdateMessage: options?.message ?? state.forceUpdateMessage,
           storeUrl: options?.storeUrl ?? state.storeUrl,
+          requiredVersion: options?.requiredVersion ?? (required ? state.requiredVersion : ''),
         })),
 
       resetRuntimeGates: () =>
@@ -67,6 +81,7 @@ export const useFeatureFlagStore = create<FeatureFlagState>()(
           isOffline: false,
           isMaintenanceMode: false,
           isForceUpdateRequired: false,
+          requiredVersion: '',
         }),
     }),
     {
