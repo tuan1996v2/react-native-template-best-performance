@@ -47,6 +47,7 @@ export type RootStackParamList = {
   // @module:component-gallery:start
   ComponentGalleryScreen: undefined;
   // @module:component-gallery:end
+  FlightRecorderScreen: undefined;
 };
 
 export type ScreenName = keyof RootStackParamList;

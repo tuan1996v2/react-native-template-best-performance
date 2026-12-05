@@ -74,6 +74,10 @@
         "title": "Chat Flow Simulator",
         "subtitle": "Automated message testing tool"
       },
+      "flight_recorder": {
+        "title": "Flight Recorder",
+        "subtitle": "Offline crash & breadcrumbs log"
+      },
       "register": {
         "title": "Forms & Inputs",
         "subtitle": "Optimized multi-field input forms"
@@ -179,5 +183,31 @@
       "code_completed": "Code completed: {{code}}",
       "style_code": "{{style}} Code: {{code}}"
     }
+  },
+  "diagnostics": {
+    "title": "Activity & Crash Logs",
+    "subtitle": "Track user journey & copy report for Developers",
+    "current_session": "Current Session",
+    "last_session": "Last Session",
+    "status_ok": "Running smoothly",
+    "status_crashed": "Crashed / Error recorded",
+    "crashed_badge": "Crashed",
+    "screen_label": "On screen:",
+    "tech_details": "Show technical stack (Dev)",
+    "hide_details": "Hide technical stack",
+    "copy_report": "Copy for Dev",
+    "copy_short": "Copy",
+    "test_error": "Test Error",
+    "clear": "Clear",
+    "copied": "Full diagnostic report copied! Ready to paste to Dev.",
+    "test_recorded": "Recorded 1 test error to Activity Log!",
+    "cleared": "Cleared previous session logs",
+    "empty": "No activity recorded for this filter.",
+    "filter_all": "All",
+    "filter_error": "Errors",
+    "filter_nav": "Screens",
+    "filter_api": "Network",
+    "filter_lifecycle": "App State",
+    "filter_action": "Actions"
   }
 }

@@ -52,8 +52,9 @@ const CustomAlert = memo(() => {
             <Text style={styles.content}>{content}</Text>
           </View>
 
-          <View style={styles.footer}>
+          <View style={[styles.footer, buttons.length > 2 && styles.footerVertical]}>
             {buttons.map((btn, i) => {
+              const isVertical = buttons.length > 2;
               const isLast = i === buttons.length - 1;
               const isDestructive = btn.style === 'destructive';
               const isCancel = btn.style === 'cancel';
@@ -67,8 +68,9 @@ const CustomAlert = memo(() => {
                   }}
                   style={({ pressed }) => [
                     styles.button,
+                    isVertical && styles.buttonVertical,
                     isLast && styles.lastButton,
-                    !isLast && styles.borderRight,
+                    !isLast && (isVertical ? styles.borderBottom : styles.borderRight),
                     pressed && styles.buttonPressed,
                   ]}>
                   <Text

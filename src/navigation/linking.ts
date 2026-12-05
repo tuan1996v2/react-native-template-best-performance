@@ -3,11 +3,11 @@ import type { RootStackParamList } from './types';
 
 /**
  * Cấu hình Deep Linking & Universal Links mặc định cho Template.
- * - Custom scheme: `template://detail/123`
+ * - Custom scheme: `tuancore://detail/123`
  * - Universal Link: `https://app.example.com/detail/123`
  */
 export const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['template://', 'https://app.example.com'],
+  prefixes: ['tuancore://', 'https://app.example.com'],
   config: {
     screens: {
       HomeScreen: '',
@@ -27,6 +27,7 @@ export const linking: LinkingOptions<RootStackParamList> = {
       // @module:network-simulator:start
       NetworkSimulatorScreen: 'network',
       // @module:network-simulator:end
+      FlightRecorderScreen: 'diagnostics',
     },
   },
 };

@@ -17,7 +17,7 @@ import * as AppIcons from '@/assets/icon';
 
 import createStyles from './HomeScreen.styles';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
-import { BUILD_VERSION } from '@/env';
+import { BUILD_VERSION, IS_DEV } from '@/env';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
 
@@ -104,6 +104,37 @@ const HomeScreen = () => {
 
   const showModal = useCallback(() => {
     NavigationService.navigate('MyModalScreen');
+  }, []);
+
+  const handleNavigateToFlightRecorder = useCallback(() => {
+    NavigationService.navigate('FlightRecorderScreen');
+  }, []);
+
+  const secretTapCountRef = useRef(0);
+  const secretTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (secretTapTimerRef.current) {
+        clearTimeout(secretTapTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const handleSecretVersionTap = useCallback(() => {
+    secretTapCountRef.current += 1;
+    if (secretTapTimerRef.current) {
+      clearTimeout(secretTapTimerRef.current);
+    }
+    if (secretTapCountRef.current >= 5) {
+      secretTapCountRef.current = 0;
+      NavigationService.navigate('FlightRecorderScreen');
+      return;
+    }
+    secretTapTimerRef.current = setTimeout(() => {
+      secretTapCountRef.current = 0;
+    }, 3000);
   }, []);
 
   // @module:register-form:start
@@ -310,6 +341,16 @@ const HomeScreen = () => {
                 onPress={handleNavigateToNetworkSimulator}
               />
               {/* @module:network-simulator:end */}
+              {__DEV__ || IS_DEV ? (
+                <BentoCard
+                  title={t('home.features.flight_recorder.title')}
+                  subtitle={t('home.features.flight_recorder.subtitle')}
+                  icon={AppIcons.IconLoading}
+                  badge="Crash Logs"
+                  color={theme.mode === 'light' ? '#059669' : '#34D399'}
+                  onPress={handleNavigateToFlightRecorder}
+                />
+              ) : null}
               <BentoCard
                 title="Error Boundary"
                 subtitle="Kích nổ crash test render JS"
@@ -468,9 +509,13 @@ const HomeScreen = () => {
             </View>
           </View>
 
-          {/* Footer Info */}
+          {/* Footer Info (5-tap opens Flight Recorder even in Production) */}
           <View style={styles.footerInfo}>
-            <Text style={styles.footerText}>{t('common.version', { version: BUILD_VERSION })}</Text>
+            <Pressable onPress={handleSecretVersionTap}>
+              <Text style={styles.footerText}>
+                {t('common.version', { version: BUILD_VERSION })}
+              </Text>
+            </Pressable>
           </View>
         </ScrollView>
       </View>

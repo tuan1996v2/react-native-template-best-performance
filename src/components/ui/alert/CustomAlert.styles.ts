@@ -53,11 +53,22 @@ const createStyles = (theme: AppTheme) =>
       borderTopColor: theme.divider,
       height: vs(48),
     },
+    footerVertical: {
+      flexDirection: 'column',
+      height: undefined,
+    },
     button: {
       flex: 1,
       height: '100%',
       justifyContent: 'center',
       alignItems: 'center',
+      paddingHorizontal: s(8),
+    },
+    buttonVertical: {
+      flex: 0,
+      width: '100%',
+      height: vs(46),
+      paddingHorizontal: s(16),
     },
     lastButton: {},
     buttonPressed: {
@@ -66,6 +77,10 @@ const createStyles = (theme: AppTheme) =>
     borderRight: {
       borderRightWidth: StyleSheet.hairlineWidth,
       borderRightColor: theme.divider,
+    },
+    borderBottom: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: theme.divider,
     },
     btnText: {
       fontSize: fs(16),

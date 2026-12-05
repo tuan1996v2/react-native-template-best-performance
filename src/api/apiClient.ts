@@ -7,6 +7,7 @@ import axios, {
 import { BASE_URL, IS_DEV } from '@/env';
 import { useAuthStore } from '@/store/useAuthStore';
 import { attachRequestsInspector } from '@/libs/requests-inspector';
+import { observability } from '@/libs/observability';
 import { ENDPOINTS } from './endpoints';
 
 export class ApiError extends Error {
@@ -67,6 +68,7 @@ type RefreshTokenHandler = (refreshToken: string) => Promise<RefreshTokenResult>
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean;
   skipAuth?: boolean;
+  _obsStartTime?: number;
 }
 
 type QueuedRequest = {
@@ -121,6 +123,7 @@ export const apiClient = axios.create({
 // Request interceptor: tự động đính Authorization: Bearer <token>
 apiClient.interceptors.request.use(config => {
   const reqConfig = config as RetryableRequestConfig;
+  reqConfig._obsStartTime = Date.now();
   if (reqConfig.skipAuth) {
     return reqConfig;
   }
@@ -137,9 +140,37 @@ apiClient.interceptors.request.use(config => {
   return reqConfig;
 });
 
+const recordApiErrorBreadcrumb = (
+  requestConfig: RetryableRequestConfig | undefined,
+  error: AxiosError,
+) => {
+  const status = error.response?.status;
+  const method = (requestConfig?.method || 'GET').toUpperCase();
+  const url = requestConfig?.url || '';
+  const durationMs = requestConfig?._obsStartTime
+    ? Date.now() - requestConfig._obsStartTime
+    : undefined;
+  observability.addBreadcrumb(
+    'API',
+    `${method} ${url} FAILED (${status ?? 'NETWORK'})`,
+    { status: status ?? 0, durationMs, code: error.code },
+    'error',
+  );
+};
+
 // Response interceptor: 401 Refresh Token Queue chống race condition
 apiClient.interceptors.response.use(
-  response => response,
+  response => {
+    const reqConfig = response.config as RetryableRequestConfig | undefined;
+    const method = (reqConfig?.method || 'GET').toUpperCase();
+    const url = reqConfig?.url || '';
+    const durationMs = reqConfig?._obsStartTime ? Date.now() - reqConfig._obsStartTime : undefined;
+    observability.addBreadcrumb('API', `${method} ${url} (${response.status})`, {
+      status: response.status,
+      durationMs,
+    });
+    return response;
+  },
   async (error: AxiosError) => {
     const originalRequest = error.config as RetryableRequestConfig | undefined;
     const status = error.response?.status;
@@ -149,6 +180,7 @@ apiClient.interceptors.response.use(
 
       if (!refreshToken) {
         clearSession();
+        recordApiErrorBreadcrumb(originalRequest, error);
         return Promise.reject(normalizeApiError(error));
       }
 
@@ -187,6 +219,7 @@ apiClient.interceptors.response.use(
       }
     }
 
+    recordApiErrorBreadcrumb(originalRequest, error);
     return Promise.reject(normalizeApiError(error));
   },
 );

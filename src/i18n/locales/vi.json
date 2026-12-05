@@ -74,6 +74,10 @@
         "title": "Kịch Bản Chat",
         "subtitle": "Tự động gửi nhận tin nhắn test"
       },
+      "flight_recorder": {
+        "title": "Flight Recorder",
+        "subtitle": "Nhật ký crash & breadcrumbs offline"
+      },
       "register": {
         "title": "Biểu Mẫu & Nhập Liệu",
         "subtitle": "Input tối ưu, đa trường nhập liệu"
@@ -179,5 +183,31 @@
       "code_completed": "Mã hoàn thành: {{code}}",
       "style_code": "Mã {{style}}: {{code}}"
     }
+  },
+  "diagnostics": {
+    "title": "Nhật Ký Hoạt Động & Lỗi",
+    "subtitle": "Theo dõi hành trình thao tác & gửi nhanh cho Dev",
+    "current_session": "Phiên Hiện Tại",
+    "last_session": "Phiên Trước",
+    "status_ok": "Hoạt động ổn định",
+    "status_crashed": "Phiên bị sập / có lỗi",
+    "crashed_badge": "Bị lỗi",
+    "screen_label": "Tại màn hình:",
+    "tech_details": "Xem chi tiết kỹ thuật (Dev)",
+    "hide_details": "Ẩn chi tiết kỹ thuật",
+    "copy_report": "Copy gửi Dev",
+    "copy_short": "Copy",
+    "test_error": "Thử ghi lỗi",
+    "clear": "Xoá cũ",
+    "copied": "Đã copy toàn bộ báo cáo! Dán gửi trực tiếp cho Dev nhé.",
+    "test_recorded": "Đã ghi 1 lỗi thử nghiệm vào nhật ký!",
+    "cleared": "Đã dọn sạch nhật ký phiên cũ",
+    "empty": "Chưa có hoạt động nào trong mục này.",
+    "filter_all": "Tất cả",
+    "filter_error": "Lỗi",
+    "filter_nav": "Chuyển màn",
+    "filter_api": "Mạng API",
+    "filter_lifecycle": "Ứng dụng",
+    "filter_action": "Thao tác"
   }
 }
