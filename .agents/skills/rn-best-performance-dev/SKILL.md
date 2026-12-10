@@ -344,7 +344,8 @@ Bước 4: Đăng ký Điều Hướng
 
 Bước 5: Kiểm Tra Lỗi & Tối Ưu
   ├── Chạy `npx eslint <các file vừa tạo>`
-  └── Đảm bảo 0 warning, 0 error, không có inline styles, không có emoji gây lỗi font.
+  ├── Đảm bảo 0 warning, 0 error, không có inline styles, không có emoji gây lỗi font.
+  └── Trước khi build release / submit Store: chạy `yarn compliance` (hoặc gọi skill `app-store-compliance`).
 ```
 
 ---

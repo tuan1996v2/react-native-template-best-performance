@@ -64,8 +64,9 @@ Bạn chuẩn bị nhận một dự án React Native mới và sắp sửa:
 | 💬 **Chat Toast Aggregator (>150 msg/min)**  | Thuật toán gom cụm thông báo chat cực hạn kiểu Zalo: sliding window, per-group tracking, burst detection, mention xuyên throttle — không bao giờ spam tràn ngập màn hình.                                                                                                                                                      |     ✅     |
 | 📱 **Responsive Scaling 100%**               | Bộ hàm `s()`, `vs()`, `ms()`, `fs()` quy chuẩn theo chuẩn iPhone 14, tự động co giãn hoàn hảo trên mọi kích thước màn hình từ iPhone SE đến iPad/Tablet.                                                                                                                                                                       |     ✅     |
 | 🚀 **FlashList 2.x & SuperGallery**          | Danh sách lướt cuộn 120 FPS tải hàng ngàn items không drop frame. Trình xem ảnh full-screen pinch-to-zoom + swipe dismiss không re-render parent.                                                                                                                                                                              |     ✅     |
-| 🔢 **Premium OTP System**                    | 4 style OTP đẳng cấp (Stripe, Apple, Dashed, Revolt), SMS Auto-fill, Countdown Reanimated chạy 100% trên UI thread.                                                                                                                                                                                                            |     ✅     |
-| 🤖 **Built-in AI Agent Skills**              | Tích hợp sẵn bộ quy chuẩn `.agents/skills/rn-best-performance-dev` giúp Antigravity, Cursor, Claude Code sinh mã chuẩn kiến trúc template 100%.                                                                                                                                                                                |     ✅     |
+| 🔢 **Premium OTP System**                    | 4 style OTP đẳng cấp (Classic, Apple, Dashed, Revolt), SMS Auto-fill, Countdown Reanimated chạy 100% trên UI thread.                                                                                                                                                                                                            |     ✅     |
+| 🛡️ **App Store & Google Play Compliance Guard** | Tích hợp sẵn [app-store-compliance](https://github.com/mjmirza/app-store-compliance) qua `yarn compliance`, VS Code Task (`Shift+Cmd+R`) & Antigravity Skill (`.agents/skills/app-store-compliance`) — tự động clone nếu máy chưa có và quét rủi ro bị Apple / Google từ chối trước khi submit! |     ✅     |
+| 🤖 **Built-in AI Agent Skills**              | Tích hợp sẵn `.agents/skills/rn-best-performance-dev` + `app-store-compliance` giúp Antigravity, Cursor, Claude Code sinh mã chuẩn kiến trúc template 100% và kiểm duyệt Store trước khi phát hành.                                                                                                                            |     ✅     |
 | 🏢 **Super App Ready Foundation**            | Tách biệt **Encrypted `secureStorage`** (AES MMKV riêng cho Auth Token) vs `publicStorage`, **Design System Core** (`Tokens`, `AppText`, `AppHeader`, `EmptyState`), **Analytics Facade + Crash Reporting Hook**, **Feature Flags + Offline / Force-Update / Maintenance Gates**, và **Feature-Sliced Reference Module** (`src/features/auth/`). |     ✅     |
 
 ---
@@ -153,13 +154,15 @@ NavigationService.navigate('WalletScreen');
 template/
 ├── .agents/                   # 🤖 Bộ kỹ năng AI Agent tích hợp
 │   └── skills/
-│       └── rn-best-performance-dev/ # Quy chuẩn code, zero re-render, git commit
+│       ├── rn-best-performance-dev/ # Quy chuẩn code, Core UI Kit, zero re-render, git commit
+│       └── app-store-compliance/    # 🛡️ Skill kiểm duyệt Apple App Store & Google Play trước khi submit
 ├── scripts/                   # 🛠️ Bộ công cụ tự động hóa phát triển
 │   ├── genScreen.js           #     Sinh màn hình đơn chuẩn Design System (yarn gen:screen)
 │   ├── genFeature.js          #     Sinh Feature-Sliced Module Super App (yarn gen:feature)
 │   ├── switchEnv.js           #     Multi-env switcher đa HĐH dev/staging/prod
 │   ├── bumpVersion.js         #     Đồng bộ Version & Build Number Android + iOS + Env
 │   ├── pruneModules.js        #     Gỡ gọn module tùy chọn + deps (yarn modules:prune)
+│   ├── complianceCheck.js     #     🛡️ Auto-clone & chạy App Store / Google Play Compliance Guard
 │   └── initProject.js         #     Đổi tên App / Bundle ID / Scheme (yarn init:project)
 ├── docs/                      # 📚 Tài liệu & screenshots thực tế
 │   ├── OBSERVABILITY.md       #     🔥 Hướng dẫn kiến trúc Tracking, Crashlytics, Flight Recorder & Remote Config
@@ -524,6 +527,11 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | Lệnh                         | Mô tả                                                                            |
 | ---------------------------- | -------------------------------------------------------------------------------- |
 | `yarn verify`                | ✅ Chạy trọn bộ 3 cổng chất lượng: `typecheck` + `lint:check` + `test`           |
+| `yarn compliance`            | 🛡️ Tự clone `app-store-compliance` (nếu thiếu) & quét rủi ro App Store / Google Play |
+| `yarn compliance:update`     | 🔄 Cập nhật rule pack mới nhất từ `app-store-compliance` & quét lại              |
+| `yarn compliance:deadlines`  | 📅 Kiểm tra các mốc pháp lý App Store / Google Play sắp đến hạn                  |
+| `yarn compliance:readiness`  | 📋 Tạo `.app-review-readiness.json` lưu checklist thủ công trước khi submit      |
+| `yarn compliance:install-ai` | 🤖 Cài Compliance hook + skill vào toàn bộ AI tools (Claude, Codex, Cursor, Gemini...) |
 | `yarn init:project`          | 🚀 Đổi tên App, Bundle ID, Application ID & URL Scheme khi khởi tạo dự án mới    |
 | `yarn modules:list`          | 📦 Xem danh sách các feature modules tùy chọn đang bật trong repo                |
 | `yarn modules:prune`         | ✂️ Gỡ sạch các module nặng không dùng (code, route, dependency, permission, i18n) |

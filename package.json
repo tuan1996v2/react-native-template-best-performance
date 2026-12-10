@@ -59,7 +59,12 @@
     "version:bump": "node scripts/bumpVersion.js",
     "modules:list": "node scripts/pruneModules.js --list",
     "modules:prune": "node scripts/pruneModules.js",
-    "init:project": "node scripts/initProject.js"
+    "init:project": "node scripts/initProject.js",
+    "compliance": "node scripts/complianceCheck.js",
+    "compliance:update": "node scripts/complianceCheck.js --update",
+    "compliance:deadlines": "node scripts/complianceCheck.js --deadlines",
+    "compliance:readiness": "node scripts/complianceCheck.js --readiness",
+    "compliance:install-ai": "node scripts/complianceCheck.js --install-ai"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
