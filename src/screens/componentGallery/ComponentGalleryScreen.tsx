@@ -1,22 +1,37 @@
-import React, { memo, useCallback, useMemo, useState } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import React, { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { FlatList, ScrollView, Text, View, type ListRenderItem } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import AppScreen from '@/components/ui/appScreen/AppScreen';
-import AppPress from '@/components/ui/appPress/AppPress';
 import AppButton from '@/components/ui/appButton/AppButton';
+import AppPress from '@/components/ui/appPress/AppPress';
+import AppScreen from '@/components/ui/appScreen/AppScreen';
+import AppSkeleton from '@/components/ui/skeleton/AppSkeleton';
+import SuperGallery, { type SuperGalleryRef } from '@/components/ui/superGallery/SuperGallery';
+import { useAlertStore } from '@/components/ui/alert/useAlertStore';
+import { DEFAULT_RATIONALE_CONFIGS, showPermissionRationale } from '@/libs/permissions';
+import { useNetworkStore } from '@/libs/requests-inspector';
 import NavigationService from '@/navigation/NavigationService';
-import { useStyles } from '@/theme/useStyles';
+import { GlobalLoading } from '@/store/useLoadingStore';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens, type AppTheme } from '@/theme/Colors';
-import { useAlertStore } from '@/components/ui/alert/useAlertStore';
-import { GlobalLoading } from '@/store/useLoadingStore';
-import { showPermissionRationale, DEFAULT_RATIONALE_CONFIGS } from '@/libs/permissions';
-import { useNetworkStore } from '@/libs/requests-inspector';
 import { vs } from '@/theme/Responsive';
+import { useStyles } from '@/theme/useStyles';
 import createStyles from './ComponentGalleryScreen.styles';
+import {
+  BannerPreview,
+  CountdownPreview,
+  EmptyStatePreview,
+  HeaderRowPreview,
+  IconBlurPreview,
+  ImagePreview,
+  OfflineTogglePreview,
+  RecordingTimerPreview,
+  SAMPLE_GALLERY_IMAGES,
+  SearchInputPreview,
+  TypographyPreview,
+  VideoPreview,
+} from './components/GalleryPreviews';
 
-// Component Categories
 type Category = 'ALL' | 'BUTTONS' | 'INPUTS' | 'MEDIA' | 'FEEDBACK' | 'DEVTOOLS';
 
 interface ComponentItem {
@@ -37,6 +52,7 @@ const ComponentGalleryScreen = () => {
   const theme = ThemeTokens[mode] || ThemeTokens.light;
   const showToast = useAlertStore(state => state.showToast);
   const showAlert = useAlertStore(state => state.showAlert);
+  const galleryRef = useRef<SuperGalleryRef>(null);
 
   const [activeCategory, setActiveCategory] = useState<Category>('ALL');
 
@@ -51,17 +67,21 @@ const ComponentGalleryScreen = () => {
     [showToast],
   );
 
+  const handleOpenSuperGallery = useCallback(() => {
+    galleryRef.current?.open(SAMPLE_GALLERY_IMAGES, 0);
+  }, []);
+
   const headerPaddingStyle = useMemo(() => ({ paddingTop: insets.top + vs(8) }), [insets.top]);
 
   const componentsList = useMemo<ComponentItem[]>(
     () => [
-      // 1. BUTTONS & TOUCHABLES
+      // 1. BUTTONS & LAYOUT
       {
         id: 'app-button',
         name: 'AppButton (3D Physics)',
         category: 'BUTTONS',
         path: 'src/components/ui/appButton/AppButton.tsx',
-        desc: 'Nút bấm 3D depth với spring physics, dynamic shadow và haptic feedback native.',
+        desc: 'Nút bấm 3D depth với spring physics, dynamic shadow và debounce chống nhấn đúp.',
         badge: 'Zero Lag',
         renderPreview: (th, onAct) => (
           <View style={styles.previewRow}>
@@ -85,7 +105,7 @@ const ComponentGalleryScreen = () => {
         name: 'AppPress (Touch Ripple)',
         category: 'BUTTONS',
         path: 'src/components/ui/appPress/AppPress.tsx',
-        desc: 'Touchable tối ưu cao với Reanimated 4, ripple animation lan toả theo đúng toạ độ chạm thực tế.',
+        desc: 'Touchable tối ưu với Reanimated 4, ripple animation lan toả theo đúng toạ độ chạm.',
         badge: 'UI Worklet',
         renderPreview: (th, onAct) => (
           <View style={styles.previewRow}>
@@ -94,28 +114,61 @@ const ComponentGalleryScreen = () => {
               rippleColor={th.primary + '50'}
               rippleOpacity={0.6}
               rippleDuration={600}
-              onPress={() => onAct('Đã kích hoạt hiệu ứng Touch Ripple lan toả!')}>
+              onPress={() => onAct('Đã kích hoạt hiệu ứng Touch Ripple!')}>
               <Text style={styles.rippleLargeTitle}>Chạm vào bất kỳ vị trí nào</Text>
               <Text style={styles.rippleLargeSubText}>
-                Hiệu ứng Ripple sẽ lan toả từ chính toạ độ ngón tay của bạn
+                Hiệu ứng Ripple lan toả từ chính toạ độ ngón tay của bạn
               </Text>
             </AppPress>
           </View>
         ),
       },
+      {
+        id: 'icon-button-blur',
+        name: 'IconButton & BlurContainer',
+        category: 'BUTTONS',
+        path: 'src/components/ui/iconButton/IconButton.tsx',
+        desc: 'Nút icon kính mờ dùng expo-blur trên iOS và fallback GPU tối ưu trên Android.',
+        badge: 'Expo Blur',
+        renderPreview: (_th, onAct) => <IconBlurPreview onAction={onAct} />,
+      },
+      {
+        id: 'app-header-row',
+        name: 'AppHeader & Row',
+        category: 'BUTTONS',
+        path: 'src/components/ui/appHeader/AppHeader.tsx',
+        desc: 'Thanh điều hướng chuẩn safe-area, nút Back tự động và bố cục Row flexbox 2 cột.',
+        badge: 'Layout Core',
+        renderPreview: (_th, onAct) => <HeaderRowPreview onAction={onAct} />,
+      },
+      {
+        id: 'app-screen-overlay',
+        name: 'AppScreen & FullOverlay',
+        category: 'BUTTONS',
+        path: 'src/components/ui/appScreen/AppScreen.tsx',
+        desc: 'Shell bọc màn hình tự động cấu hình SafeAreaView, StatusBar và màu nền theo theme.',
+        badge: 'Safe Area',
+        renderPreview: () => (
+          <View style={styles.previewRow}>
+            <View style={styles.demoPill}>
+              <Text style={styles.demoItemText}>Active Theme Token: {mode.toUpperCase()}</Text>
+            </View>
+          </View>
+        ),
+      },
 
-      // 2. INPUTS & FORMS
+      // 2. INPUTS & TIMERS
       {
         id: 'otp-input',
-        name: 'OTP Input & Timer',
+        name: 'OTPInput & Timer',
         category: 'INPUTS',
         path: 'src/components/ui/OTP/',
-        desc: 'Bộ nhập mã OTP 4 phong cách (Classic, Apple, Dashed, Revolt), hỗ trợ SMS auto-fill và bộ đếm UI Thread.',
+        desc: 'Bộ nhập OTP 4 phong cách (Classic, Apple, Dashed, Revolt), SMS auto-fill và bộ đếm.',
         badge: 'Zero Re-render',
-        renderPreview: th => (
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => NavigationService.navigate('OtpDemoScreen')}>
               <Text style={styles.demoItemText}>Mở Màn Hình Demo OTP (4 Styles) →</Text>
             </AppPress>
@@ -124,34 +177,134 @@ const ComponentGalleryScreen = () => {
       },
       {
         id: 'multi-input',
-        name: 'AppTextInput & Multi Form',
+        name: 'AppTextInput & Register Form',
         category: 'INPUTS',
-        path: 'src/components/ui/appTextInput/',
-        desc: 'Biểu mẫu nhập liệu tối ưu hóa re-render, tích hợp react-hook-form, kiểm tra lỗi và tự cuộn theo bàn phím.',
+        path: 'src/components/ui/appTextInput/AppTextInput.tsx',
+        desc: 'Input tích hợp react-hook-form + Zod validation, tối ưu re-render và hỗ trợ bàn phím.',
         badge: 'Form Hook',
-        renderPreview: th => (
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => NavigationService.navigate('RegisterScreen')}>
               <Text style={styles.demoItemText}>Mở Biểu Mẫu Đăng Ký Test Form →</Text>
             </AppPress>
           </View>
         ),
       },
+      {
+        id: 'app-input-search',
+        name: 'AppInputSearch',
+        category: 'INPUTS',
+        path: 'src/components/ui/appTextInput/AppInputSearch.tsx',
+        desc: 'Thanh tìm kiếm có nút Clear tức thì, custom icon vị trí trái/phải và theme token chuẩn.',
+        badge: 'Search UI',
+        renderPreview: () => <SearchInputPreview />,
+      },
+      {
+        id: 'countdown-timer',
+        name: 'Countdown (UI Thread)',
+        category: 'INPUTS',
+        path: 'src/components/ui/countdown/Countdown.tsx',
+        desc: 'Bộ đếm ngược dùng AnimatedTextInput + AppState sync, không gây React re-render mỗi giây.',
+        badge: 'Reanimated 4',
+        renderPreview: (th, onAct) => <CountdownPreview theme={th} onAction={onAct} />,
+      },
+      {
+        id: 'recording-timer',
+        name: 'RecordingTimer (MM:SS)',
+        category: 'INPUTS',
+        path: 'src/components/ui/recordingTimer/RecordingTimer.tsx',
+        desc: 'Đồng hồ quay video chấm đỏ nhấp nháy chạy qua SharedValue & AnimatedProps trên UI thread.',
+        badge: 'Worklet UI',
+        renderPreview: th => <RecordingTimerPreview theme={th} />,
+      },
 
-      // 3. MEDIA, SCANNER & HARDWARE
+      // 3. MEDIA, IMAGE, VIDEO & HARDWARE
+      {
+        id: 'app-video-player',
+        name: 'AppVideoPlayer (RN Video v7)',
+        category: 'MEDIA',
+        path: 'src/components/ui/appVideo/AppVideoPlayer.tsx',
+        desc: 'Trình phát video tái sử dụng dùng react-native-video v7 (Nitro Modules) + mở fullscreen.',
+        badge: 'Nitro v7',
+        renderPreview: th => <VideoPreview theme={th} />,
+      },
+      {
+        id: 'app-image',
+        name: 'AppImage (Expo Image Fast-Path)',
+        category: 'MEDIA',
+        path: 'src/components/ui/appImage/AppImage.tsx',
+        desc: 'Wrapper expo-image hỗ trợ progressive thumbnail, memory-disk cache và shimmer skeleton.',
+        badge: 'Memory-Disk',
+        renderPreview: () => <ImagePreview />,
+      },
+      {
+        id: 'super-banner',
+        name: 'SuperBanner (Carousel)',
+        category: 'MEDIA',
+        path: 'src/components/ui/superBanner/SuperBanner.tsx',
+        desc: 'Carousel slider dùng react-native-reanimated-carousel với dots nội suy theo tiến độ.',
+        badge: '120 FPS',
+        renderPreview: (_th, onAct) => <BannerPreview onAction={onAct} />,
+      },
+      {
+        id: 'super-gallery',
+        name: 'SuperGallery (Pinch Zoom)',
+        category: 'MEDIA',
+        path: 'src/components/ui/superGallery/SuperGallery.tsx',
+        desc: 'Xem ảnh toàn màn hình hỗ trợ pinch-to-zoom, double-tap zoom và vuốt đóng mượt mà.',
+        badge: 'Gesture Zoom',
+        renderPreview: th => (
+          <View style={styles.previewRow}>
+            <AppButton depth={3} color={th.primary} onPress={handleOpenSuperGallery}>
+              Mở SuperGallery (3 Ảnh HD)
+            </AppButton>
+          </View>
+        ),
+      },
+      {
+        id: 'skeleton-placeholder',
+        name: 'AppSkeleton (Shimmer Wave)',
+        category: 'MEDIA',
+        path: 'src/components/ui/skeleton/AppSkeleton.tsx',
+        desc: 'Khung xương tải dữ liệu với expo-linear-gradient & Reanimated 4 hủy animation khi unmount.',
+        badge: 'Shimmer Wave',
+        renderPreview: () => (
+          <View style={styles.previewColumn}>
+            <AppSkeleton height={vs(22)} style={styles.skeletonTitleRow} />
+            <AppSkeleton width="72%" height={vs(16)} />
+          </View>
+        ),
+      },
+      {
+        id: 'camera-viewfinder',
+        name: 'CameraViewfinder',
+        category: 'MEDIA',
+        path: 'src/components/ui/cameraViewfinder/CameraViewfinder.tsx',
+        desc: 'Khung ngắm camera tích hợp expo-camera + tia quét laser trên UI Thread khi isScanning bật.',
+        badge: 'Expo Camera',
+        renderPreview: () => (
+          <View style={styles.previewRow}>
+            <AppPress
+              style={styles.demoPill}
+              onPress={() => NavigationService.navigate('QrScanScreen')}>
+              <Text style={styles.demoItemText}>Test Trực Tiếp Trong QrScanScreen →</Text>
+            </AppPress>
+          </View>
+        ),
+      },
       {
         id: 'qr-barcode-scanner',
         name: 'QR & Barcode Scanner',
         category: 'MEDIA',
         path: 'src/screens/qrScan/',
-        desc: 'Quét mã QR và Barcode siêu tốc bằng Vision Camera, quét từ ảnh thư viện, bật tắt đèn flash và giải phóng camera khi blur.',
-        badge: 'Vision v4',
-        renderPreview: th => (
+        desc: 'Quét mã QR/Barcode live qua expo-camera, quét ảnh thư viện bằng expo-image-picker, flash & zoom.',
+        badge: 'Expo Picker',
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => NavigationService.navigate('QrScanScreen')}>
               <Text style={styles.demoItemText}>Khởi Động Trình Quét QR & Barcode →</Text>
             </AppPress>
@@ -163,12 +316,12 @@ const ComponentGalleryScreen = () => {
         name: 'Pro Camera Module',
         category: 'MEDIA',
         path: 'src/screens/camera/',
-        desc: 'Chụp ảnh độ phân giải cao, quay video kèm bộ đếm giờ UI Thread, chạm lấy nét (Tap-to-focus) và chuyển đổi camera trước/sau.',
-        badge: 'Nitro Modules',
-        renderPreview: th => (
+        desc: 'Chụp ảnh độ phân giải cao, quay video kèm RecordingTimer và lưu Media Library.',
+        badge: 'Expo Media',
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => NavigationService.navigate('CameraScreen')}>
               <Text style={styles.demoItemText}>Mở Camera & Ghi Hình Native →</Text>
             </AppPress>
@@ -179,46 +332,50 @@ const ComponentGalleryScreen = () => {
         id: 'swipeable-item',
         name: 'Swipeable Item (Gesture)',
         category: 'MEDIA',
-        path: 'src/components/ui/swipeItem/SwipeItem.tsx',
-        desc: 'Thao tác vuốt mượt mà kiểu iOS Mail, tích hợp React Native Gesture Handler và FlashList 120 FPS.',
+        path: 'src/components/ui/swipeItem/index.tsx',
+        desc: 'Thao tác vuốt mượt mà kiểu iOS Mail, tích hợp Gesture Handler + FlashList v2 120 FPS.',
         badge: 'Native Gesture',
-        renderPreview: th => (
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => NavigationService.navigate('SwipeableScreen')}>
               <Text style={styles.demoItemText}>Mở Danh Sách Vuốt Xóa Swipeable →</Text>
             </AppPress>
           </View>
         ),
       },
-      {
-        id: 'skeleton-placeholder',
-        name: 'Skeleton Placeholder',
-        category: 'MEDIA',
-        path: 'src/components/ui/skeleton/Skeleton.tsx',
-        desc: 'Khung xương placeholder tải trước dữ liệu với hiệu ứng Shimmer mượt mà không gây nghẽn luồng.',
-        badge: 'Shimmer Wave',
-        renderPreview: () => (
-          <View style={styles.previewColumn}>
-            <View style={styles.skeletonBox} />
-            <View style={styles.skeletonBox} />
-          </View>
-        ),
-      },
 
-      // 4. FEEDBACK & DIALOGS
+      // 4. FEEDBACK & TYPOGRAPHY
+      {
+        id: 'app-text',
+        name: 'AppText (Design Typography)',
+        category: 'FEEDBACK',
+        path: 'src/components/ui/appText/AppText.tsx',
+        desc: 'Hệ thống Typography đa variant (display, h1..h3, subtitle, body, caption) đồng bộ dark/light.',
+        badge: 'Tokens',
+        renderPreview: () => <TypographyPreview />,
+      },
+      {
+        id: 'empty-state',
+        name: 'EmptyState',
+        category: 'FEEDBACK',
+        path: 'src/components/ui/emptyState/EmptyState.tsx',
+        desc: 'UI chuẩn cho trạng thái không có dữ liệu, lỗi nhẹ hoặc bộ lọc rỗng kèm nút hành động.',
+        badge: 'Reusable UI',
+        renderPreview: (th, onAct) => <EmptyStatePreview theme={th} onAction={onAct} />,
+      },
       {
         id: 'bottom-sheet-modal',
         name: 'Native Bottom Sheet (MyModal)',
         category: 'FEEDBACK',
         path: 'src/screens/home/MyModalScreen.tsx',
-        desc: 'Cửa sổ nổi Bottom Sheet dạng Solid Card, grabber pill, chạm ngoài đóng nhanh và hỗ trợ safe area chuẩn.',
+        desc: 'Bottom Sheet dạng Solid Card, grabber pill, chạm ngoài đóng nhanh và hỗ trợ safe area.',
         badge: 'Solid Sheet',
-        renderPreview: th => (
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => NavigationService.navigate('MyModalScreen')}>
               <Text style={styles.demoItemText}>Mở Cửa Sổ Bottom Sheet →</Text>
             </AppPress>
@@ -230,63 +387,69 @@ const ComponentGalleryScreen = () => {
         name: 'Universal Permission Modal',
         category: 'FEEDBACK',
         path: 'src/libs/permissions/PermissionModal.tsx',
-        desc: 'Hộp thoại giải thích lý do xin quyền (Rationale Modal) trước khi kích hoạt prompt native của hệ điều hành.',
+        desc: 'Hộp thoại giải thích lý do xin quyền (Rationale Modal) trước prompt native của hệ điều hành.',
         badge: 'System Modal',
         renderPreview: () => (
           <View style={styles.previewRow}>
             <AppButton
               depth={3}
-              color="#A855F7"
-              onPress={() => {
-                showPermissionRationale(DEFAULT_RATIONALE_CONFIGS.camera, () => {
-                  handleAction('Đã phê duyệt quyền Camera thành công!');
-                });
-              }}>
-              Mở Modal Xin Quyền Camera
+              color="#10B981"
+              onPress={() =>
+                showPermissionRationale(DEFAULT_RATIONALE_CONFIGS.camera, () =>
+                  handleAction('Đã nhận phê duyệt từ Permission Modal!'),
+                )
+              }>
+              Gọi Permission Rationale Modal
             </AppButton>
           </View>
         ),
       },
       {
         id: 'toast-container',
-        name: 'Toast Container',
+        name: 'ToastContainer & ToastManager',
         category: 'FEEDBACK',
         path: 'src/components/ui/toast/ToastContainer.tsx',
-        desc: 'Hệ thống Toast thông báo toàn cục, hỗ trợ success, error, warning và info với zero render lag.',
-        badge: 'Global Portal',
+        desc: 'Thông báo tức thì (Toast Message) trượt mượt từ cạnh trên, không ảnh hưởng re-render cây UI.',
+        badge: 'Imperative Portal',
         renderPreview: (th, onAct) => (
           <View style={styles.previewRow}>
+            <AppButton depth={3} color={th.primary} onPress={() => onAct('Toast Success đã hiện!')}>
+              Bắn Success Toast
+            </AppButton>
             <AppButton
               depth={3}
-              color={th.info}
-              onPress={() => onAct('Đây là Toast thông báo toàn cục!')}>
-              Bật Toast Thử Nghiệm
+              color="#EF4444"
+              onPress={() => showToast('Thông báo Lỗi hệ thống!', 'error')}>
+              Bắn Error Toast
             </AppButton>
           </View>
         ),
       },
       {
         id: 'custom-alert',
-        name: 'CustomAlert (Native Modal)',
+        name: 'CustomAlert & AlertStore',
         category: 'FEEDBACK',
         path: 'src/components/ui/alert/CustomAlert.tsx',
-        desc: 'Hộp thoại xác nhận đa phong cách (cancel, destructive, default), phông nền mờ hiện đại.',
-        badge: 'High Polish',
+        desc: 'Hộp thoại xác nhận tuỳ biến hoàn toàn UI, quản lý tập trung qua Zustand Store.',
+        badge: 'Zustand Portal',
         renderPreview: () => (
           <View style={styles.previewRow}>
             <AppButton
               depth={3}
               color="#F59E0B"
-              onPress={() => {
+              onPress={() =>
                 showAlert({
-                  title: 'Xác nhận thử nghiệm',
-                  content: 'Đây là Alert mẫu trong Component Gallery!',
+                  title: 'Xác nhận thao tác',
+                  content: 'Đây là hộp thoại Custom Alert quản lý qua AlertStore.',
                   buttons: [
-                    { text: 'Đóng', style: 'cancel' },
-                    { text: 'Đồng ý', onPress: () => handleAction('Đã nhấn Đồng ý!') },
+                    { text: 'Huỷ bỏ', style: 'cancel', onPress: () => {} },
+                    {
+                      text: 'Đồng ý',
+                      onPress: () => handleAction('Đã xác nhận Alert!'),
+                    },
                   ],
-                });
-              }}>
+                })
+              }>
               Mở Custom Alert
             </AppButton>
           </View>
@@ -297,7 +460,7 @@ const ComponentGalleryScreen = () => {
         name: 'GlobalLoadingComponent',
         category: 'FEEDBACK',
         path: 'src/components/ui/loading/GlobalLoadingComponent.tsx',
-        desc: 'Màn chắn loading mượt mà toàn cục, điều khiển dễ dàng từ bất kỳ đâu qua store.',
+        desc: 'Màn chắn loading toàn cục dạng ref-counted, điều khiển dễ dàng qua GlobalLoading store.',
         badge: 'Portal Overlay',
         renderPreview: th => (
           <View style={styles.previewRow}>
@@ -316,14 +479,23 @@ const ComponentGalleryScreen = () => {
           </View>
         ),
       },
+      {
+        id: 'offline-banner',
+        name: 'OfflineBanner & AppGateOverlay',
+        category: 'FEEDBACK',
+        path: 'src/components/portals/OfflineBanner.tsx',
+        desc: 'Banner cảnh báo mất mạng toàn cục & overlay Bảo trì / Force Update qua useFeatureFlagStore.',
+        badge: 'Zero Cost Online',
+        renderPreview: th => <OfflineTogglePreview theme={th} />,
+      },
 
       // 5. DEVTOOLS & MONITORING
       {
         id: 'requests-inspector',
-        name: 'Requests Inspector (Local Lib)',
+        name: 'Requests Inspector (Expo Clipboard)',
         category: 'DEVTOOLS',
         path: 'src/libs/requests-inspector/',
-        desc: 'Công cụ soi full traffic HTTP/HTTPS trong app, copy cURL, bóc tách Bearer token, search filter nhanh.',
+        desc: 'Soi full traffic HTTP/HTTPS, copy cURL qua expo-clipboard, redact token và filter nhanh.',
         badge: 'DevTool VIP',
         renderPreview: () => (
           <View style={styles.previewRow}>
@@ -341,12 +513,12 @@ const ComponentGalleryScreen = () => {
         name: 'FpsHUD & DevHUD',
         category: 'DEVTOOLS',
         path: 'src/components/portals/FpsHUD.tsx',
-        desc: 'Widget nổi hợp nhất đo FPS trực tiếp trên UI Thread + hiển thị tốc độ chuyển trang + copy tên màn hình.',
+        desc: 'Widget nổi đo FPS trên UI Thread + hiển thị tốc độ chuyển trang + copy tên màn hình.',
         badge: 'Reanimated 4',
-        renderPreview: th => (
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => handleAction('Widget HUD đang chạy ở góc dưới màn hình!')}>
               <Text style={styles.demoItemText}>Widget HUD (Kéo thả tự do trên màn hình)</Text>
             </AppPress>
@@ -360,28 +532,48 @@ const ComponentGalleryScreen = () => {
         path: 'src/components/portals/ButtonSwitchTheme.tsx',
         desc: 'Floating pill chuyển đổi tức thì 3 chế độ: Sáng, Tối và Tự động theo OS.',
         badge: 'Zustand 5',
-        renderPreview: th => (
+        renderPreview: () => (
           <View style={styles.previewRow}>
             <AppPress
-              style={[styles.filterPill, { backgroundColor: th.card }]}
+              style={styles.demoPill}
               onPress={() => handleAction('Nút đổi theme nằm ở góc phải màn hình!')}>
               <Text style={styles.demoItemText}>Nút Theme Floating (Góc phải dưới)</Text>
             </AppPress>
           </View>
         ),
       },
+      {
+        id: 'crash-test-flight-recorder',
+        name: 'CrashTestButton & FlightRecorder',
+        category: 'DEVTOOLS',
+        path: 'src/components/portals/CrashTestFloatingButton.tsx',
+        desc: 'Nút kéo thả test JS/Native Crashlytics & Flight Recorder lưu breadcrumbs offline trong MMKV.',
+        badge: 'Observability',
+        renderPreview: () => (
+          <View style={styles.previewRow}>
+            <AppPress
+              style={styles.demoPill}
+              onPress={() => NavigationService.navigate('FlightRecorderScreen')}>
+              <Text style={styles.demoItemText}>Mở Flight Recorder Logs →</Text>
+            </AppPress>
+          </View>
+        ),
+      },
     ],
     [
-      styles.filterPill,
+      styles.demoPill,
       styles.previewRow,
       styles.previewColumn,
-      styles.skeletonBox,
       styles.demoItemText,
       styles.rippleLargeBox,
       styles.rippleLargeSubText,
       styles.rippleLargeTitle,
+      styles.skeletonTitleRow,
+      mode,
       showAlert,
+      showToast,
       handleAction,
+      handleOpenSuperGallery,
     ],
   );
 
@@ -393,13 +585,41 @@ const ComponentGalleryScreen = () => {
   const categories: { key: Category; label: string }[] = useMemo(
     () => [
       { key: 'ALL', label: 'Tất cả' },
-      { key: 'BUTTONS', label: 'Nút Bấm' },
-      { key: 'INPUTS', label: 'Biểu Mẫu & OTP' },
-      { key: 'MEDIA', label: 'Camera & Quét Mã' },
-      { key: 'FEEDBACK', label: 'Hộp Thoại & Quyền' },
-      { key: 'DEVTOOLS', label: 'Giám Sát & Soi API' },
+      { key: 'BUTTONS', label: 'Nút & Layout' },
+      { key: 'INPUTS', label: 'Biểu Mẫu & Timer' },
+      { key: 'MEDIA', label: 'Media & Video' },
+      { key: 'FEEDBACK', label: 'UI & Feedback' },
+      { key: 'DEVTOOLS', label: 'DevTools' },
     ],
     [],
+  );
+
+  const keyExtractor = useCallback((item: ComponentItem) => item.id, []);
+
+  const renderItem = useCallback<ListRenderItem<ComponentItem>>(
+    ({ item }) => (
+      <View style={styles.componentCard}>
+        <View style={styles.cardHeader}>
+          <View style={styles.cardTitleRow}>
+            <Text style={styles.componentName}>{item.name}</Text>
+          </View>
+          {Boolean(item.badge) && (
+            <View style={styles.badgeZeroLag}>
+              <Text style={styles.badgeZeroLagText}>{item.badge}</Text>
+            </View>
+          )}
+        </View>
+
+        <Text style={styles.componentPath}>{item.path}</Text>
+        <Text style={styles.componentDesc}>{item.desc}</Text>
+
+        <View style={styles.previewBox}>
+          <Text style={styles.previewLabel}>Interactive Demo</Text>
+          {item.renderPreview(theme, handleAction)}
+        </View>
+      </View>
+    ),
+    [styles, theme, handleAction],
   );
 
   return (
@@ -418,7 +638,7 @@ const ComponentGalleryScreen = () => {
 
           <Text style={styles.title}>Thư Viện Component</Text>
           <Text style={styles.subtitle}>
-            Tổng hợp và tra cứu toàn bộ các UI/UX components trong template
+            Tổng hợp và test trực tiếp toàn bộ UI Kit, Media & DevTools trong template
           </Text>
         </View>
 
@@ -450,31 +670,19 @@ const ComponentGalleryScreen = () => {
         </View>
 
         {/* Components List */}
-        <ScrollView contentContainerStyle={styles.listContent} showsVerticalScrollIndicator={false}>
-          {filteredComponents.map(item => (
-            <View key={item.id} style={styles.componentCard}>
-              <View style={styles.cardHeader}>
-                <View style={styles.cardTitleRow}>
-                  <Text style={styles.componentName}>{item.name}</Text>
-                </View>
-                {Boolean(item.badge) && (
-                  <View style={styles.badgeZeroLag}>
-                    <Text style={styles.badgeZeroLagText}>{item.badge}</Text>
-                  </View>
-                )}
-              </View>
+        <FlatList
+          data={filteredComponents}
+          keyExtractor={keyExtractor}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContent}
+          showsVerticalScrollIndicator={false}
+          initialNumToRender={5}
+          maxToRenderPerBatch={4}
+          windowSize={5}
+          removeClippedSubviews
+        />
 
-              <Text style={styles.componentPath}>{item.path}</Text>
-              <Text style={styles.componentDesc}>{item.desc}</Text>
-
-              {/* Interactive Live Demo */}
-              <View style={styles.previewBox}>
-                <Text style={styles.previewLabel}>Interactive Demo</Text>
-                {item.renderPreview(theme, handleAction)}
-              </View>
-            </View>
-          ))}
-        </ScrollView>
+        <SuperGallery ref={galleryRef} />
       </View>
     </AppScreen>
   );

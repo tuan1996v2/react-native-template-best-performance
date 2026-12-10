@@ -92,7 +92,7 @@ src/
 ├── hooks/                 # useRenderLog.ts (Debug re-render count — chỉ chạy khi __DEV__)
 ├── i18n/                  # i18n.tsx (MMKV persisted), locales/vi.json, locales/en.json
 ├── navigation/            # AppNavigation.tsx (Static API v8), types.ts, linking.ts, NavigationService.ts
-├── screens/               # Các màn hình showcase tùy chọn (gỡ được qua yarn modules:prune); camera & qrScan dùng expo-camera
+├── screens/               # Các màn hình showcase tùy chọn (gỡ được qua yarn modules:prune); camera & qrScan dùng expo-camera + expo-image-picker + AppVideoPlayer
 ├── storage/               # mmkv.ts (publicStorage vs AES-encrypted secureStorage)
 ├── store/                 # Zustand 5 stores (useAuthStore, useFeatureFlagStore, useThemeStore, useLoadingStore, useNavigationStore)
 ├── theme/                 # Colors.ts, Tokens.ts (Spacing, Radius, Typography, Shadows), Responsive.ts, useStyles.ts
@@ -143,6 +143,7 @@ Template được thiết kế để duy trì **60 - 120 FPS mượt mà trên c
 | **`AppButton`** | `@/components/ui/appButton/AppButton` | Nút bấm 3D chính có spring physics, `title`, `loading`, `disabled`, `debounceTime`, `disableAnimation`, `testID`. |
 | **`AppPress`** | `@/components/ui/appPress/AppPress` | Vùng chạm có debounce & ripple. **Trong `FlashList` / list dài PHẢI truyền `disableAnimation`** để bật Fast-path (0 `SharedValue`). Forward đủ `PressableProps` (`hitSlop`, `onLongPress`, `testID`). |
 | **`AppImage`** | `@/components/ui/appImage/AppImage` | Ảnh mạng chuẩn dựa trên `expo-image` (`cachePolicy="memory-disk"`, `recyclingKey`). Tự bật **Fast-path** khi có `thumbnailSource` hoặc `showSkeleton={false}`. Trong list truyền `showSkeleton={false}`, `animationDuration={0}`, `decodeFormat="rgb"`. |
+| **`AppVideoPlayer`** | `@/components/ui/appVideo/AppVideoPlayer` | Trình phát video chuẩn production (`react-native-video` v7 Nitro Modules, `forwardRef` play/pause/seekTo/retry/enterFullscreen/enterPictureInPicture). Hỗ trợ Loading/Error+Retry UI, `paused`, `rate`, `muted`, `volume`, `ignoreSilentSwitchMode`, tự pause khi `blur`/`background`, `pictureInPicture`, `fullscreenAutorotate`. |
 | **`AppTextInput`** | `@/components/ui/appTextInput/AppTextInput` | Input form chuẩn (`forwardRef`, `label`, `required`, `error`, `secureTextEntry`, `onClear`, `leftIcon`, `rightIcon`). Label đã memo độc lập. |
 | **`AppInputSearch`** | `@/components/ui/appTextInput/AppInputSearch` | Thanh tìm kiếm có icon search + nút xóa nhanh, hỗ trợ đầy đủ Dark Mode (`forwardRef`, `onChangeText`, `onPressSearch`, `right`, `width`). |
 | **`AppSkeleton`** | `@/components/ui/skeleton/AppSkeleton` | Shimmer loading hỗ trợ Dark/Light Mode, tự hủy animation khi unmount. Props: `width`, `height`, `style`. |
@@ -318,7 +319,11 @@ Template sử dụng React Navigation Static API:
    - **UI / Dev Tools & Telemetry** (`RequestsInspector`, `FpsHUD`, `HomeScreen` card của `FlightRecorderScreen`, `perfMonitor` startup/navigation telemetry, `ButtonSwitchTheme`, `ReactotronConfig`, `ErrorBoundary` dev logs): bật theo điều kiện `__DEV__ || IS_DEV` (import `IS_DEV` từ `@/env`) để hoạt động cả trên bản **Dev Release** (`yarn android-build-APK:dev`) và ẩn khỏi màn chính trên Production Release.
    - **Production Observability (`src/libs/observability/`)**: Hệ thống bắt crash & ghi Flight Recorder 100 breadcrumbs (MMKV + Firebase Crashlytics + Sentry adapter) luôn chạy an toàn ở mọi môi trường (đã có `piiScrubber` che dữ liệu nhạy cảm); trên Production có thể mở `FlightRecorderScreen` bằng thao tác bấm 5 lần vào Version footer ở `HomeScreen`.
    - **Console Log** (`logger` tại `src/utils/logger.ts`, `useRenderLog` tại `src/hooks/useRenderLog.ts`): **chỉ** bật khi `__DEV__`, tuyệt đối không ăn theo `IS_DEV`.
-4. **Camera (`expo-camera`):** Các màn `src/screens/camera/` và `src/screens/qrScan/` dùng **`expo-camera`** (không dùng `react-native-vision-camera`), nên không gọi các API không tồn tại như `cameraRef.focus({ x, y })`.
+4. **Camera, Picker, Localization & Clipboard (Expo SDK 58):**
+   - Camera & QR dùng **`expo-camera`** (`CameraView`, không dùng `react-native-vision-camera`).
+   - Chọn ảnh từ thư viện dùng **`expo-image-picker`** (`launchImageLibraryAsync` — Photo Picker chuẩn Google Play, không cần `react-native-image-picker`).
+   - Ngôn ngữ hệ thống dùng **`expo-localization`** (`getLocales()`, thay thế `react-native-localize`).
+   - Copy clipboard dùng **`expo-clipboard`** (`setStringAsync`, tích hợp sẵn trong `clipboardHelper.ts`).
 
 ---
 

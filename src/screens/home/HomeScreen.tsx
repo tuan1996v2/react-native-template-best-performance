@@ -147,6 +147,12 @@ const HomeScreen = () => {
   const handleNavigateToCamera = useCallback(() => {
     NavigationService.navigate('CameraScreen');
   }, []);
+
+  const handleNavigateToVideoPlayer = useCallback(() => {
+    NavigationService.navigate('VideoScreen', {
+      videoURL: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    });
+  }, []);
   // @module:camera:end
 
   // @module:qr-scan:start
@@ -444,9 +450,17 @@ const HomeScreen = () => {
                 title={t('home.features.camera.title')}
                 subtitle={t('home.features.camera.subtitle')}
                 icon={AppIcons.IconCamera}
-                badge="Vision v5"
+                badge="Expo Cam"
                 color={theme.mode === 'light' ? '#F43F5E' : '#FB7185'}
                 onPress={handleNavigateToCamera}
+              />
+              <BentoCard
+                title={t('home.features.video.title')}
+                subtitle={t('home.features.video.subtitle')}
+                icon={AppIcons.IconCamera}
+                badge="Nitro v7"
+                color={theme.mode === 'light' ? '#7C3AED' : '#A78BFA'}
+                onPress={handleNavigateToVideoPlayer}
               />
               {/* @module:camera:end */}
               {/* @module:qr-scan:start */}

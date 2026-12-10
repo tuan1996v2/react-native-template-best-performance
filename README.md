@@ -212,6 +212,7 @@ template/
 │   │       ├── appButton/     #     Button 3D với depth effect, spring physics, loading & accessibility
 │   │       ├── appPress/      #     Pressable debounce + ripple; có Fast-path `disableAnimation` (0 SharedValue) cho FlashList
 │   │       ├── appImage/      #     Ảnh `expo-image` có Auto Fast-path (1 ExpoImage, native placeholder, `decodeFormat="rgb"`)
+│   │       ├── appVideo/      #     🎬 Trình phát Video tái sử dụng (`react-native-video` v7 Nitro Modules)
 │   │       ├── appTextInput/  #     AppTextInput (label memo độc lập) + AppInputSearch (Dark/Light Mode)
 │   │       ├── skeleton/      #     Skeleton shimmer hỗ trợ Dark/Light Mode + tự cancelAnimation khi unmount
 │   │       ├── superGallery/  #     🖼️ Full-screen image viewer (`expo-image` + pinch-to-zoom + safe-area)
@@ -239,8 +240,8 @@ template/
 │   │   ├── networkSimulator/  #     🌐 Mô phỏng 12 kịch bản API thực tế + Concurrent Blast
 │   │   ├── chatDemo/          #     💬 Màn hình chat 1v1 & nhóm thực chiến
 │   │   ├── chatSimulator/     #     🧪 Giả lập dội bom tin nhắn (>150 msg/min)
-│   │   ├── camera/            #     📸 Modern Camera (expo-camera, Glassmorphism UI, Zoom/Lens, Timer, Grid, Flash/Torch)
-│   │   ├── qrScan/            #     🔍 QR/Barcode Scanner (Flashlight, Gallery scan)
+│   │   ├── camera/            #     📸 Modern Camera & VideoScreen (`expo-camera` + `AppVideoPlayer`, Zoom/Lens, Timer, Grid, Flash/Torch)
+│   │   ├── qrScan/            #     🔍 QR/Barcode Scanner (`expo-camera` + `expo-image-picker` Android Photo Picker, Flash)
 │   │   ├── otp/               #     🔢 Premium OTP input (4 styles, Zero re-render timer)
 │   │   └── swipeable/         #     🖐️ FlashList 120 FPS + Swipe-to-action
 │   │
@@ -548,14 +549,15 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | ------------------------ | ----------- | -------------------------------------------------------------------------------------------------- |
 | **React Native**         | 0.88.1      | Framework di động thế hệ mới (New Architecture, Shared Animation Backend, W3C EventTarget, iOS `SceneDelegate`) |
 | **React**                | 19.3.0      | Thư viện UI nền tảng                                                                                            |
-| **Expo Modules SDK**     | 58.x        | Lớp native chuẩn cho Bare RN (`expo-image`, `expo-blur`, `expo-linear-gradient`, `expo-notifications`, `expo-media-library`, `expo-camera`) |
+| **Expo Modules SDK**     | 58.x        | Lớp native chuẩn cho Bare RN (`expo-image`, `expo-image-picker`, `expo-localization`, `expo-clipboard`, `expo-blur`, `expo-linear-gradient`, `expo-notifications`, `expo-media-library`, `expo-camera`) |
 | **TypeScript**           | 5.9+        | Strict mode, bảo đảm an toàn kiểu dữ liệu                                                                       |
 | **Reanimated**           | 4.8.0       | Thư viện diễn hoạt hiệu năng cao chạy trên UI Thread (cùng `react-native-worklets` 0.14.1)                      |
 | **FlashList (@shopify)** | 2.3.x       | Danh sách tái sử dụng cell cực nhanh, đạt chuẩn 120 FPS                                                         |
 | **Zustand**              | 5.x         | Quản trị state nhẹ, nhanh, gọi trực tiếp được cả bên ngoài React tree                                           |
 | **React Navigation**     | 8.x (alpha) | Điều hướng toàn diện với Static API mới nhất                                                                    |
 | **Gesture Handler**      | 3.5.x       | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                                |
-| **Expo Camera**          | 58.0.x      | Module Camera chụp ảnh, quay video & QR Scanner (Flash/Torch, Zoom/Lens, Timer, Grid 3×3, chống rung)            |
+| **Expo Camera & Picker** | 58.0.x      | Module Camera (`expo-camera`) chụp/quay/quét QR & chọn ảnh Photo Picker (`expo-image-picker`, không cần `READ_MEDIA_IMAGES`) |
+| **RN Video (Nitro v7)**  | 7.0.x       | Trình phát video Nitro Modules hiệu năng cao qua component dùng chung `AppVideoPlayer` (`VideoScreen` & `ComponentGallery`) |
 | **MMKV**                 | 4.3.x       | Lưu trữ key-value Nitro JSI siêu tốc, nhanh gấp 30 lần AsyncStorage                                             |
 | **Firebase Crashlytics** | 27.2.x      | Báo cáo Native + JS Crash miễn phí 100%, custom keys & logs (tự tắt ở Debug để giữ sạch Dashboard)              |
 | **Firebase Analytics**   | 27.2.x      | Tự động track `screen_view`, sự kiện hành vi và đồng bộ User ID với Modular API                                 |

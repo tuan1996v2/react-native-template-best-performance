@@ -63,6 +63,10 @@
         "title": "Camera & Video Recorder",
         "subtitle": "High quality photo & video capture"
       },
+      "video": {
+        "title": "Video Player",
+        "subtitle": "RN Video v7 Nitro & AppVideoPlayer"
+      },
       "social_feed": {
         "title": "Social Feed",
         "subtitle": "Smooth 120 FPS with FlashList"
@@ -210,5 +214,13 @@
     "filter_api": "Network",
     "filter_lifecycle": "App State",
     "filter_action": "Actions"
+  },
+  "video": {
+    "load_failed_title": "Unable to play video",
+    "load_error": "Network interrupted or video format is not supported.",
+    "retry": "Retry",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "pip_unsupported": "Picture-in-Picture is not supported on this device."
   }
 }

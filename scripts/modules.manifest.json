@@ -34,7 +34,7 @@
       ],
       "packages": [
         "expo-camera",
-        "react-native-image-picker"
+        "expo-image-picker"
       ],
       "androidPermissions": [],
       "i18nKeys": ["qr_scan"]

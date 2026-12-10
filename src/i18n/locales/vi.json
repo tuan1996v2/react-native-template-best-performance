@@ -63,6 +63,10 @@
         "title": "Camera & Ghi Hình",
         "subtitle": "Chụp ảnh, quay video chất lượng cao"
       },
+      "video": {
+        "title": "Trình Phát Video",
+        "subtitle": "RN Video v7 Nitro & AppVideoPlayer"
+      },
       "social_feed": {
         "title": "Bảng Tin Xã Hội",
         "subtitle": "FlashList 120 FPS mượt mà"
@@ -210,5 +214,13 @@
     "filter_api": "Mạng API",
     "filter_lifecycle": "Ứng dụng",
     "filter_action": "Thao tác"
+  },
+  "video": {
+    "load_failed_title": "Không thể phát video",
+    "load_error": "Đường truyền gián đoạn hoặc định dạng video không được hỗ trợ.",
+    "retry": "Thử lại",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "pip_unsupported": "Thiết bị hiện tại chưa hỗ trợ chế độ thu nhỏ PiP."
   }
 }

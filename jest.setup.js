@@ -143,18 +143,31 @@ jest.mock('react-native-bootsplash', () => ({
   useHideAnimation: jest.fn(),
 }));
 
-jest.mock('react-native-localize', () => ({
-  getLocales: () => [{ countryCode: 'VN', languageTag: 'vi-VN', languageCode: 'vi', isRTL: false }],
-  getNumberFormatSettings: () => ({ decimalSeparator: '.', groupingSeparator: ',' }),
-  getCalendar: () => 'gregorian',
-  getCountry: () => 'VN',
-  getCurrencies: () => ['VND'],
-  getTemperatureUnit: () => 'celsius',
-  getTimeZone: () => 'Asia/Ho_Chi_Minh',
-  uses24HourClock: () => true,
-  usesMetricSystem: () => true,
-  addEventListener: jest.fn(),
-  removeEventListener: jest.fn(),
+jest.mock('expo-localization', () => ({
+  getLocales: () => [
+    {
+      regionCode: 'VN',
+      languageTag: 'vi-VN',
+      languageCode: 'vi',
+      textDirection: 'ltr',
+      digitGroupingSeparator: ',',
+      decimalSeparator: '.',
+      measurementSystem: 'metric',
+      currencyCode: 'VND',
+      currencySymbol: '₫',
+      temperatureUnit: 'celsius',
+    },
+  ],
+  getCalendars: () => [
+    {
+      calendar: 'gregorian',
+      timeZone: 'Asia/Ho_Chi_Minh',
+      uses24hourClock: true,
+      firstWeekday: 1,
+    },
+  ],
+  useLocales: () => [{ languageCode: 'vi', languageTag: 'vi-VN', regionCode: 'VN' }],
+  useCalendars: () => [{ calendar: 'gregorian', timeZone: 'Asia/Ho_Chi_Minh' }],
 }));
 
 jest.mock('react-native-svg', () => {
@@ -275,13 +288,35 @@ jest.mock('react-native-video', () => {
   const { View } = require('react-native');
   return {
     VideoView: View,
-    useVideoPlayer: () => ({ play: jest.fn(), pause: jest.fn(), loop: false }),
+    useEvent: jest.fn(),
+    useVideoPlayer: () => ({
+      play: jest.fn(),
+      pause: jest.fn(),
+      seekTo: jest.fn(),
+      seekBy: jest.fn(),
+      replaceSourceAsync: jest.fn().mockResolvedValue(undefined),
+      addEventListener: jest.fn(() => ({ remove: jest.fn() })),
+      loop: false,
+      muted: false,
+      volume: 1,
+      rate: 1,
+    }),
   };
 });
 
-jest.mock('react-native-image-picker', () => ({
-  launchImageLibrary: jest.fn().mockResolvedValue({ didCancel: true }),
-  launchCamera: jest.fn().mockResolvedValue({ didCancel: true }),
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn().mockResolvedValue({ canceled: true, assets: null }),
+  launchCameraAsync: jest.fn().mockResolvedValue({ canceled: true, assets: null }),
+  requestMediaLibraryPermissionsAsync: jest
+    .fn()
+    .mockResolvedValue({ granted: true, status: 'granted' }),
+  requestCameraPermissionsAsync: jest.fn().mockResolvedValue({ granted: true, status: 'granted' }),
+}));
+
+jest.mock('expo-clipboard', () => ({
+  setStringAsync: jest.fn().mockResolvedValue(true),
+  getStringAsync: jest.fn().mockResolvedValue(''),
+  hasStringAsync: jest.fn().mockResolvedValue(false),
 }));
 
 jest.mock('react-native-reanimated-carousel', () => {
