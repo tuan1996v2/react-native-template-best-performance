@@ -90,7 +90,7 @@ const DashedOTP = () => {
         <View style={styles.row}>
           {slots.map((slot, index) => (
             <Pressable key={index} onPress={slot.focus} style={styles.dashedSlot}>
-              {slot.char !== null && <Text style={styles.stripeChar}>{slot.char}</Text>}
+              {slot.char !== null && <Text style={styles.classicChar}>{slot.char}</Text>}
               {slot.hasFakeCaret && <FakeCaret />}
               <View
                 style={[styles.dashedUnderline, slot.isActive && styles.dashedActiveUnderline]}
@@ -124,13 +124,13 @@ const RevoltOTP = () => {
                 onPress={slot.focus}
                 style={[styles.revoltSlot, slot.isActive && styles.revoltActiveSlot]}>
                 {slot.char !== null && (
-                  <Text style={[styles.stripeChar, styles.revoltChar]}>{slot.char}</Text>
+                  <Text style={[styles.classicChar, styles.revoltChar]}>{slot.char}</Text>
                 )}
                 {slot.hasFakeCaret && <FakeCaret color={theme.info} />}
               </Pressable>
               {index === 2 && (
                 <View style={styles.centerJustify}>
-                  <View style={styles.stripeDash} />
+                  <View style={styles.classicDash} />
                 </View>
               )}
             </React.Fragment>

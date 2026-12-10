@@ -9,6 +9,7 @@
     "see_all": "See all",
     "success": "Success",
     "version": "Version {{version}} • Developed with Tuan Os",
+    "privacy_policy": "Privacy Policy",
     "screen": "Screen",
     "speed_switching": "Switching speed: {{time}} ms"
   },
@@ -163,7 +164,7 @@
     "footer": "Built with input-otp-native",
     "styles": {
       "stripe": {
-        "title": "Stripe Style",
+        "title": "Classic Style",
         "desc": "Clean, minimal design with connected slots."
       },
       "apple": {

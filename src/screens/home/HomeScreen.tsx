@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef, type ComponentRef } from 'react';
 import useRenderLog from '@/hooks/useRenderLog';
-import { Pressable, Text, View, ScrollView } from 'react-native';
+import { Linking, Pressable, Text, View, ScrollView } from 'react-native';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
 import AppPress from '@/components/ui/appPress/AppPress';
 import NavigationService from '../../navigation/NavigationService';
@@ -17,7 +17,7 @@ import * as AppIcons from '@/assets/icon';
 
 import createStyles from './HomeScreen.styles';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
-import { BUILD_VERSION, IS_DEV } from '@/env';
+import { BUILD_VERSION, IS_DEV, PRIVACY_POLICY_URL } from '@/env';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
 
@@ -242,6 +242,10 @@ const HomeScreen = () => {
       showToast('Đã được người dùng phê duyệt quyền Camera!', 'success');
     });
   }, [showToast]);
+
+  const handleOpenPrivacyPolicy = useCallback(() => {
+    Linking.openURL(PRIVACY_POLICY_URL).catch(() => {});
+  }, []);
 
   const headerPaddingStyle = useMemo(() => ({ paddingTop: insets.top + vs(8) }), [insets.top]);
 
@@ -515,6 +519,9 @@ const HomeScreen = () => {
               <Text style={styles.footerText}>
                 {t('common.version', { version: BUILD_VERSION })}
               </Text>
+            </Pressable>
+            <Pressable onPress={handleOpenPrivacyPolicy} style={styles.privacyLinkButton}>
+              <Text style={styles.privacyLinkText}>{t('common.privacy_policy')}</Text>
             </Pressable>
           </View>
         </ScrollView>

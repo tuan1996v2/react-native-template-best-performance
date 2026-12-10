@@ -9,6 +9,7 @@
     "see_all": "Xem tất cả",
     "success": "Thành công",
     "version": "Phiên bản {{version}} • Phát triển bởi Tuấn Os",
+    "privacy_policy": "Chính sách bảo mật",
     "screen": "Màn hình",
     "speed_switching": "Chuyển màn hình: {{time}} ms"
   },
@@ -163,7 +164,7 @@
     "footer": "Được xây dựng bằng input-otp-native",
     "styles": {
       "stripe": {
-        "title": "Phong cách Stripe",
+        "title": "Phong cách Cổ điển",
         "desc": "Thiết kế tối giản với các ô nhập liền kề."
       },
       "apple": {

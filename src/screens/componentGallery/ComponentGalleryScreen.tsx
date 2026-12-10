@@ -110,7 +110,7 @@ const ComponentGalleryScreen = () => {
         name: 'OTP Input & Timer',
         category: 'INPUTS',
         path: 'src/components/ui/OTP/',
-        desc: 'Bộ nhập mã OTP 4 phong cách (Stripe, Apple, Dashed, Revolt), hỗ trợ SMS auto-fill và bộ đếm UI Thread.',
+        desc: 'Bộ nhập mã OTP 4 phong cách (Classic, Apple, Dashed, Revolt), hỗ trợ SMS auto-fill và bộ đếm UI Thread.',
         badge: 'Zero Re-render',
         renderPreview: th => (
           <View style={styles.previewRow}>

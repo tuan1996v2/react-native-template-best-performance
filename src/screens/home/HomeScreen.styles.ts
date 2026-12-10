@@ -220,6 +220,17 @@ const createStyles = (theme: AppTheme) =>
       color: theme.textSecondary,
       fontWeight: '500',
     },
+    privacyLinkButton: {
+      marginTop: vs(6),
+      paddingVertical: vs(4),
+      paddingHorizontal: s(8),
+    },
+    privacyLinkText: {
+      fontSize: fs(11),
+      color: theme.primary,
+      fontWeight: '600',
+      textDecorationLine: 'underline',
+    },
   });
 
 export default createStyles;

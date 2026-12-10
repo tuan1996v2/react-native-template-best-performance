@@ -21,8 +21,7 @@
         "expo-blur"
       ],
       "androidPermissions": [
-        "android.permission.RECORD_AUDIO",
-        "android.permission.READ_MEDIA_VIDEO"
+        "android.permission.RECORD_AUDIO"
       ],
       "i18nKeys": []
     },
@@ -66,7 +65,7 @@
     },
     "otp": {
       "name": "Premium OTP Verification",
-      "description": "4 phong cách nhập OTP (Stripe, Apple, Dashed, Revolt) + Countdown tối ưu",
+      "description": "4 phong cách nhập OTP (Classic, Apple, Dashed, Revolt) + Countdown tối ưu",
       "dirs": [
         "src/screens/otp",
         "src/components/ui/OTP",
