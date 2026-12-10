@@ -27,8 +27,4 @@ export const createStyles = (theme: AppTheme) =>
       fontSize: fs(12),
       fontWeight: '500',
     },
-    center: {
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
   });

@@ -101,20 +101,62 @@ src/
 
 ---
 
-## 2. Triết Lý Tối Ưu Hiệu Năng & Zero Re-Render
+## 2. Triết Lý Tối Ưu Hiệu Năng, Máy Yếu / RAM Thấp & 120 FPS
 
-Template được thiết kế để duy trì **60 - 120 FPS mượt mà trên cả thiết bị Android cấu hình yếu**:
+Template được thiết kế để duy trì **60 - 120 FPS mượt mà trên cả thiết bị Android cấu hình yếu, RAM thấp (2–4GB RAM)**:
 
-1. **Không Re-render trên JS Thread cho Animation & Countdown:**
+1. **Không Re-render trên JS Thread cho Animation, Countdown & Swipe:**
    - Dùng `Reanimated 4` (`useSharedValue`, `useAnimatedStyle`, `useAnimatedScrollHandler` với `'worklet';`).
-   - Đếm ngược (timer/countdown): Dùng `AnimatedTextInput` cập nhật text trên UI thread hoặc so sánh timestamp, tuyệt đối không dùng `setInterval` + `useState` làm re-render component mỗi giây.
-2. **Truyền Điều Khiển Qua Ref (Imperative Handle Pattern):**
+   - **CẤM** gọi `withRepeat` / `withSpring` / `withTiming` **bên trong `useAnimatedStyle`** (sẽ khởi tạo lại animation mỗi tick/render). Luôn kích hoạt trong `useEffect` / `useAnimatedReaction` / event handler và **BẮT BUỘC `cancelAnimation(...)` trong cleanup khi unmount**.
+   - **CẤM** animate thuộc tính layout (`top: '%'`, `height`, `margin`) trong vòng lặp vô hạn — chỉ animate GPU properties (`transform`, `opacity`).
+   - Mọi `Gesture.Pan()` / `Gesture.Tap()` từ `react-native-gesture-handler` **BẮT BUỘC bọc `useMemo`** để tránh hủy/đăng ký lại native handler mỗi render.
+   - Đếm ngược (timer/countdown): Dùng `AnimatedTextInput` cập nhật text trên UI thread hoặc `Countdown` / `RecordingTimer`, tuyệt đối không dùng `setInterval` + `useState`.
+2. **Tiết Kiệm RAM & Bitmap trên Máy Cấu Hình Yếu:**
+   - **CẤM** dùng `Image` từ `react-native` cho ảnh mạng — luôn dùng `AppImage` (hoặc `Image` từ `expo-image`) với `cachePolicy="memory-disk"`, `recyclingKey`, và `decodeFormat="rgb"` (giảm ~50% RAM bitmap trên Android cho ảnh không cần kênh alpha).
+   - Trong `FlashList` / feed cuộn nhanh: dùng `<AppImage showSkeleton={false} animationDuration={0} decodeFormat="rgb" />` (hoặc truyền `thumbnailSource`) để tự động chạy **Fast-path (1 `<ExpoImage>` duy nhất, 0 `<View>` wrapper, 0 `useState`, 0 `useThemeStore`)**.
+   - Trên `AppPress` bên trong list item: **BẮT BUỘC bật `disableAnimation`** để chạy Fast-path (0 `SharedValue`, 0 `onLayout`, 0 `Animated.View`).
+3. **Truyền Điều Khiển Qua Ref (Imperative Handle Pattern):**
    - Các modal, gallery, bottom sheet nặng (như `SuperGallery`): Dùng `useImperativeHandle` + `forwardRef`. Parent component mở qua `ref.current.open()` mà **không làm re-render parent**.
-3. **Memo Hóa Danh Sách:**
-   - Dùng `@shopify/flash-list` thay thế FlatList thông thường.
-   - Luôn bọc item card bằng `React.memo` với custom comparator (`arePropsEqual`) khi render danh sách dài.
-4. **Kiểm Tra Re-render Thừa Khi Phát Triển:**
-   - Đặt `useRenderLog('TênComponent')` ở đầu component để theo dõi số lần re-render trong console.
+4. **FlashList v2 Chuẩn 60–120 FPS:**
+   - Dùng `@shopify/flash-list` v2 thay thế FlatList (v2 tự đo chiều cao qua Fabric — **không** thêm `estimatedItemSize`).
+   - Nếu list có nhiều layout khác nhau (ví dụ bài 0/1/2/3/4+ ảnh): **BẮT BUỘC khai báo `getItemType`** để tách recycle pool.
+   - Đặt `drawDistance={600}` (cho fling nhanh) và `scrollEventThrottle={8}` (bắt nhịp 120Hz trên iOS ProMotion; `CADisableMinimumFrameDurationOnPhone=true` đã bật sẵn trong `Info.plist`).
+   - Tránh `setState` trong thân render khi cell recycle — dùng derived override state hoặc `useRecyclingState`.
+   - Luôn bọc item card bằng `React.memo` và truyền `styles`/`theme` từ card xuống các atom con (giảm số Zustand subscriptions/card).
+5. **Zustand Atomic Selectors & `useStyles` Module Cache:**
+   - **CẤM** `const { a, b } = useSomeStore()` (subscribe toàn bộ store) — luôn viết `useSomeStore(state => state.a)`.
+   - `useStyles(createStyles)` đã tự cache kết quả `StyleSheet.create(...)` theo cặp `(factory, mode)` bằng `WeakMap` ở cấp module — toàn app chỉ khởi tạo stylesheet đúng 1 lần/mode.
+6. **Kiểm Tra Re-render Thừa Khi Phát Triển:**
+   - Đặt `useRenderLog('TênComponent')` ở đầu **screen** khi debug (tuyệt đối **KHÔNG** để `useRenderLog` trong UI component dùng chung thuộc `src/components/ui/`).
+
+---
+
+## 2.5. Danh Mục Core Component Dùng Chung (Core UI Kit Catalog)
+
+> **NGUYÊN TẮC TÁI SỬ DỤNG:** Trước khi viết bất kỳ UI nào mới, **BẮT BUỘC** tra bảng dưới đây và tái sử dụng đúng component chuẩn của dự án — không tự viết lại button, input, image, modal, toast, skeleton, hay swipe item.
+
+| Component | Đường dẫn Import | Khi nào dùng & Lưu ý hiệu năng (Props chính) |
+|---|---|---|
+| **`AppScreen`** | `@/components/ui/appScreen/AppScreen` | Khung gốc mọi màn hình (tự xử lý SafeArea + StatusBar theo Dark/Light). Props: `edges`, `backgroundColor`, `statusBarStyle`, `testID`. |
+| **`AppHeader`** | `@/components/ui/appHeader/AppHeader` | Header chuẩn có nút Back, `title`, `subtitle`, `rightComponent`, `safeTop`. |
+| **`AppText`** | `@/components/ui/appText/AppText` | Typography chuẩn theo Design Tokens (`variant`, `color`, `weight`, tự chặn `maxFontSizeMultiplier={1.3}`). Dùng thay cho `<Text>` thô. |
+| **`AppButton`** | `@/components/ui/appButton/AppButton` | Nút bấm 3D chính có spring physics, `title`, `loading`, `disabled`, `debounceTime`, `disableAnimation`, `testID`. |
+| **`AppPress`** | `@/components/ui/appPress/AppPress` | Vùng chạm có debounce & ripple. **Trong `FlashList` / list dài PHẢI truyền `disableAnimation`** để bật Fast-path (0 `SharedValue`). Forward đủ `PressableProps` (`hitSlop`, `onLongPress`, `testID`). |
+| **`AppImage`** | `@/components/ui/appImage/AppImage` | Ảnh mạng chuẩn dựa trên `expo-image` (`cachePolicy="memory-disk"`, `recyclingKey`). Tự bật **Fast-path** khi có `thumbnailSource` hoặc `showSkeleton={false}`. Trong list truyền `showSkeleton={false}`, `animationDuration={0}`, `decodeFormat="rgb"`. |
+| **`AppTextInput`** | `@/components/ui/appTextInput/AppTextInput` | Input form chuẩn (`forwardRef`, `label`, `required`, `error`, `secureTextEntry`, `onClear`, `leftIcon`, `rightIcon`). Label đã memo độc lập. |
+| **`AppInputSearch`** | `@/components/ui/appTextInput/AppInputSearch` | Thanh tìm kiếm có icon search + nút xóa nhanh, hỗ trợ đầy đủ Dark Mode (`forwardRef`, `onChangeText`, `onPressSearch`, `right`, `width`). |
+| **`AppSkeleton`** | `@/components/ui/skeleton/AppSkeleton` | Shimmer loading hỗ trợ Dark/Light Mode, tự hủy animation khi unmount. Props: `width`, `height`, `style`. |
+| **`EmptyState`** | `@/components/ui/emptyState/EmptyState` | Trạng thái rỗng / lỗi / bảo trì có icon, `title`, `description`, CTA button. |
+| **`SuperBanner`** | `@/components/ui/superBanner/SuperBanner` | Carousel banner parallax dùng `expo-image` + `useWindowDimensions`. Props: `data`, `height`, `loop`, `autoplay`, `autoplayInterval`, `onPressItem`, `style`. |
+| **`SuperGallery`** | `@/components/ui/superGallery/SuperGallery` | Trình xem ảnh full-screen pinch-to-zoom (`useImperativeHandle`, `expo-image`, safe-area). Gọi `galleryRef.current?.open(images, index)` — 0 re-render parent. |
+| **`SwipeableItemWrapper`** | `@/components/ui/swipeItem` | Item vuốt trái/phải/full-swipe tối ưu cho `FlashList` (đo kích thước bằng `SharedValue`, 0 re-render, tự reset khi recycle `id`). |
+| **`OTPInput`** | `@/components/ui/OTP` | Input OTP hỗ trợ SMS Autofill & Paste (`maxLength`, `onComplete`, `render`, `ref`). |
+| **`Countdown`** | `@/components/ui/countdown/Countdown` | Đếm ngược 100% UI thread (`initialSeconds`, `onFinished`, `prefix`, `suffix`), tự đồng bộ khi quay lại từ background. |
+| **`RecordingTimer`** | `@/components/ui/recordingTimer/RecordingTimer` | Đồng hồ đếm thời gian quay video 100% UI thread (`elapsedTime: SharedValue<number>`). |
+| **`CameraViewfinder`** | `@/components/ui/cameraViewfinder/CameraViewfinder` | Khung quét QR/Barcode dùng `expo-camera`, scan line chạy GPU `translateY` (`isScanning`, `flashEnabled`, `height`, `onBarcodeScanned`). |
+| **`BlurContainer` / `IconButton`** | `@/components/ui/blurContainer/BlurContainer`, `@/components/ui/iconButton/IconButton` | Kính mờ iOS + fallback bán trong suốt nhẹ GPU trên Android. `IconButton` nhận cả `PressableProps` và `tint`/`intensity`. |
+| **`Toast` & `CustomAlert`** | `@/components/ui/alert/useAlertStore`, `@/components/ui/toast/ChatToastManager` | `toast.success/error/warning()` & `chatToastManager.onNewMessage()` dùng chung **1 `ToastContainer`** duy nhất ở root (Dark/Light Mode, chống deadlock). `useAlertStore.getState().showAlert(...)` hỗ trợ `icon`, exit animation & Android Back. |
+| **`GlobalLoading`** | `@/store/useLoadingStore` | `GlobalLoading.show(msg)` / `GlobalLoading.hide()` — ref-counted, atomic selector. |
 
 ---
 
@@ -315,5 +357,9 @@ Bước 5: Kiểm Tra Lỗi & Tối Ưu
 | Hardcode pixel cứng `width: 300, height: 50` | Vỡ giao diện trên màn hình nhỏ/lớn | Dùng `s(300), vs(50)` từ `@/theme/Responsive` |
 | Đặt emoji unicode vào `<Text>` (`title="💬 Tin nhắn"`) | Bị lỗi hiển thị dấu hỏi chấm `?` trên Android | Bỏ emoji khỏi string, dùng SVG component (`IconComment`) |
 | Dùng `useState` cho hoạt ảnh hoặc countdown nhanh | Giảm FPS, nghẽn JS Thread, tốn pin | Dùng Reanimated SharedValue (`useSharedValue`) |
+| Gọi `withRepeat`/`withSpring` trong `useAnimatedStyle` hoặc quên `cancelAnimation` khi unmount | Churn/leak animation vô hạn trên UI thread | Kích hoạt trong `useEffect`/`useAnimatedReaction`/event và luôn `cancelAnimation` ở cleanup |
+| Dùng `Image` từ `react-native` cho ảnh mạng hoặc quên `disableAnimation` trên `AppPress` trong `FlashList` | Spike RAM trên máy yếu, tạo 40+ SharedValues/card | Dùng `AppImage` (`showSkeleton={false}`, `decodeFormat="rgb"`) và `AppPress disableAnimation` |
+| Tạo `Gesture.Pan()`/`Tap()` không bọc `useMemo` hoặc subscribe cả Zustand store | Gỡ/gắn lại native gesture & re-render thừa mỗi lần render | Luôn bọc `useMemo` cho RNGH gesture; luôn dùng atomic selector `useStore(s => s.field)` |
+| Dùng `FlashList` v2 với nhiều layout mà thiếu `getItemType` | Unmount/mount lại subtree liên tục khi cuộn nhanh | Khai báo `getItemType` tách recycle pool (không thêm `estimatedItemSize` ở v2) |
 | Tự ý chạy `git commit` hoặc `git push` | Vi phạm quy định bảo mật git | Dừng lại, báo cáo file đã sửa để user tự quyết định |
 | Đọc transcript cũ hoặc grep lan man | Đốt quota, kéo dài thời gian | Đi thẳng vào file đích với số lượng tool calls tối thiểu |

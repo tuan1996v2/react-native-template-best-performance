@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { memo, useState, useCallback, useEffect, useMemo } from 'react';
 import { IS_DEV } from '@/env';
 import { TextInput, View, Text, Pressable, type TextInputProps } from 'react-native';
 import Animated, {
@@ -17,14 +17,61 @@ import { copyToClipboard } from '@/libs/requests-inspector';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-const FpsHUDInner: React.FC = () => {
-  const styles = useStyles(createStyles);
+// Tách ExpandedPanel để chỉ subscribe navigation metrics khi user bấm mở rộng
+const FpsHUDExpandedPanel: React.FC<{
+  styles: ReturnType<typeof createStyles>;
+  jankProps: Partial<TextInputProps>;
+}> = memo(({ styles, jankProps }) => {
   const currentScreen = useNavigationStore(state => state.currentScreen);
-  const transitionTime = useNavigationStore(state => state.transitionTime);
   const ttfdTime = useNavigationStore(state => state.ttfdTime);
   const ttiTime = useNavigationStore(state => state.ttiTime);
   const jsStartupTime = useNavigationStore(state => state.jsStartupTime);
   const showToast = useAlertStore(state => state.showToast);
+
+  const screenFullName = currentScreen ? String(currentScreen) : 'HomeScreen';
+
+  const handleCopyScreenName = useCallback(async () => {
+    if (await copyToClipboard(screenFullName)) {
+      showToast(`Đã copy: "${screenFullName}"`, 'success');
+    }
+  }, [screenFullName, showToast]);
+
+  return (
+    <View style={styles.expandedRow}>
+      <Pressable onPress={handleCopyScreenName} style={styles.screenNameButton} hitSlop={4}>
+        <Text style={styles.screenLabel}>Screen:</Text>
+        <Text style={styles.screenNameText}>{screenFullName}</Text>
+        <Text style={styles.copyBadge}>COPY</Text>
+      </Pressable>
+
+      <View style={styles.metricsRow}>
+        <View style={styles.metricChip}>
+          <Text style={styles.metricText}>TTFD {ttfdTime}ms</Text>
+        </View>
+        <View style={styles.metricChip}>
+          <Text style={styles.metricText}>TTI {ttiTime}ms</Text>
+        </View>
+        <View style={styles.metricChip}>
+          <Text style={styles.metricText}>Boot {jsStartupTime}ms</Text>
+        </View>
+      </View>
+
+      <View style={styles.jankRow}>
+        <Text style={styles.screenLabel}>Jank:</Text>
+        <AnimatedTextInput
+          underlineColorAndroid="transparent"
+          editable={false}
+          style={styles.jankInput}
+          animatedProps={jankProps}
+        />
+      </View>
+    </View>
+  );
+});
+
+const FpsHUDInner: React.FC = () => {
+  const styles = useStyles(createStyles);
+  const transitionTime = useNavigationStore(state => state.transitionTime);
 
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -47,13 +94,6 @@ const FpsHUDInner: React.FC = () => {
   const toggleExpanded = useCallback(() => {
     setIsExpanded(prev => !prev);
   }, []);
-
-  const handleCopyScreenName = useCallback(async () => {
-    const screenStr = String(currentScreen || 'HomeScreen');
-    if (await copyToClipboard(screenStr)) {
-      showToast(`Đã copy: "${screenStr}"`, 'success');
-    }
-  }, [currentScreen, showToast]);
 
   // JS Thread FPS sampler (writes directly to SharedValue -> 0 React re-renders)
   useEffect(() => {
@@ -86,24 +126,26 @@ const FpsHUDInner: React.FC = () => {
     };
   }, [jsFpsString]);
 
-  const panGesture = Gesture.Pan()
-    .onStart(() => {
+  const composedGesture = useMemo(() => {
+    const panGesture = Gesture.Pan()
+      .onStart(() => {
+        'worklet';
+        startX.value = translateX.value;
+        startY.value = translateY.value;
+      })
+      .onUpdate(event => {
+        'worklet';
+        translateX.value = startX.value + event.translationX;
+        translateY.value = startY.value + event.translationY;
+      });
+
+    const tapGesture = Gesture.Tap().onEnd(() => {
       'worklet';
-      startX.value = translateX.value;
-      startY.value = translateY.value;
-    })
-    .onUpdate(event => {
-      'worklet';
-      translateX.value = startX.value + event.translationX;
-      translateY.value = startY.value + event.translationY;
+      runOnJS(toggleExpanded)();
     });
 
-  const tapGesture = Gesture.Tap().onEnd(() => {
-    'worklet';
-    runOnJS(toggleExpanded)();
-  });
-
-  const composedGesture = Gesture.Exclusive(panGesture, tapGesture);
+    return Gesture.Exclusive(panGesture, tapGesture);
+  }, [startX, startY, translateX, translateY, toggleExpanded]);
 
   useFrameCallback(frameInfo => {
     'worklet';
@@ -183,8 +225,6 @@ const FpsHUDInner: React.FC = () => {
       } as unknown as TextInputProps),
   );
 
-  const screenFullName = currentScreen ? String(currentScreen) : 'HomeScreen';
-
   return (
     <Animated.View style={[styles.container, animatedContainerStyle]}>
       <GestureDetector gesture={composedGesture}>
@@ -222,49 +262,19 @@ const FpsHUDInner: React.FC = () => {
             <Text style={styles.toggleHint}>{isExpanded ? '-' : '+'}</Text>
           </View>
 
-          {isExpanded && (
-            <View style={styles.expandedRow}>
-              <Pressable onPress={handleCopyScreenName} style={styles.screenNameButton} hitSlop={4}>
-                <Text style={styles.screenLabel}>Screen:</Text>
-                <Text style={styles.screenNameText}>{screenFullName}</Text>
-                <Text style={styles.copyBadge}>COPY</Text>
-              </Pressable>
-
-              <View style={styles.metricsRow}>
-                <View style={styles.metricChip}>
-                  <Text style={styles.metricText}>TTFD {ttfdTime}ms</Text>
-                </View>
-                <View style={styles.metricChip}>
-                  <Text style={styles.metricText}>TTI {ttiTime}ms</Text>
-                </View>
-                <View style={styles.metricChip}>
-                  <Text style={styles.metricText}>Boot {jsStartupTime}ms</Text>
-                </View>
-              </View>
-
-              <View style={styles.jankRow}>
-                <Text style={styles.screenLabel}>Jank:</Text>
-                <AnimatedTextInput
-                  underlineColorAndroid="transparent"
-                  editable={false}
-                  style={styles.jankInput}
-                  animatedProps={jankProps}
-                />
-              </View>
-            </View>
-          )}
+          {isExpanded && <FpsHUDExpandedPanel styles={styles} jankProps={jankProps} />}
         </Animated.View>
       </GestureDetector>
     </Animated.View>
   );
 };
 
-export const FpsHUD: React.FC = () => {
+export const FpsHUD: React.FC = memo(() => {
   if (!__DEV__ && !IS_DEV) {
     return null;
   }
 
   return <FpsHUDInner />;
-};
+});
 
 export default FpsHUD;

@@ -1,16 +1,16 @@
-import React, { useCallback } from 'react';
+import React, { memo, useCallback } from 'react';
 import { Text, View } from 'react-native';
 import AppPress from '@/components/ui/appPress/AppPress';
 import { s } from '@/theme/Responsive';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
-import { useAlertStore } from '../ui/alert/useAlertStore';
+import { useAlertStore } from '@/components/ui/alert/useAlertStore';
 import { IconTheme } from '@/assets/icon';
 
 import { useStyles } from '@/theme/useStyles';
 import { createStyles } from './ButtonSwitchTheme.styles';
 
-export const ButtonSwitchTheme = () => {
+export const ButtonSwitchTheme = memo(() => {
   const styles = useStyles(createStyles);
   const mode = useThemeStore(state => state.mode);
   const themePreference = useThemeStore(state => state.themePreference);
@@ -54,4 +54,4 @@ export const ButtonSwitchTheme = () => {
       </AppPress>
     </View>
   );
-};
+});

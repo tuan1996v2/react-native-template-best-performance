@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, memo } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle, memo } from 'react';
 import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
 import Animated, {
   useSharedValue,
@@ -11,22 +11,26 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 import { s, ms, vs, fs } from '@/theme/Responsive';
+import { useThemeStore } from '@/store/useThemeStore';
 import { toastManager } from './ToastManager';
 import { runOnJS } from 'react-native-worklets';
 
 const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
-// Static callback to call JS-thread ToastManager from UI-thread without serialization errors
 const triggerNotifyFinished = () => {
   toastManager.notifyFinished();
 };
 
 export interface MessageRef {
-  animate: (item: {
-    message: string;
-    type: 'success' | 'error' | 'warning';
-    duration: number;
-  }) => void;
+  animate: (
+    item: {
+      message: string;
+      type: 'success' | 'error' | 'warning';
+      duration: number;
+    },
+    notifyQueue?: boolean,
+  ) => void;
+  clear: () => void;
 }
 
 interface MessageProps {
@@ -35,84 +39,101 @@ interface MessageProps {
 
 const Message = memo(
   forwardRef<MessageRef, MessageProps>(({ isBottom }, ref) => {
+    const mode = useThemeStore(state => state.mode);
+    const isDark = useSharedValue(mode === 'dark');
+
+    useEffect(() => {
+      isDark.value = mode === 'dark';
+    }, [mode, isDark]);
+
     const message = useSharedValue('');
     const type = useSharedValue<'success' | 'error' | 'warning'>('success');
     const opacity = useSharedValue(0);
-    const translateY = useSharedValue(-20);
+    const translateY = useSharedValue(isBottom ? 20 : -20);
     const scale = useSharedValue(1);
 
-    useImperativeHandle(ref, () => ({
-      animate: item => {
-        // Cancel any active animation
+    useEffect(
+      () => () => {
         cancelAnimation(opacity);
         cancelAnimation(translateY);
         cancelAnimation(scale);
+      },
+      [opacity, translateY, scale],
+    );
 
-        // Update values on UI thread
-        message.value = item.message;
-        type.value = item.type;
-
-        const duration = item.duration;
-
-        // Bounce effect
-        scale.value = withSequence(
-          withTiming(1.06, { duration: 100 }),
-          withTiming(1, { duration: 100 }),
-        );
-
-        if (opacity.value >= 0.2) {
-          // Toast is already visible, just shift/bounce and refresh the timer
-          translateY.value = withSequence(
-            withTiming(isBottom ? 6 : -6, { duration: 80 }),
-            withSpring(0, { damping: 12, stiffness: 100 }),
-            withDelay(duration, withTiming(isBottom ? 20 : -20, { duration: 250 })),
-          );
-
-          opacity.value = withSequence(
-            withTiming(1, { duration: 80 }),
-            withDelay(
-              duration,
-              withTiming(0, { duration: 250 }, finished => {
-                if (finished) {
-                  runOnJS(triggerNotifyFinished)();
-                }
-              }),
-            ),
-          );
-        } else {
-          // Toast is not visible, animate in fully
+    useImperativeHandle(
+      ref,
+      () => ({
+        clear: () => {
+          cancelAnimation(opacity);
+          cancelAnimation(translateY);
+          cancelAnimation(scale);
           opacity.value = 0;
           translateY.value = isBottom ? 20 : -20;
+          scale.value = 1;
+        },
+        animate: (item, notifyQueue = true) => {
+          cancelAnimation(opacity);
+          cancelAnimation(translateY);
+          cancelAnimation(scale);
 
-          opacity.value = withSequence(
-            withTiming(1, { duration: 250 }),
-            withDelay(
-              duration,
-              withTiming(0, { duration: 250 }, finished => {
-                if (finished) {
-                  runOnJS(triggerNotifyFinished)();
-                }
-              }),
-            ),
+          message.value = item.message;
+          type.value = item.type;
+
+          const duration = item.duration;
+
+          scale.value = withSequence(
+            withTiming(1.04, { duration: 100 }),
+            withTiming(1, { duration: 100 }),
           );
 
-          translateY.value = withSequence(
-            withSpring(0, { damping: 12, stiffness: 100 }),
-            withDelay(duration, withTiming(isBottom ? 20 : -20, { duration: 250 })),
-          );
-        }
-      },
-    }));
+          const onEnd = (finished?: boolean) => {
+            'worklet';
+            if (finished && notifyQueue) {
+              runOnJS(triggerNotifyFinished)();
+            }
+          };
+
+          if (opacity.value >= 0.2) {
+            translateY.value = withSequence(
+              withTiming(isBottom ? 6 : -6, { duration: 80 }),
+              withSpring(0, { damping: 12, stiffness: 100 }),
+              withDelay(duration, withTiming(isBottom ? 20 : -20, { duration: 250 })),
+            );
+
+            opacity.value = withSequence(
+              withTiming(1, { duration: 80 }),
+              withDelay(duration, withTiming(0, { duration: 250 }, onEnd)),
+            );
+          } else {
+            opacity.value = 0;
+            translateY.value = isBottom ? 20 : -20;
+
+            opacity.value = withSequence(
+              withTiming(1, { duration: 250 }),
+              withDelay(duration, withTiming(0, { duration: 250 }, onEnd)),
+            );
+
+            translateY.value = withSequence(
+              withSpring(0, { damping: 12, stiffness: 100 }),
+              withDelay(duration, withTiming(isBottom ? 20 : -20, { duration: 250 })),
+            );
+          }
+        },
+      }),
+      [isBottom, message, type, opacity, translateY, scale],
+    );
 
     const toastAnimatedStyle = useAnimatedStyle(() => {
       const currentType = type.value;
-      let bg = '#ECFDF5';
+      const dark = isDark.value;
+      let bg = dark ? '#064E3B' : '#ECFDF5';
       let border = '#10B981';
       if (currentType === 'error') {
-        bg = '#FEF2F2';
+        bg = dark ? '#7F1D1D' : '#FEF2F2';
         border = '#EF4444';
       } else if (currentType === 'warning') {
-        bg = '#FFFBEB';
+        bg = dark ? '#78350F' : '#FFFBEB';
         border = '#F59E0B';
       }
       return {
@@ -120,7 +141,6 @@ const Message = memo(
         transform: [{ translateY: translateY.value }, { scale: scale.value }],
         backgroundColor: bg,
         borderColor: border,
-        display: opacity.value === 0 ? 'none' : 'flex',
       };
     });
 
@@ -139,11 +159,12 @@ const Message = memo(
 
     const textAnimatedStyle = useAnimatedStyle(() => {
       const currentType = type.value;
-      let textColor = '#065F46';
+      const dark = isDark.value;
+      let textColor = dark ? '#D1FAE5' : '#065F46';
       if (currentType === 'error') {
-        textColor = '#991B1B';
+        textColor = dark ? '#FEE2E2' : '#991B1B';
       } else if (currentType === 'warning') {
-        textColor = '#92400E';
+        textColor = dark ? '#FEF3C7' : '#92400E';
       }
       return {
         color: textColor,
@@ -171,7 +192,7 @@ const Message = memo(
     });
 
     return (
-      <Animated.View style={[styles.toast, toastAnimatedStyle]}>
+      <Animated.View style={[styles.toast, toastAnimatedStyle]} pointerEvents="none">
         <Animated.View style={[styles.indicator, indicatorAnimatedStyle]}>
           <AnimatedTextInput
             underlineColorAndroid="transparent"

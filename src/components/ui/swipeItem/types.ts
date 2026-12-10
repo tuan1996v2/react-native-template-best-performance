@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from 'react';
 import { ESwipeType } from './constants';
-import type { ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 
 export type TItemKey = string | number;
 
@@ -14,11 +15,11 @@ export type TSwipeableItemWrapper = {
   rightFullSwipeView?: ReactElement;
   onLeftFullSwipe?: (key: TItemKey) => void;
   onRightFullSwipe?: (key: TItemKey) => void;
-  leftSwipeViewContainerStyle?: ViewStyle;
-  rightSwipeViewContainerStyle?: ViewStyle;
-  leftFullSwipeViewContainerStyle?: ViewStyle;
-  rightFullSwipeViewContainerStyle?: ViewStyle;
-  itemContainerStyle?: ViewStyle;
+  leftSwipeViewContainerStyle?: StyleProp<ViewStyle>;
+  rightSwipeViewContainerStyle?: StyleProp<ViewStyle>;
+  leftFullSwipeViewContainerStyle?: StyleProp<ViewStyle>;
+  rightFullSwipeViewContainerStyle?: StyleProp<ViewStyle>;
+  itemContainerStyle?: StyleProp<ViewStyle>;
 };
 
 export type TListItem = {
@@ -27,8 +28,8 @@ export type TListItem = {
   animationType: ESwipeType | undefined;
   onLeftFullSwipe: ((key: TItemKey) => void) | undefined;
   onRightFullSwipe: ((key: TItemKey) => void) | undefined;
-  leftSwipeViewWidth: number;
-  rightSwipeViewWidth: number;
-  itemWidth: number;
-  itemContainerStyle?: ViewStyle;
+  leftSwipeViewWidth: SharedValue<number>;
+  rightSwipeViewWidth: SharedValue<number>;
+  itemWidth: SharedValue<number>;
+  itemContainerStyle?: StyleProp<ViewStyle>;
 };

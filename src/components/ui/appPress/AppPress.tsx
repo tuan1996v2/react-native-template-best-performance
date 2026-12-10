@@ -3,6 +3,7 @@ import {
   StyleSheet,
   View,
   Pressable,
+  PressableProps,
   LayoutChangeEvent,
   StyleProp,
   ViewStyle,
@@ -10,6 +11,7 @@ import {
   GestureResponderEvent,
 } from 'react-native';
 import Animated, {
+  cancelAnimation,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -17,7 +19,8 @@ import Animated, {
   Extrapolation,
 } from 'react-native-reanimated';
 
-interface Props {
+export interface AppPressProps
+  extends Omit<PressableProps, 'onPress' | 'children' | 'style' | 'disabled'> {
   onPress?: () => void;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -35,7 +38,11 @@ const AppPressSimple = ({
   style,
   debounceTime = 500,
   disabled = false,
-}: Props) => {
+  ...rest
+}: Omit<
+  AppPressProps,
+  'rippleColor' | 'rippleOpacity' | 'rippleDuration' | 'disableAnimation'
+>) => {
   const lastPressTime = useRef(0);
 
   const handlePress = useCallback(() => {
@@ -53,7 +60,7 @@ const AppPressSimple = ({
   const flattenedStyle = useMemo(() => [styles.container, style], [style]);
 
   return (
-    <Pressable onPress={handlePress} disabled={disabled} style={flattenedStyle}>
+    <Pressable {...rest} onPress={handlePress} disabled={disabled} style={flattenedStyle}>
       {children}
     </Pressable>
   );
@@ -68,35 +75,43 @@ const AppPressRipple = ({
   rippleDuration = 400,
   debounceTime = 500,
   disabled = false,
-}: Props) => {
-  const width = useSharedValue(0);
-  const height = useSharedValue(0);
+  onLayout: externalOnLayout,
+  ...rest
+}: Omit<AppPressProps, 'disableAnimation'>) => {
+  const radius = useSharedValue(0);
   const centerX = useSharedValue(0);
   const centerY = useSharedValue(0);
   const progress = useSharedValue(0);
 
-  // TỐI ƯU 1: Dọn rác
-  useEffect(() => () => {}, []);
+  useEffect(
+    () => () => {
+      cancelAnimation(progress);
+    },
+    [progress],
+  );
 
-  // TỐI ƯU 2: Bọc useCallback để tránh tạo mới function
-  const onLayout = useCallback((event: LayoutChangeEvent) => {
-    width.value = event.nativeEvent.layout.width;
-    height.value = event.nativeEvent.layout.height;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Tính radius 1 lần khi layout thay vì Math.sqrt ở mỗi frame animation
+  const onLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const { width, height } = event.nativeEvent.layout;
+      radius.value = Math.sqrt(width * width + height * height);
+      externalOnLayout?.(event);
+    },
+    [radius, externalOnLayout],
+  );
 
   const rippleStyle = useAnimatedStyle(() => {
-    const radius = Math.sqrt(width.value ** 2 + height.value ** 2);
-    const diameter = radius * 2;
+    const r = radius.value;
+    const diameter = r * 2;
 
     return {
       width: diameter,
       height: diameter,
-      borderRadius: radius,
+      borderRadius: r,
       backgroundColor: rippleColor,
       position: 'absolute',
-      top: centerY.value - radius,
-      left: centerX.value - radius,
+      top: centerY.value - r,
+      left: centerX.value - r,
       opacity: interpolate(progress.value, [0, 0.5, 1], [0, rippleOpacity, 0], Extrapolation.CLAMP),
       transform: [{ scale: progress.value }],
     };
@@ -104,12 +119,10 @@ const AppPressRipple = ({
 
   const lastPressTime = useRef(0);
 
-  // TỐI ƯU 3: Bọc useCallback cho sự kiện nhấn
   const handlePress = useCallback(
     (event: GestureResponderEvent) => {
       if (disabled) return;
 
-      // Hiển thị animation ngay lập tức để người dùng có phản hồi (feedback)
       centerX.value = event.nativeEvent.locationX;
       centerY.value = event.nativeEvent.locationY;
       progress.value = 0;
@@ -123,15 +136,18 @@ const AppPressRipple = ({
       lastPressTime.current = now;
       onPress?.();
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [disabled, debounceTime, rippleDuration, onPress],
+    [disabled, debounceTime, rippleDuration, onPress, centerX, centerY, progress],
   );
 
-  // Style array memoization
   const flattenedStyle = useMemo(() => [styles.container, style], [style]);
 
   return (
-    <Pressable onPress={handlePress} disabled={disabled} onLayout={onLayout} style={flattenedStyle}>
+    <Pressable
+      {...rest}
+      onPress={handlePress}
+      disabled={disabled}
+      onLayout={onLayout}
+      style={flattenedStyle}>
       {children}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Animated.View style={rippleStyle} />
@@ -140,11 +156,24 @@ const AppPressRipple = ({
   );
 };
 
-const AppPress = (props: Props) => {
-  if (props.disableAnimation) {
-    return <AppPressSimple {...props} />;
+const AppPress = ({
+  disableAnimation = false,
+  rippleColor,
+  rippleOpacity,
+  rippleDuration,
+  ...rest
+}: AppPressProps) => {
+  if (disableAnimation) {
+    return <AppPressSimple {...rest} />;
   }
-  return <AppPressRipple {...props} />;
+  return (
+    <AppPressRipple
+      {...rest}
+      rippleColor={rippleColor}
+      rippleOpacity={rippleOpacity}
+      rippleDuration={rippleDuration}
+    />
+  );
 };
 
 const styles = StyleSheet.create({

@@ -7,30 +7,45 @@ export interface ToastItem {
   positionDown?: boolean;
 }
 
+type ShowListener = (item: ToastItem & { duration: number }) => void;
+type ClearListener = () => void;
+
 class ToastManager {
   private queue: ToastItem[] = [];
   private isShowing = false;
-  private listeners: Set<(item: ToastItem & { duration: number }) => void> = new Set();
+  private listeners: Set<ShowListener> = new Set();
+  private clearListeners: Set<ClearListener> = new Set();
 
-  addListener(listener: (item: ToastItem & { duration: number }) => void) {
+  addListener(listener: ShowListener) {
     this.listeners.add(listener);
-    // Process queue if we have pending items
     if (this.queue.length > 0 && !this.isShowing) {
       this.process();
     }
   }
 
-  removeListener(listener: (item: ToastItem & { duration: number }) => void) {
+  removeListener(listener: ShowListener) {
     this.listeners.delete(listener);
+    if (this.listeners.size === 0) {
+      this.isShowing = false;
+    }
   }
 
-  show(message: string, type: ToastType = 'success', positionDown?: boolean) {
-    this.queue.push({ message, type, positionDown });
+  addClearListener(listener: ClearListener) {
+    this.clearListeners.add(listener);
+  }
+
+  removeClearListener(listener: ClearListener) {
+    this.clearListeners.delete(listener);
+  }
+
+  show(message: string, type: ToastType = 'success', positionDown?: boolean, duration?: number) {
+    this.queue.push({ message, type, positionDown, duration });
     this.process();
   }
 
   private process() {
-    if (this.isShowing || this.queue.length === 0) return;
+    // Tránh deadlock khi show() được gọi trước lúc ToastContainer mount
+    if (this.isShowing || this.queue.length === 0 || this.listeners.size === 0) return;
     this.isShowing = true;
 
     const item = this.queue.shift();
@@ -39,12 +54,11 @@ class ToastManager {
       return;
     }
 
-    // Dynamic duration based on queue size to handle high frequency (>150 msgs/min)
     const queueLength = this.queue.length;
-    let displayDuration = 2000; // Default 2 seconds
+    let displayDuration = item.duration ?? 2000;
 
     if (queueLength > 20) {
-      displayDuration = 100; // Extremely fast for high spam
+      displayDuration = 100;
     } else if (queueLength > 10) {
       displayDuration = 200;
     } else if (queueLength > 5) {
@@ -52,7 +66,7 @@ class ToastManager {
     } else if (queueLength > 2) {
       displayDuration = 800;
     } else if (queueLength > 0) {
-      displayDuration = 1200;
+      displayDuration = Math.min(displayDuration, 1200);
     }
 
     const itemWithDuration = {
@@ -60,7 +74,6 @@ class ToastManager {
       duration: displayDuration,
     };
 
-    // Notify listeners
     this.listeners.forEach(listener => listener(itemWithDuration));
   }
 
@@ -72,6 +85,7 @@ class ToastManager {
   clear() {
     this.queue = [];
     this.isShowing = false;
+    this.clearListeners.forEach(listener => listener());
   }
 }
 

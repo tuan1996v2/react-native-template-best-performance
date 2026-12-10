@@ -3,7 +3,7 @@ import { ScrollView } from 'react-native';
 import { useForm, Controller, ControllerRenderProps } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import AppTextInput from '@/components/ui/appTextInput/AppTextInput';
-import { createStyles } from '@/components/ui/appTextInput/AppTextInput.style';
+import { createStyles } from './RegisterScreen.styles';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
 import AppButton from '@/components/ui/appButton/AppButton';
 import { useStyles } from '@/theme/useStyles';

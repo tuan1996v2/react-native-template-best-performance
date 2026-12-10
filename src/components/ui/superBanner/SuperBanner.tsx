@@ -1,10 +1,11 @@
 /* eslint-disable react-native/no-unused-styles */
-import React, { memo, useCallback, useMemo } from 'react';
-import useRenderLog from '@/hooks/useRenderLog';
-import { Dimensions, Image, StyleSheet, Text, View } from 'react-native';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
+import { StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { Carousel } from 'react-native-reanimated-carousel';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
+  cancelAnimation,
   Extrapolation,
   interpolate,
   SharedValue,
@@ -13,13 +14,15 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { s, vs, fs } from '../../../theme/Responsive';
-import AppPress from '../appPress/AppPress';
+import { s, vs, fs } from '@/theme/Responsive';
+import AppPress from '@/components/ui/appPress/AppPress';
 import { useStyles } from '@/theme/useStyles';
 import { AppTheme } from '@/theme/Colors';
 
-const { width: PAGE_WIDTH } = Dimensions.get('window');
-const widthArray = [s(8), s(24), s(8)];
+const DOT_WIDTH_RANGE = [s(8), s(24), s(8)];
+const DOT_OPACITY_RANGE = [0.35, 1, 0.35];
+
+type SuperBannerStyles = ReturnType<typeof createStyles>;
 
 // ─── TYPES ────────────────────────────────────────────────────
 export interface BannerItem {
@@ -27,29 +30,40 @@ export interface BannerItem {
   imageUrl: string;
   title?: string;
   subtitle?: string;
-  gradient?: readonly [string, string];
 }
 
-interface SuperBannerProps {
+export interface SuperBannerProps {
   data: BannerItem[];
   height?: number;
+  loop?: boolean;
+  autoplay?: boolean;
+  autoplayInterval?: number;
+  style?: StyleProp<ViewStyle>;
+  onPressItem?: (item: BannerItem, index: number) => void;
 }
 
 // ─── PAGINATION DOT ───
 const PaginationDot = memo(
-  ({ index, progressValue }: { index: number; progressValue: SharedValue<number> }) => {
-    const styles = useStyles(createStyles);
+  ({
+    index,
+    progressValue,
+    styles,
+  }: {
+    index: number;
+    progressValue: SharedValue<number>;
+    styles: SuperBannerStyles;
+  }) => {
     const animStyle = useAnimatedStyle(() => {
       const width = interpolate(
         progressValue.value,
         [index - 1, index, index + 1],
-        widthArray,
+        DOT_WIDTH_RANGE,
         Extrapolation.CLAMP,
       );
       const opacity = interpolate(
         progressValue.value,
         [index - 1, index, index + 1],
-        [0.35, 1, 0.35],
+        DOT_OPACITY_RANGE,
         Extrapolation.CLAMP,
       );
       return { width, opacity };
@@ -60,56 +74,105 @@ const PaginationDot = memo(
 );
 
 // ─── BANNER SLIDE ───
-const BannerSlide = memo(({ item }: { item: BannerItem; height: number }) => {
-  const styles = useStyles(createStyles);
-  return (
-    <AppPress style={styles.slideContainer}>
-      <Image source={{ uri: item.imageUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-      {item.title && (
-        <View style={styles.overlayGradient}>
-          <Text style={styles.slideTitle} numberOfLines={1}>
-            {item.title}
-          </Text>
-          {item.subtitle && (
-            <Text style={styles.slideSubtitle} numberOfLines={1}>
-              {item.subtitle}
+const BannerSlide = memo(
+  ({
+    item,
+    index,
+    styles,
+    onPressItem,
+  }: {
+    item: BannerItem;
+    index: number;
+    styles: SuperBannerStyles;
+    onPressItem?: (item: BannerItem, index: number) => void;
+  }) => {
+    const handlePress = useCallback(() => {
+      onPressItem?.(item, index);
+    }, [onPressItem, item, index]);
+
+    return (
+      <AppPress disableAnimation style={styles.slideContainer} onPress={handlePress}>
+        <ExpoImage
+          source={item.imageUrl}
+          style={StyleSheet.absoluteFill}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          decodeFormat="rgb"
+          recyclingKey={item.imageUrl}
+        />
+        {Boolean(item.title) && (
+          <View style={styles.overlayGradient}>
+            <Text style={styles.slideTitle} numberOfLines={1}>
+              {item.title}
             </Text>
-          )}
-        </View>
-      )}
-    </AppPress>
-  );
-});
+            {Boolean(item.subtitle) && (
+              <Text style={styles.slideSubtitle} numberOfLines={1}>
+                {item.subtitle}
+              </Text>
+            )}
+          </View>
+        )}
+      </AppPress>
+    );
+  },
+);
 
 // ─── MAIN COMPONENT ──────────────────────────────────────────
-const SuperBanner = ({ data, height = PAGE_WIDTH / 2.2 }: SuperBannerProps) => {
-  useRenderLog('SuperBanner');
+const SuperBanner = ({
+  data,
+  height,
+  loop = true,
+  autoplay = true,
+  autoplayInterval = 3500,
+  style,
+  onPressItem,
+}: SuperBannerProps) => {
+  const { width: pageWidth } = useWindowDimensions();
+  const resolvedHeight = height ?? pageWidth / 2.2;
+  const itemWidth = pageWidth - s(32);
+
   const styles = useStyles(createStyles);
   const progressValue = useSharedValue(0);
   const scaleValue = useSharedValue(1);
 
-  const tapGesture = Gesture.Tap()
-    .maxDuration(100000)
-    .onBegin(() => {
-      scaleValue.value = withTiming(0.96, { duration: 150 });
-    })
-    .onFinalize(() => {
-      scaleValue.value = withSpring(1, { damping: 15, stiffness: 200 });
-    });
+  useEffect(
+    () => () => {
+      cancelAnimation(scaleValue);
+    },
+    [scaleValue],
+  );
+
+  const tapGesture = useMemo(
+    () =>
+      Gesture.Tap()
+        .maxDuration(100000)
+        .onBegin(() => {
+          scaleValue.value = withTiming(0.96, { duration: 150 });
+        })
+        .onFinalize(() => {
+          scaleValue.value = withSpring(1, { damping: 15, stiffness: 200 });
+        }),
+    [scaleValue],
+  );
 
   const animatedScaleStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scaleValue.value }],
   }));
 
   const renderItem = useCallback(
-    ({ item }: { item: BannerItem }) => <BannerSlide item={item} height={height} />,
-    [height],
+    ({ item, index }: { item: BannerItem; index: number }) => (
+      <BannerSlide item={item} index={index} styles={styles} onPressItem={onPressItem} />
+    ),
+    [styles, onPressItem],
   );
 
-  const containerStyle = useMemo(() => ({ height: height + vs(24) }), [height]);
+  const containerStyle = useMemo(
+    () => [{ height: resolvedHeight + vs(24) }, style],
+    [resolvedHeight, style],
+  );
   const carouselStyle = useMemo(
-    () => [styles.carousel, { width: PAGE_WIDTH - s(32), height }],
-    [styles.carousel, height],
+    () => [styles.carousel, { width: itemWidth, height: resolvedHeight }],
+    [styles.carousel, itemWidth, resolvedHeight],
   );
   const carouselLayout = useMemo(
     () => ({
@@ -125,11 +188,11 @@ const SuperBanner = ({ data, height = PAGE_WIDTH / 2.2 }: SuperBannerProps) => {
       <GestureDetector gesture={tapGesture}>
         <Animated.View style={[styles.carouselWrapper, animatedScaleStyle]}>
           <Carousel
-            loop
-            itemSize={PAGE_WIDTH - s(32)}
+            loop={loop}
+            itemSize={itemWidth}
             style={carouselStyle}
-            autoplay
-            autoplayInterval={3500}
+            autoplay={autoplay}
+            autoplayInterval={autoplayInterval}
             data={data}
             progress={progressValue}
             layout={carouselLayout}
@@ -139,8 +202,13 @@ const SuperBanner = ({ data, height = PAGE_WIDTH / 2.2 }: SuperBannerProps) => {
       </GestureDetector>
 
       <View style={styles.paginationContainer} pointerEvents="none">
-        {data.map((_, index) => (
-          <PaginationDot key={index} index={index} progressValue={progressValue} />
+        {data.map((item, index) => (
+          <PaginationDot
+            key={item.id}
+            index={index}
+            progressValue={progressValue}
+            styles={styles}
+          />
         ))}
       </View>
     </View>
@@ -172,7 +240,7 @@ const createStyles = (theme: AppTheme) =>
       backgroundColor: 'transparent',
     },
     slideTitle: {
-      color: '#FFFFFF',
+      color: theme.textInverted,
       fontSize: fs(16),
       fontWeight: '700',
       textShadowColor: 'rgba(0,0,0,0.5)',

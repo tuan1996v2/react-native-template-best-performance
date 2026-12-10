@@ -1,5 +1,6 @@
-import React, { ReactNode, useMemo, useRef, useCallback } from 'react';
+import React, { ReactNode, useMemo, useRef, useCallback, useEffect } from 'react';
 import {
+  ActivityIndicator,
   StyleSheet,
   Text,
   View,
@@ -9,13 +10,17 @@ import {
   StyleProp,
   ColorValue,
 } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+} from 'react-native-reanimated';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
+import { s, vs, fs } from '@/theme/Responsive';
 
-import { s, vs, fs } from '../../../theme/Responsive';
-
-interface AppButtonProps {
+export interface AppButtonProps {
   onPress?: () => void;
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -25,9 +30,12 @@ interface AppButtonProps {
   bottomColor?: ColorValue;
   depth?: number;
   disabled?: boolean;
+  loading?: boolean;
   disableAnimation?: boolean;
   debounceTime?: number;
   title?: string;
+  testID?: string;
+  accessibilityLabel?: string;
 }
 
 const SPRING_CONFIG = {
@@ -46,27 +54,37 @@ const AppButton: React.FC<AppButtonProps> = ({
   bottomColor,
   depth = vs(6),
   disabled = false,
+  loading = false,
   disableAnimation = false,
   debounceTime = 0,
   title,
+  testID,
+  accessibilityLabel,
 }) => {
   const mode = useThemeStore(state => state.mode);
   const theme = ThemeTokens[mode];
+  const isDisabled = disabled || loading;
 
   const finalColor = color || theme.primary;
-  // If bottomColor is not provided, we could derive it or use a default
   const finalBottomColor =
     bottomColor || (mode === 'light' ? 'rgba(0,0,0,0.2)' : 'rgba(255,255,255,0.1)');
 
-  const push = useSharedValue(0);
+  const translateY = useSharedValue(0);
   const lastPressTime = useRef<number>(0);
 
+  useEffect(
+    () => () => {
+      cancelAnimation(translateY);
+    },
+    [translateY],
+  );
+
   const memoizedStyles = useMemo(() => {
-    const activeSurfaceColor = disabled ? theme.disabled : finalColor;
-    const activeBottomColor = disabled ? theme.disabledBottom : finalBottomColor;
+    const activeSurfaceColor = isDisabled ? theme.disabled : finalColor;
+    const activeBottomColor = isDisabled ? theme.disabledBottom : finalBottomColor;
 
     return {
-      wrapper: [style, disabled && { opacity: 0.6 }],
+      wrapper: [style, isDisabled && styles.disabledOpacity],
       bottom: [styles.bottomLayer, { backgroundColor: activeBottomColor, borderRadius: s(12) }],
       surface: [
         styles.surface,
@@ -82,32 +100,29 @@ const AppButton: React.FC<AppButtonProps> = ({
         styles.text,
         {
           marginBottom: -depth,
-          color: disabled ? theme.disabledText : '#FFFFFF',
+          color: isDisabled ? theme.disabledText : theme.textInverted,
         },
         textStyle,
       ],
     };
-  }, [finalColor, finalBottomColor, depth, disabled, style, contentStyle, textStyle, theme]);
+  }, [finalColor, finalBottomColor, depth, isDisabled, style, contentStyle, textStyle, theme]);
 
-  const animatedSurfaceStyle = useAnimatedStyle(() => {
-    if (disableAnimation) return { transform: [{ translateY: 0 }] };
-    return {
-      transform: [{ translateY: withSpring(push.value * depth, SPRING_CONFIG) }],
-    };
-  });
+  const animatedSurfaceStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.value }],
+  }));
 
   const handlePressIn = useCallback(() => {
-    if (disabled || disableAnimation) return;
-    push.value = 1;
-  }, [disabled, disableAnimation, push]);
+    if (isDisabled || disableAnimation) return;
+    translateY.value = withSpring(depth, SPRING_CONFIG);
+  }, [isDisabled, disableAnimation, depth, translateY]);
 
   const handlePressOut = useCallback(() => {
-    if (disabled || disableAnimation) return;
-    push.value = 0;
-  }, [disabled, disableAnimation, push]);
+    if (isDisabled || disableAnimation) return;
+    translateY.value = withSpring(0, SPRING_CONFIG);
+  }, [isDisabled, disableAnimation, translateY]);
 
   const handlePress = useCallback(() => {
-    if (disabled) return;
+    if (isDisabled) return;
 
     if (debounceTime > 0) {
       const now = Date.now();
@@ -116,7 +131,7 @@ const AppButton: React.FC<AppButtonProps> = ({
     }
 
     onPress?.();
-  }, [disabled, debounceTime, onPress]);
+  }, [isDisabled, debounceTime, onPress]);
 
   return (
     <View style={memoizedStyles.wrapper}>
@@ -124,15 +139,21 @@ const AppButton: React.FC<AppButtonProps> = ({
 
       <Animated.View style={animatedSurfaceStyle}>
         <Pressable
+          testID={testID}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel ?? title}
+          accessibilityState={{ disabled: isDisabled, busy: loading }}
           onPressIn={handlePressIn}
           onPressOut={handlePressOut}
           onPress={handlePress}
-          disabled={disabled}
+          disabled={isDisabled}
           unstable_pressDelay={0}
           hitSlop={s(8)}
           style={memoizedStyles.surface}>
           <View style={styles.contentContainer}>
-            {title ? (
+            {loading ? (
+              <ActivityIndicator size="small" color={theme.textInverted} />
+            ) : title ? (
               <Text style={memoizedStyles.text}>{title}</Text>
             ) : typeof children === 'string' ? (
               <Text style={memoizedStyles.text}>{children}</Text>
@@ -147,6 +168,9 @@ const AppButton: React.FC<AppButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
+  disabledOpacity: {
+    opacity: 0.6,
+  },
   bottomLayer: {
     position: 'absolute',
     width: '100%',

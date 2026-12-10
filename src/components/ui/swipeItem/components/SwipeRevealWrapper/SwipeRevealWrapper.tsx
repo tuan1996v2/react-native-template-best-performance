@@ -1,100 +1,98 @@
-import { useState } from 'react';
+import React, { memo, useCallback } from 'react';
 import type { TSwipeableItemWrapper } from '../../types';
-import Animated from 'react-native-reanimated';
+import { useSharedValue } from 'react-native-reanimated';
 import { ESwipeType } from '../../constants';
 import { View, type LayoutChangeEvent } from 'react-native';
-import createStyles from './SwipeRevealWrapper.styles';
+import styles from './SwipeRevealWrapper.styles';
 import { GestureDetectorComponent } from '../GestureDetectorComponent';
-import { useStyles } from '@/theme/useStyles';
 
-export const SwipeableItemWrapperComponent = ({
-  id,
-  children,
-  animationType,
-  leftSwipeView,
-  rightSwipeView,
-  leftFullSwipeView,
-  rightFullSwipeView,
-  onLeftFullSwipe,
-  onRightFullSwipe,
-  leftSwipeViewContainerStyle,
-  rightSwipeViewContainerStyle,
-  leftFullSwipeViewContainerStyle,
-  rightFullSwipeViewContainerStyle,
-  itemContainerStyle,
-}: TSwipeableItemWrapper) => {
-  const styles = useStyles(createStyles);
-  const [leftSwipeViewWidth, setLeftSwipeViewWidth] = useState(0);
-  const [rightSwipeViewWidth, setRightSwipeViewWidth] = useState(0);
-  const [itemWidth, setItemWidth] = useState(0);
+export const SwipeableItemWrapperComponent = memo(
+  ({
+    id,
+    children,
+    animationType,
+    leftSwipeView,
+    rightSwipeView,
+    leftFullSwipeView,
+    rightFullSwipeView,
+    onLeftFullSwipe,
+    onRightFullSwipe,
+    leftSwipeViewContainerStyle,
+    rightSwipeViewContainerStyle,
+    leftFullSwipeViewContainerStyle,
+    rightFullSwipeViewContainerStyle,
+    itemContainerStyle,
+  }: TSwipeableItemWrapper) => {
+    const leftSwipeViewWidth = useSharedValue(0);
+    const rightSwipeViewWidth = useSharedValue(0);
+    const itemWidth = useSharedValue(0);
 
-  const onLayoutLeftSwipeView = (event: LayoutChangeEvent) => {
-    setLeftSwipeViewWidth(event.nativeEvent.layout.width);
-  };
+    const onLayoutLeftSwipeView = useCallback(
+      (event: LayoutChangeEvent) => {
+        leftSwipeViewWidth.value = event.nativeEvent.layout.width;
+      },
+      [leftSwipeViewWidth],
+    );
 
-  const onLayoutRightSwipeView = (event: LayoutChangeEvent) => {
-    setRightSwipeViewWidth(event.nativeEvent.layout.width);
-  };
+    const onLayoutRightSwipeView = useCallback(
+      (event: LayoutChangeEvent) => {
+        rightSwipeViewWidth.value = event.nativeEvent.layout.width;
+      },
+      [rightSwipeViewWidth],
+    );
 
-  const onLayoutItem = (event: LayoutChangeEvent) => {
-    setItemWidth(event.nativeEvent.layout.width);
-  };
+    const onLayoutItem = useCallback(
+      (event: LayoutChangeEvent) => {
+        itemWidth.value = event.nativeEvent.layout.width;
+      },
+      [itemWidth],
+    );
 
-  return (
-    <View onLayout={onLayoutItem} key={id}>
-      <GestureDetectorComponent
-        onLeftFullSwipe={onLeftFullSwipe}
-        onRightFullSwipe={onRightFullSwipe}
-        id={id}
-        animationType={animationType}
-        leftSwipeViewWidth={leftSwipeViewWidth}
-        rightSwipeViewWidth={rightSwipeViewWidth}
-        itemWidth={itemWidth}
-        itemContainerStyle={itemContainerStyle}>
-        {children}
-      </GestureDetectorComponent>
-      {(animationType === ESwipeType.LEFT || animationType === ESwipeType.LEFT_RIGHT) &&
-      leftSwipeView ? (
-        <View
-          onLayout={onLayoutLeftSwipeView}
-          style={[
-            styles.rightContainer,
-            leftSwipeViewContainerStyle && leftSwipeViewContainerStyle,
-          ]}>
-          {leftSwipeView}
-        </View>
-      ) : null}
-      {(animationType === ESwipeType.RIGHT || animationType === ESwipeType.LEFT_RIGHT) &&
-      rightSwipeView ? (
-        <View
-          onLayout={onLayoutRightSwipeView}
-          style={[
-            styles.leftRevealedViewContainer,
-            rightSwipeViewContainerStyle && rightSwipeViewContainerStyle,
-          ]}>
-          {rightSwipeView}
-        </View>
-      ) : null}
-      {animationType === ESwipeType.RIGHT_FULL && rightFullSwipeView ? (
-        <View
-          style={[
-            styles.leftRevealedViewContainer,
-            styles.w100,
-            rightFullSwipeViewContainerStyle && rightFullSwipeViewContainerStyle,
-          ]}>
-          {rightFullSwipeView}
-        </View>
-      ) : null}
-      {animationType === ESwipeType.LEFT_FULL && leftFullSwipeView ? (
-        <Animated.View
-          style={[
-            styles.rightContainer,
-            styles.w100,
-            leftFullSwipeViewContainerStyle && leftFullSwipeViewContainerStyle,
-          ]}>
-          {leftFullSwipeView}
-        </Animated.View>
-      ) : null}
-    </View>
-  );
-};
+    return (
+      <View onLayout={onLayoutItem}>
+        <GestureDetectorComponent
+          onLeftFullSwipe={onLeftFullSwipe}
+          onRightFullSwipe={onRightFullSwipe}
+          id={id}
+          animationType={animationType}
+          leftSwipeViewWidth={leftSwipeViewWidth}
+          rightSwipeViewWidth={rightSwipeViewWidth}
+          itemWidth={itemWidth}
+          itemContainerStyle={itemContainerStyle}>
+          {children}
+        </GestureDetectorComponent>
+        {(animationType === ESwipeType.LEFT || animationType === ESwipeType.LEFT_RIGHT) &&
+        leftSwipeView ? (
+          <View
+            onLayout={onLayoutLeftSwipeView}
+            style={[styles.rightContainer, leftSwipeViewContainerStyle]}>
+            {leftSwipeView}
+          </View>
+        ) : null}
+        {(animationType === ESwipeType.RIGHT || animationType === ESwipeType.LEFT_RIGHT) &&
+        rightSwipeView ? (
+          <View
+            onLayout={onLayoutRightSwipeView}
+            style={[styles.leftRevealedViewContainer, rightSwipeViewContainerStyle]}>
+            {rightSwipeView}
+          </View>
+        ) : null}
+        {animationType === ESwipeType.RIGHT_FULL && rightFullSwipeView ? (
+          <View
+            style={[
+              styles.leftRevealedViewContainer,
+              styles.w100,
+              rightFullSwipeViewContainerStyle,
+            ]}>
+            {rightFullSwipeView}
+          </View>
+        ) : null}
+        {animationType === ESwipeType.LEFT_FULL && leftFullSwipeView ? (
+          <View style={[styles.rightContainer, styles.w100, leftFullSwipeViewContainerStyle]}>
+            {leftFullSwipeView}
+          </View>
+        ) : null}
+      </View>
+    );
+  },
+);

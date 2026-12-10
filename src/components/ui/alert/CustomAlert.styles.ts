@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { ms, s, vs, fs } from '../../../theme/Responsive';
+import { ms, s, vs, fs } from '@/theme/Responsive';
 import { AppTheme } from '@/theme/Colors';
 
 const createStyles = (theme: AppTheme) =>
@@ -31,6 +31,9 @@ const createStyles = (theme: AppTheme) =>
       paddingTop: vs(22),
       paddingBottom: vs(18),
       alignItems: 'center',
+    },
+    iconWrap: {
+      marginBottom: vs(10),
     },
     title: {
       fontSize: fs(17),
@@ -70,7 +73,6 @@ const createStyles = (theme: AppTheme) =>
       height: vs(46),
       paddingHorizontal: s(16),
     },
-    lastButton: {},
     buttonPressed: {
       backgroundColor: theme.mode === 'light' ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.08)',
     },
