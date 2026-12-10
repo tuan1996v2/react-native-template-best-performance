@@ -33,6 +33,7 @@ const createStyles = (theme: AppTheme) =>
       zIndex: 100,
     },
     headerGradient: {
+      backgroundColor: theme.headerBg,
       borderBottomWidth: 1,
       borderBottomColor: theme.divider,
     },

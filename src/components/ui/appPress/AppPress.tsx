@@ -29,7 +29,37 @@ interface Props {
   disableAnimation?: boolean;
 }
 
-const AppPress = ({
+const AppPressSimple = ({
+  onPress,
+  children,
+  style,
+  debounceTime = 500,
+  disabled = false,
+}: Props) => {
+  const lastPressTime = useRef(0);
+
+  const handlePress = useCallback(() => {
+    if (disabled) return;
+
+    const now = Date.now();
+    if (now - lastPressTime.current < debounceTime) {
+      return;
+    }
+
+    lastPressTime.current = now;
+    onPress?.();
+  }, [disabled, debounceTime, onPress]);
+
+  const flattenedStyle = useMemo(() => [styles.container, style], [style]);
+
+  return (
+    <Pressable onPress={handlePress} disabled={disabled} style={flattenedStyle}>
+      {children}
+    </Pressable>
+  );
+};
+
+const AppPressRipple = ({
   onPress,
   children,
   style,
@@ -38,7 +68,6 @@ const AppPress = ({
   rippleDuration = 400,
   debounceTime = 500,
   disabled = false,
-  disableAnimation = false,
 }: Props) => {
   const width = useSharedValue(0);
   const height = useSharedValue(0);
@@ -81,16 +110,13 @@ const AppPress = ({
       if (disabled) return;
 
       // Hiển thị animation ngay lập tức để người dùng có phản hồi (feedback)
-      if (!disableAnimation) {
-        centerX.value = event.nativeEvent.locationX;
-        centerY.value = event.nativeEvent.locationY;
-        progress.value = 0;
-        progress.value = withTiming(1, { duration: rippleDuration });
-      }
+      centerX.value = event.nativeEvent.locationX;
+      centerY.value = event.nativeEvent.locationY;
+      progress.value = 0;
+      progress.value = withTiming(1, { duration: rippleDuration });
 
       const now = Date.now();
       if (now - lastPressTime.current < debounceTime) {
-        console.log('AppPress: Chặn do đang trong thời gian debounce');
         return;
       }
 
@@ -98,7 +124,7 @@ const AppPress = ({
       onPress?.();
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [disabled, disableAnimation, debounceTime, rippleDuration, onPress],
+    [disabled, debounceTime, rippleDuration, onPress],
   );
 
   // Style array memoization
@@ -112,6 +138,13 @@ const AppPress = ({
       </View>
     </Pressable>
   );
+};
+
+const AppPress = (props: Props) => {
+  if (props.disableAnimation) {
+    return <AppPressSimple {...props} />;
+  }
+  return <AppPressRipple {...props} />;
 };
 
 const styles = StyleSheet.create({

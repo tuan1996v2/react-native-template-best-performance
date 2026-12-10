@@ -1,4 +1,4 @@
-import React, { useState, memo, useMemo, useCallback, useEffect } from 'react';
+import React, { useState, memo, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -35,6 +35,7 @@ export interface AppImageProps
   errorSource?: AppImageSource;
   errorText?: string;
   showIconLoading?: boolean;
+  showSkeleton?: boolean;
   animationDuration?: number;
   resizeMode?: ImageResizeMode;
   style?: StyleProp<ViewStyle>;
@@ -79,7 +80,49 @@ const getStableSourceKey = (source?: AppImageSource): string | number | undefine
   return undefined;
 };
 
-const AppImage: React.FC<AppImageProps> = ({
+type AppImageFastProps = Omit<
+  AppImageProps,
+  'loadingSource' | 'errorSource' | 'errorText' | 'showIconLoading' | 'showSkeleton'
+>;
+
+const AppImageFast: React.FC<AppImageFastProps> = ({
+  source,
+  thumbnailSource,
+  style,
+  animationDuration = 300,
+  resizeMode = 'cover',
+  contentFit,
+  cachePolicy = 'memory-disk',
+  recyclingKey,
+  onLoad,
+  onError,
+  ...rest
+}) => {
+  const sourceKey = getStableSourceKey(source);
+  const resolvedContentFit = contentFit ?? mapResizeModeToContentFit(resizeMode);
+  const finalSource = toExpoSource(source);
+  const resolvedThumbnailSource = toExpoSource(thumbnailSource);
+  const resolvedRecyclingKey =
+    recyclingKey ?? (sourceKey !== undefined ? String(sourceKey) : undefined);
+
+  return (
+    <ExpoImage
+      {...rest}
+      source={finalSource}
+      placeholder={resolvedThumbnailSource}
+      placeholderContentFit={resolvedContentFit}
+      style={style as ExpoImageProps['style']}
+      contentFit={resolvedContentFit}
+      cachePolicy={cachePolicy}
+      transition={animationDuration}
+      recyclingKey={resolvedRecyclingKey}
+      onLoad={onLoad}
+      onError={onError}
+    />
+  );
+};
+
+const AppImageRich: React.FC<AppImageProps> = ({
   source,
   thumbnailSource,
   loadingSource,
@@ -87,6 +130,7 @@ const AppImage: React.FC<AppImageProps> = ({
   errorText = 'Ảnh bị lỗi',
   style,
   showIconLoading,
+  showSkeleton = true,
   animationDuration = 300,
   resizeMode = 'cover',
   contentFit,
@@ -101,14 +145,11 @@ const AppImage: React.FC<AppImageProps> = ({
   const theme = ThemeTokens[mode];
 
   const sourceKey = getStableSourceKey(source);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | number | undefined>(undefined);
+  const [errorKey, setErrorKey] = useState<string | number | undefined>(undefined);
 
-  // Reset trạng thái dựa trên sourceKey ổn định (tránh flash khi parent truyền inline { uri })
-  useEffect(() => {
-    setIsLoaded(false);
-    setIsError(false);
-  }, [sourceKey]);
+  const isLoaded = sourceKey !== undefined && loadedKey === sourceKey;
+  const isError = sourceKey !== undefined && errorKey === sourceKey;
 
   const resolvedContentFit = contentFit ?? mapResizeModeToContentFit(resizeMode);
 
@@ -119,21 +160,31 @@ const AppImage: React.FC<AppImageProps> = ({
   const resolvedLoadingSource = useMemo(() => toExpoSource(loadingSource), [loadingSource]);
   const resolvedThumbnailSource = useMemo(() => toExpoSource(thumbnailSource), [thumbnailSource]);
 
+  // Chỉ cần overlay JS (spinner / loadingSource / skeleton) khi không dùng native placeholder
+  const needsJsOverlay =
+    Boolean(showIconLoading) ||
+    Boolean(resolvedLoadingSource) ||
+    (!resolvedThumbnailSource && showSkeleton);
+
   const handleLoad = useCallback(
     (e: ImageLoadEventData) => {
-      setIsLoaded(true);
+      if (needsJsOverlay) {
+        setLoadedKey(sourceKey);
+      }
       onLoad?.(e);
     },
-    [onLoad],
+    [needsJsOverlay, sourceKey, onLoad],
   );
 
   const handleError = useCallback(
     (e: ImageErrorEventData) => {
-      setIsError(true);
-      setIsLoaded(true);
+      setErrorKey(sourceKey);
+      if (needsJsOverlay) {
+        setLoadedKey(sourceKey);
+      }
       onError?.(e);
     },
-    [onError],
+    [needsJsOverlay, sourceKey, onError],
   );
 
   const resolvedRecyclingKey =
@@ -141,7 +192,7 @@ const AppImage: React.FC<AppImageProps> = ({
 
   return (
     <View style={[styles.container, style]}>
-      {!isLoaded && !isError && (
+      {needsJsOverlay && !isLoaded && !isError && (
         <View style={styles.absoluteFull} pointerEvents="none">
           {showIconLoading ? (
             <ActivityIndicator color={theme.primary} style={styles.absoluteFull} />
@@ -151,15 +202,6 @@ const AppImage: React.FC<AppImageProps> = ({
               style={styles.absoluteFull}
               contentFit="none"
             />
-          ) : resolvedThumbnailSource ? (
-            <View style={[styles.absoluteFull, styles.center]}>
-              <ExpoImage
-                source={resolvedThumbnailSource}
-                style={styles.absoluteFull}
-                contentFit={resolvedContentFit}
-              />
-              <ActivityIndicator color={theme.accent} />
-            </View>
           ) : (
             <AppSkeleton width="100%" height="100%" />
           )}
@@ -169,6 +211,8 @@ const AppImage: React.FC<AppImageProps> = ({
       <ExpoImage
         {...rest}
         source={finalSource}
+        placeholder={resolvedThumbnailSource}
+        placeholderContentFit={resolvedContentFit}
         style={styles.absoluteFull}
         contentFit={resolvedContentFit}
         cachePolicy={cachePolicy}
@@ -184,6 +228,31 @@ const AppImage: React.FC<AppImageProps> = ({
         </View>
       )}
     </View>
+  );
+};
+
+const AppImage: React.FC<AppImageProps> = ({
+  showSkeleton,
+  showIconLoading,
+  loadingSource,
+  errorSource,
+  errorText,
+  ...fastProps
+}) => {
+  // Fast-path: không cần View wrapper, useState, useStyles hay Zustand subscription
+  if (showSkeleton === false && !showIconLoading && !loadingSource && !errorSource) {
+    return <AppImageFast {...fastProps} />;
+  }
+
+  return (
+    <AppImageRich
+      {...fastProps}
+      showSkeleton={showSkeleton}
+      showIconLoading={showIconLoading}
+      loadingSource={loadingSource}
+      errorSource={errorSource}
+      errorText={errorText}
+    />
   );
 };
 

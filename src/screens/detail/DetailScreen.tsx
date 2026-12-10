@@ -196,14 +196,24 @@ const StoriesBar = React.memo(
           </View>
 
           {stories.map((item, idx) => (
-            <AppPress key={item.id} style={styles.storyItem} onPress={() => onStoryPress(idx)}>
+            <AppPress
+              key={item.id}
+              disableAnimation
+              style={styles.storyItem}
+              onPress={() => onStoryPress(idx)}>
               <LinearGradient
                 colors={STORY_RING_COLORS}
                 style={styles.storyRing}
                 start={GRADIENT_START}
                 end={GRADIENT_END}>
                 <View style={styles.storyAvatarInner}>
-                  <AppImage source={{ uri: item.avatar }} style={styles.storyAvatarImage} />
+                  <AppImage
+                    source={{ uri: item.avatar }}
+                    style={styles.storyAvatarImage}
+                    showSkeleton={false}
+                    animationDuration={0}
+                    decodeFormat="rgb"
+                  />
                 </View>
               </LinearGradient>
               <Text style={styles.storyName} numberOfLines={1}>
@@ -239,8 +249,15 @@ const HeaderBar = React.memo(({ scrollToTop }: { scrollToTop: () => void }) => {
   );
 });
 
-// ─── KEY EXTRACTOR (stable ref outside component) ───
+// ─── KEY EXTRACTOR & ITEM TYPE (stable ref outside component) ───
 const keyExtractor = (item: SocialPost) => item.id;
+
+const getItemType = (item: SocialPost) => {
+  const len = item.postImages.length;
+  if (len === 0) return 'text';
+  if (len <= 4) return `img_${len}`;
+  return 'img_4plus';
+};
 
 // ─── MAIN SCREEN ──────────────────────────────────────────────
 type DetailScreenProps = StaticScreenProps<{ productId?: number } | undefined>;
@@ -278,6 +295,7 @@ const DetailScreen: React.FC<DetailScreenProps> = () => {
   const headerTranslateY = useSharedValue(0);
   const lastScrollY = useSharedValue(0);
   const showScrollBtn = useSharedValue(0);
+  const isFabVisible = useSharedValue(0);
 
   // 🚀 useAnimatedScrollHandler — 100% UI thread, ZERO JS bridge
   const scrollHandler = useAnimatedScrollHandler({
@@ -295,9 +313,10 @@ const DetailScreen: React.FC<DetailScreenProps> = () => {
 
       lastScrollY.value = y;
 
-      // FAB scroll-to-top
+      // FAB scroll-to-top (so sánh với target state để không restart withSpring liên tục)
       const shouldShow = y > 600 ? 1 : 0;
-      if (shouldShow !== Math.round(showScrollBtn.value)) {
+      if (shouldShow !== isFabVisible.value) {
+        isFabVisible.value = shouldShow;
         showScrollBtn.value = withSpring(shouldShow, {
           damping: 14,
           stiffness: 100,
@@ -346,20 +365,23 @@ const DetailScreen: React.FC<DetailScreenProps> = () => {
           data={DATA}
           renderItem={renderItem as unknown as FlashListProps<unknown>['renderItem']}
           keyExtractor={keyExtractor as unknown as FlashListProps<unknown>['keyExtractor']}
-          drawDistance={250}
+          getItemType={getItemType as unknown as FlashListProps<unknown>['getItemType']}
+          drawDistance={600}
           contentContainerStyle={listContentStyle}
           showsVerticalScrollIndicator={false}
           onScroll={scrollHandler}
-          scrollEventThrottle={16}
+          scrollEventThrottle={8}
         />
 
         {/* ── COLLAPSIBLE HEADER (absolute overlay) ─── */}
-        <Animated.View style={[styles.collapsibleHeader, headerAnimatedStyle]}>
-          <LinearGradient colors={[theme.headerBg, theme.headerBg]} style={styles.headerGradient}>
+        <Animated.View
+          style={[styles.collapsibleHeader, headerAnimatedStyle]}
+          renderToHardwareTextureAndroid>
+          <View style={styles.headerGradient}>
             <View style={spacerStyle} />
             <HeaderBar scrollToTop={scrollToTop} />
             <StoriesBar stories={STORIES} onStoryPress={handleStoryPress} />
-          </LinearGradient>
+          </View>
         </Animated.View>
 
         {/* ── FAB SCROLL TO TOP ───────────── */}
