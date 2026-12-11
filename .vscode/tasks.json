@@ -20,7 +20,7 @@
       "label": "🟢 [RUN] Android Dev (Flavor devDebug)",
       "type": "shell",
       "command": "yarn android",
-      "detail": "Chuyển môi trường Dev, chạy Android devDebug (.dev) và mở cổng Metro 8081.",
+      "detail": "Chuyển môi trường Dev, chạy Android devDebug (.dev) và mở cổng Metro 8081 + Reactotron 9090.",
       "problemMatcher": []
     },
     {
@@ -41,7 +41,7 @@
       "label": "🟡 [RUN] Android Staging (Flavor stagingDebug)",
       "type": "shell",
       "command": "yarn android:staging",
-      "detail": "Chuyển môi trường Staging, chạy Android stagingDebug (.staging) và mở cổng Metro 8081.",
+      "detail": "Chuyển môi trường Staging, chạy Android stagingDebug (.staging) và mở cổng Metro 8081 + Reactotron 9090.",
       "problemMatcher": []
     },
     {
