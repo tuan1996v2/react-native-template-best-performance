@@ -236,7 +236,8 @@ template/
 │   │
 │   ├── screens/               # 📱 Màn hình ứng dụng
 │   │   ├── home/              #     Trang chủ Bento Grid, Tech Specs, ChatDemo, Settings, WebView, 5-tap QA Trigger
-│   │   ├── settings/          #     ⚙️ Cài Đặt & Bảo Mật (FaceID/Vân tay MMKV AES, Theme/Ngôn ngữ, Tải file % 0 re-render, Dọn Cache)
+│   │   ├── settings/          #     ⚙️ Cài Đặt & Bảo Mật (FaceID/Vân tay MMKV AES, DevTools Overlays, Theme/Ngôn ngữ, Tải file % 0 re-render, Dọn Cache)
+│   │   ├── map/               #     🗺️ Bản Đồ & Chỉ Đường 100% Free (Leaflet + OSM/Esri + Photon/Nominatim/Open-Meteo + OSRM + GPS, prune qua @module:map)
 │   │   ├── webview/           #     🌐 WebView nội bộ (`react-native-webview`) + `AppProgressBar` + Back/Forward/Reload
 │   │   ├── diagnostics/       #     🔥 FlightRecorderScreen — Nhật ký hộp đen Timeline & 1-Tap Copy JSON gửi Dev
 │   │   ├── componentGallery/  #     🧩 Thư viện tra cứu & demo toàn bộ UI components
@@ -562,6 +563,8 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | **Expo Camera & Picker** | 58.0.x      | Module Camera (`expo-camera`) chụp/quay/quét QR & chọn ảnh Photo Picker (`expo-image-picker`, không cần `READ_MEDIA_IMAGES`) |
 | **RN Video (Nitro v7)**  | 7.0.x       | Trình phát video Nitro Modules hiệu năng cao qua component dùng chung `AppVideoPlayer` (`VideoScreen` & `ComponentGallery`) |
 | **WebView Browser**      | 14.0.x      | Trình duyệt nội bộ (`react-native-webview`) kèm thanh % `AppProgressBar` (0 re-render) & Back/Forward/Reload |
+| **Interactive Map**      | Leaflet 1.9 | Bản đồ 100% Free không API key (OSM/Esri tiles, Photon/Nominatim/Open-Meteo search, OSRM routing, Haversine & GPS) |
+| **Core UI Kit & Atoms**  | Reanimated 4| `AppBottomSheet` 120 FPS đa snap points + bộ Atom (`AppSwitch`, `AppCheckbox`, `AppTag`, `AppAvatar`) + `useDevOverlayStore` |
 | **MMKV**                 | 4.3.x       | Lưu trữ key-value Nitro JSI siêu tốc, nhanh gấp 30 lần AsyncStorage                                             |
 | **Firebase Crashlytics** | 27.2.x      | Báo cáo Native + JS Crash miễn phí 100%, custom keys & logs (tự tắt ở Debug để giữ sạch Dashboard)              |
 | **Firebase Analytics**   | 27.2.x      | Tự động track `screen_view`, sự kiện hành vi và đồng bộ User ID với Modular API                                 |

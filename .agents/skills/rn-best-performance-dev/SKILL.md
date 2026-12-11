@@ -168,6 +168,12 @@ Template được thiết kế để duy trì **60 - 120 FPS mượt mà trên c
 | **`CameraViewfinder`** | `@/components/ui/cameraViewfinder/CameraViewfinder` | Khung quét QR/Barcode dùng `expo-camera`, scan line chạy GPU `translateY` (`isScanning`, `flashEnabled`, `height`, `onBarcodeScanned`). |
 | **`BlurContainer` / `IconButton`** | `@/components/ui/blurContainer/BlurContainer`, `@/components/ui/iconButton/IconButton` | Kính mờ iOS + fallback bán trong suốt nhẹ GPU trên Android. `IconButton` nhận cả `PressableProps` và `tint`/`intensity`. |
 | **`Toast` & `CustomAlert`** | `@/components/ui/alert/useAlertStore`, `@/components/ui/toast/ChatToastManager` | `toast.success/error/warning()` & `chatToastManager.onNewMessage()` dùng chung **1 `ToastContainer`** duy nhất ở root (Dark/Light Mode, chống deadlock). `useAlertStore.getState().showAlert(...)` hỗ trợ `icon`, exit animation & Android Back. |
+| **`AppBottomSheet`** | `@/components/ui/bottomSheet/AppBottomSheet` | Bottom Sheet 120 FPS (Gesture Handler + Reanimated 4): hỗ trợ đa `snapPoints`, chạm nền mờ đóng, kéo xuống đóng, Android Back và `GestureHandlerRootView` bên trong `Modal`. |
+| **`AppSwitch`** | `@/components/ui/appSwitch/AppSwitch` | Switch Reanimated 4 (`size="sm" \| "md" \| "lg"`, `haptic`, `label`, `description`, Dark/Light). Dùng thay cho `<Switch>` thô của RN. |
+| **`AppCheckbox`** | `@/components/ui/appCheckbox/AppCheckbox` | Checkbox Reanimated 4 với spring check pop (`size="sm" \| "md" \| "lg"`, `haptic`, `label`, `description`). |
+| **`AppTag`** | `@/components/ui/appTag/AppTag` | Tag/Chip đa biến thể (`variant="soft" \| "solid" \| "outline"`, `tone`, `size`, `selected`, `onPress`, `onRemove`). |
+| **`AppAvatar`** | `@/components/ui/appAvatar/AppAvatar` | Avatar dùng `expo-image` (`memory-disk`) tự fallback chữ cái đầu có màu ổn định + `status="online" \| "offline" \| "busy"` + `size="xs".."xl"`. |
+| **`useDevOverlayStore`** | `@/store/useDevOverlayStore` | Store Zustand + MMKV ẩn/hiện 4 nút nổi (`fpsHud`, `themeSwitch`, `crashButton`, `networkButton`) toàn cục hoặc theo từng màn hình (`setScreenOverlaysHidden`). |
 | **`GlobalLoading`** | `@/store/useLoadingStore` | `GlobalLoading.show(msg)` / `GlobalLoading.hide()` — ref-counted, atomic selector. |
 
 ---
