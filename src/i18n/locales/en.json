@@ -121,6 +121,10 @@
         "title": "Floating Modal",
         "subtitle": "Glassmorphism & spring animations"
       },
+      "bottom_sheet": {
+        "title": "Bottom Sheet & Atoms",
+        "subtitle": "120 FPS sheet + Switch, Tag, Avatar"
+      },
       "language": {
         "title": "Multilingual (i18n)",
         "subtitle": "English / Tiếng Việt"

@@ -1,5 +1,5 @@
 import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import * as Application from 'expo-application';
 import { Directory, Paths } from 'expo-file-system';
 import { Image as ExpoImage } from 'expo-image';
@@ -10,6 +10,7 @@ import { toast } from '@/components/ui/alert/useAlertStore';
 import AppHeader from '@/components/ui/appHeader/AppHeader';
 import AppPress from '@/components/ui/appPress/AppPress';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
+import AppSwitch from '@/components/ui/appSwitch/AppSwitch';
 import AppText from '@/components/ui/appText/AppText';
 import { BUILD_VERSION, PRIVACY_POLICY_URL } from '@/env';
 import i18n, { changeAppLanguage } from '@/i18n/i18n';
@@ -300,11 +301,11 @@ const SettingsScreen = memo(() => {
                     {biometricLabel}
                   </AppText>
                 </View>
-                <Switch
+                <AppSwitch
+                  size="sm"
+                  haptic={false}
                   value={biometricEnabled}
                   onValueChange={handleToggleBiometric}
-                  trackColor={{ false: theme.divider, true: theme.primary }}
-                  thumbColor="#FFFFFF"
                 />
               </View>
             </View>
@@ -323,14 +324,10 @@ const SettingsScreen = memo(() => {
                     {t('settings.overlay_auto_hide_desc')}
                   </AppText>
                 </View>
-                <Switch
+                <AppSwitch
+                  size="sm"
                   value={autoHideOnFullScreens}
-                  onValueChange={v => {
-                    hapticFeedback.selection();
-                    setAutoHideOnFullScreens(v);
-                  }}
-                  trackColor={{ false: theme.divider, true: theme.primary }}
-                  thumbColor="#FFFFFF"
+                  onValueChange={setAutoHideOnFullScreens}
                 />
               </View>
 
@@ -338,14 +335,10 @@ const SettingsScreen = memo(() => {
                 <AppText variant="bodySm" weight="semibold">
                   {t('settings.overlay_theme')}
                 </AppText>
-                <Switch
+                <AppSwitch
+                  size="sm"
                   value={showThemeSwitch}
-                  onValueChange={v => {
-                    hapticFeedback.selection();
-                    setOverlayVisible('themeSwitch', v);
-                  }}
-                  trackColor={{ false: theme.divider, true: theme.primary }}
-                  thumbColor="#FFFFFF"
+                  onValueChange={v => setOverlayVisible('themeSwitch', v)}
                 />
               </View>
 
@@ -353,14 +346,10 @@ const SettingsScreen = memo(() => {
                 <AppText variant="bodySm" weight="semibold">
                   {t('settings.overlay_fps')}
                 </AppText>
-                <Switch
+                <AppSwitch
+                  size="sm"
                   value={showFpsHud}
-                  onValueChange={v => {
-                    hapticFeedback.selection();
-                    setOverlayVisible('fpsHud', v);
-                  }}
-                  trackColor={{ false: theme.divider, true: theme.primary }}
-                  thumbColor="#FFFFFF"
+                  onValueChange={v => setOverlayVisible('fpsHud', v)}
                 />
               </View>
 
@@ -368,14 +357,10 @@ const SettingsScreen = memo(() => {
                 <AppText variant="bodySm" weight="semibold">
                   {t('settings.overlay_network')}
                 </AppText>
-                <Switch
+                <AppSwitch
+                  size="sm"
                   value={showNetworkButton}
-                  onValueChange={v => {
-                    hapticFeedback.selection();
-                    setOverlayVisible('networkButton', v);
-                  }}
-                  trackColor={{ false: theme.divider, true: theme.primary }}
-                  thumbColor="#FFFFFF"
+                  onValueChange={v => setOverlayVisible('networkButton', v)}
                 />
               </View>
 
@@ -383,14 +368,10 @@ const SettingsScreen = memo(() => {
                 <AppText variant="bodySm" weight="semibold">
                   {t('settings.overlay_crash')}
                 </AppText>
-                <Switch
+                <AppSwitch
+                  size="sm"
                   value={showCrashButton}
-                  onValueChange={v => {
-                    hapticFeedback.selection();
-                    setOverlayVisible('crashButton', v);
-                  }}
-                  trackColor={{ false: theme.divider, true: theme.primary }}
-                  thumbColor="#FFFFFF"
+                  onValueChange={v => setOverlayVisible('crashButton', v)}
                 />
               </View>
             </View>

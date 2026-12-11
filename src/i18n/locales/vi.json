@@ -121,6 +121,10 @@
         "title": "Cửa Sổ Nổi (Modal)",
         "subtitle": "Kính mờ & hoạt ảnh mượt"
       },
+      "bottom_sheet": {
+        "title": "Bottom Sheet & Atoms",
+        "subtitle": "Kéo thả 120 FPS + Switch, Tag, Avatar"
+      },
       "language": {
         "title": "Đa Ngôn Ngữ (i18n)",
         "subtitle": "Tiếng Việt / English"

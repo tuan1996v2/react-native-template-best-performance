@@ -2,13 +2,18 @@ import React, { memo, useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { cancelAnimation, useSharedValue, withTiming } from 'react-native-reanimated';
 import AppButton from '@/components/ui/appButton/AppButton';
+import AppAvatar from '@/components/ui/appAvatar/AppAvatar';
+import AppCheckbox from '@/components/ui/appCheckbox/AppCheckbox';
 import AppHeader from '@/components/ui/appHeader/AppHeader';
 import AppImage from '@/components/ui/appImage/AppImage';
 import AppPress from '@/components/ui/appPress/AppPress';
 import AppProgressBar from '@/components/ui/appProgress/AppProgressBar';
+import AppSwitch from '@/components/ui/appSwitch/AppSwitch';
+import AppTag from '@/components/ui/appTag/AppTag';
 import AppText from '@/components/ui/appText/AppText';
 import AppInputSearch from '@/components/ui/appTextInput/AppInputSearch';
 import AppVideoPlayer from '@/components/ui/appVideo/AppVideoPlayer';
+import AppBottomSheet from '@/components/ui/bottomSheet/AppBottomSheet';
 import Countdown from '@/components/ui/countdown/Countdown';
 import EmptyState from '@/components/ui/emptyState/EmptyState';
 import { IconButton } from '@/components/ui/iconButton/IconButton';
@@ -347,3 +352,185 @@ export const HapticsPreview = memo(
     );
   },
 );
+
+export const BottomSheetPreview = memo(
+  ({ theme, onAction }: { theme: AppTheme; onAction: (msg: string) => void }) => {
+    const styles = useStyles(createStyles);
+    const [visible, setVisible] = useState(false);
+
+    return (
+      <View style={styles.previewRow}>
+        <AppButton size="sm" depth={3} color={theme.primary} onPress={() => setVisible(true)}>
+          Mở AppBottomSheet (Snap 45% / 80%)
+        </AppButton>
+        <AppBottomSheet
+          visible={visible}
+          onClose={() => setVisible(false)}
+          title="Bộ lọc & Tuỳ chọn nhanh"
+          subtitle="Kéo thanh trên cùng để chuyển Snap Point hoặc kéo xuống để đóng"
+          snapPoints={[0.45, 0.8]}>
+          <View style={styles.previewColumn}>
+            <AppText variant="bodySm" color="secondary">
+              Sheet chạy 100% trên UI Thread (Gesture Handler + Reanimated 4), chạm nền mờ hoặc nút
+              Back Android để đóng mượt mà.
+            </AppText>
+            <AppButton
+              size="md"
+              depth={4}
+              color={theme.primary}
+              onPress={() => {
+                setVisible(false);
+                onAction('Đã xác nhận từ AppBottomSheet!');
+              }}>
+              Xác nhận & Đóng Sheet
+            </AppButton>
+          </View>
+        </AppBottomSheet>
+      </View>
+    );
+  },
+);
+
+export const SwitchPreview = memo(() => {
+  const styles = useStyles(createStyles);
+  const [smVal, setSmVal] = useState(true);
+  const [mdVal, setMdVal] = useState(false);
+  const [lgVal, setLgVal] = useState(true);
+
+  return (
+    <View style={styles.previewColumn}>
+      <AppSwitch
+        size="sm"
+        value={smVal}
+        onValueChange={setSmVal}
+        label="Size sm (Compact)"
+        description="Phù hợp Settings row, 120 FPS Reanimated 4"
+      />
+      <AppSwitch size="md" value={mdVal} onValueChange={setMdVal} label="Size md (Standard)" />
+      <View style={styles.previewRow}>
+        <AppSwitch size="lg" value={lgVal} onValueChange={setLgVal} label="Size lg" />
+        <AppSwitch size="sm" value={true} disabled onValueChange={setSmVal} label="Disabled" />
+      </View>
+    </View>
+  );
+});
+
+export const CheckboxPreview = memo(({ theme }: { theme: AppTheme }) => {
+  const styles = useStyles(createStyles);
+  const [agree, setAgree] = useState(true);
+  const [remember, setRemember] = useState(false);
+  const [customColor, setCustomColor] = useState(true);
+
+  return (
+    <View style={styles.previewColumn}>
+      <AppCheckbox
+        size="sm"
+        checked={agree}
+        onChange={setAgree}
+        label="Size sm — Đồng ý điều khoản sử dụng"
+        description="Tick vẽ bằng Animated spring + Haptic Feedback"
+      />
+      <AppCheckbox
+        size="md"
+        checked={remember}
+        onChange={setRemember}
+        label="Size md — Ghi nhớ phiên đăng nhập"
+      />
+      <AppCheckbox
+        size="lg"
+        checked={customColor}
+        color={theme.success}
+        onChange={setCustomColor}
+        label="Size lg — Màu tuỳ chỉnh (theme.success)"
+      />
+    </View>
+  );
+});
+
+export const TagPreview = memo(({ onAction }: { onAction: (msg: string) => void }) => {
+  const styles = useStyles(createStyles);
+  const [selectedFilter, setSelectedFilter] = useState<'all' | 'fast' | 'native'>('fast');
+  const [showRemovable, setShowRemovable] = useState(true);
+
+  return (
+    <View style={styles.previewColumn}>
+      <View style={styles.previewRow}>
+        <AppTag
+          label="Tất cả"
+          size="sm"
+          selected={selectedFilter === 'all'}
+          onPress={() => setSelectedFilter('all')}
+        />
+        <AppTag
+          label="120 FPS"
+          size="sm"
+          tone="success"
+          selected={selectedFilter === 'fast'}
+          onPress={() => setSelectedFilter('fast')}
+        />
+        <AppTag
+          label="Fabric"
+          size="sm"
+          tone="primary"
+          selected={selectedFilter === 'native'}
+          onPress={() => setSelectedFilter('native')}
+        />
+      </View>
+      <View style={styles.previewRow}>
+        <AppTag label="Soft Warning" size="sm" tone="warning" variant="soft" />
+        <AppTag label="Solid Error" size="sm" tone="error" variant="solid" />
+        <AppTag label="Outline" size="sm" tone="neutral" variant="outline" />
+        {showRemovable ? (
+          <AppTag
+            label="Đóng Tag"
+            size="sm"
+            tone="primary"
+            variant="soft"
+            onRemove={() => {
+              setShowRemovable(false);
+              onAction('Đã xoá AppTag');
+            }}
+          />
+        ) : (
+          <AppTag
+            label="+ Hiện lại Tag"
+            size="sm"
+            tone="success"
+            variant="outline"
+            onPress={() => setShowRemovable(true)}
+          />
+        )}
+      </View>
+    </View>
+  );
+});
+
+export const AvatarPreview = memo(({ onAction }: { onAction: (msg: string) => void }) => {
+  const styles = useStyles(createStyles);
+
+  return (
+    <View style={styles.previewColumn}>
+      <View style={styles.previewRow}>
+        <AppAvatar
+          uri={SAMPLE_GALLERY_IMAGES[0]}
+          name="Expo Image"
+          size="lg"
+          status="online"
+          onPress={() => onAction('AppAvatar: Ảnh cached memory-disk')}
+        />
+        <AppAvatar
+          name="Tuấn Nguyễn"
+          size="lg"
+          status="online"
+          onPress={() => onAction('AppAvatar: Tuấn Nguyễn (Online)')}
+        />
+        <AppAvatar name="React Native" size="md" status="busy" />
+        <AppAvatar name="VTS" size="sm" status="offline" />
+        <AppAvatar name="A" size="xs" />
+      </View>
+      <AppText variant="caption" color="secondary">
+        Hỗ trợ 5 size (xs → xl), ExpoImage cache & fallback 2 chữ cái tự động
+      </AppText>
+    </View>
+  );
+});

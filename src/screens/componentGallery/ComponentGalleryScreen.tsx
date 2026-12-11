@@ -21,7 +21,10 @@ import { vs } from '@/theme/Responsive';
 import { useStyles } from '@/theme/useStyles';
 import createStyles from './ComponentGalleryScreen.styles';
 import {
+  AvatarPreview,
   BannerPreview,
+  BottomSheetPreview,
+  CheckboxPreview,
   CountdownPreview,
   EmptyStatePreview,
   HapticsPreview,
@@ -33,6 +36,8 @@ import {
   RecordingTimerPreview,
   SAMPLE_GALLERY_IMAGES,
   SearchInputPreview,
+  SwitchPreview,
+  TagPreview,
   TypographyPreview,
   VideoPreview,
 } from './components/GalleryPreviews';
@@ -114,6 +119,51 @@ const ComponentGalleryScreen = () => {
         desc: 'Wrapper expo-image hỗ trợ progressive thumbnail, memory-disk cache và shimmer skeleton.',
         badge: 'Memory-Disk',
         renderPreview: () => <ImagePreview />,
+      },
+      {
+        id: 'app-bottom-sheet',
+        name: 'AppBottomSheet (120 FPS Gesture)',
+        category: 'FEEDBACK',
+        path: 'src/components/ui/bottomSheet/AppBottomSheet.tsx',
+        desc: 'Bottom Sheet nhúng mọi nơi dùng Gesture Handler + Reanimated 4: đa snap point, chạm nền mờ đóng.',
+        badge: '120 FPS',
+        renderPreview: (th, onAct) => <BottomSheetPreview theme={th} onAction={onAct} />,
+      },
+      {
+        id: 'app-switch',
+        name: 'AppSwitch (120 FPS Switch)',
+        category: 'INPUTS',
+        path: 'src/components/ui/appSwitch/AppSwitch.tsx',
+        desc: 'Công tắc bật/tắt Reanimated 4 trên UI Thread, hỗ trợ sm/md/lg, label, description và haptic.',
+        badge: 'Reanimated 4',
+        renderPreview: () => <SwitchPreview />,
+      },
+      {
+        id: 'app-checkbox',
+        name: 'AppCheckbox (Spring Checkbox)',
+        category: 'INPUTS',
+        path: 'src/components/ui/appCheckbox/AppCheckbox.tsx',
+        desc: 'Checkbox hoạt ảnh spring + haptic feedback, hỗ trợ 3 kích thước sm/md/lg và Dark/Light token.',
+        badge: 'Spring UI',
+        renderPreview: th => <CheckboxPreview theme={th} />,
+      },
+      {
+        id: 'app-tag',
+        name: 'AppTag (Chip & Badge)',
+        category: 'INPUTS',
+        path: 'src/components/ui/appTag/AppTag.tsx',
+        desc: 'Chip / Badge / Filter Tag chuẩn hóa 3 variant (soft/solid/outline), 5 tone màu và nút đóng onRemove.',
+        badge: 'Variants',
+        renderPreview: (_th, onAct) => <TagPreview onAction={onAct} />,
+      },
+      {
+        id: 'app-avatar',
+        name: 'AppAvatar (Image & Initials)',
+        category: 'MEDIA',
+        path: 'src/components/ui/appAvatar/AppAvatar.tsx',
+        desc: 'Avatar dùng expo-image cache memory-disk, tự fallback chữ cái đầu theo tên + chấm trạng thái.',
+        badge: 'ExpoImage',
+        renderPreview: (_th, onAct) => <AvatarPreview onAction={onAct} />,
       },
       {
         id: 'super-banner',
@@ -383,12 +433,13 @@ const ComponentGalleryScreen = () => {
           </View>
         ),
       },
+      // @module:map:start
       {
         id: 'interactive-map',
         name: 'Interactive Map (Leaflet + OSRM)',
         category: 'MEDIA',
         path: 'src/screens/map/MapScreen.tsx',
-        desc: 'Bản đồ 100% Free: Tìm kiếm Photon, chạm/kéo thả ghim A→B, lấy tên địa chỉ, chỉ đường OSRM & đo Haversine.',
+        desc: 'Bản đồ 100% Free: Tìm kiếm Photon/Nominatim/Open-Meteo, GPS Vị trí của tôi, ghim A→B, chỉ đường OSRM & đo Haversine.',
         badge: '100% Free',
         renderPreview: () => (
           <View style={styles.previewRow}>
@@ -401,6 +452,7 @@ const ComponentGalleryScreen = () => {
           </View>
         ),
       },
+      // @module:map:end
       {
         id: 'in-app-webview',
         name: 'In-App WebView Browser',

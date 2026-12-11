@@ -5,8 +5,15 @@ import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as AppIcons from '@/assets/icon';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
+import AppAvatar from '@/components/ui/appAvatar/AppAvatar';
+import AppButton from '@/components/ui/appButton/AppButton';
+import AppCheckbox from '@/components/ui/appCheckbox/AppCheckbox';
 import AppPress from '@/components/ui/appPress/AppPress';
 import AppScreen from '@/components/ui/appScreen/AppScreen';
+import AppSwitch from '@/components/ui/appSwitch/AppSwitch';
+import AppTag from '@/components/ui/appTag/AppTag';
+import AppText from '@/components/ui/appText/AppText';
+import AppBottomSheet from '@/components/ui/bottomSheet/AppBottomSheet';
 import { BUILD_VERSION, IS_DEV, PRIVACY_POLICY_URL } from '@/env';
 import { getFCMTokenAndSendToServer } from '@/firebase/fcmService';
 import useRenderLog from '@/hooks/useRenderLog';
@@ -30,6 +37,10 @@ const HomeScreen = () => {
   const secretTapCountRef = useRef(0);
   const secretTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [triggerCrash, setTriggerCrash] = useState(false);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [sheetUiThread, setSheetUiThread] = useState(true);
+  const [sheetHaptic, setSheetHaptic] = useState(true);
+  const [sheetSnapMode, setSheetSnapMode] = useState<'48%' | '78%' | '120 FPS'>('48%');
 
   const showToast = useAlertStore(state => state.showToast);
   const showAlert = useAlertStore(state => state.showAlert);
@@ -126,9 +137,11 @@ const HomeScreen = () => {
     });
   }, [t]);
 
+  // @module:map:start
   const handleOpenMap = useCallback(() => {
     NavigationService.navigate('MapScreen');
   }, []);
+  // @module:map:end
 
   const showModal = useCallback(() => {
     NavigationService.navigate('MyModalScreen');
@@ -221,6 +234,22 @@ const HomeScreen = () => {
       title: t('common.privacy_policy'),
     });
   }, [t]);
+
+  const handleOpenBottomSheet = useCallback(() => {
+    setIsSheetOpen(true);
+  }, []);
+
+  const handleCloseBottomSheet = useCallback(() => {
+    setIsSheetOpen(false);
+  }, []);
+
+  const handleConfirmBottomSheet = useCallback(() => {
+    setIsSheetOpen(false);
+    showToast(
+      `AppBottomSheet • ${sheetSnapMode} • UI Thread: ${sheetUiThread ? 'ON' : 'OFF'}`,
+      'success',
+    );
+  }, [sheetSnapMode, sheetUiThread, showToast]);
 
   const displayVersion = Application.nativeApplicationVersion || BUILD_VERSION;
   const headerPaddingStyle = useMemo(() => ({ paddingTop: insets.top + vs(8) }), [insets.top]);
@@ -451,6 +480,7 @@ const HomeScreen = () => {
                 color={theme.mode === 'light' ? '#0284C7' : '#38BDF8'}
                 onPress={handleOpenWebView}
               />
+              {/* @module:map:start */}
               <BentoCard
                 title={t('home.features.map.title')}
                 subtitle={t('home.features.map.subtitle')}
@@ -459,6 +489,7 @@ const HomeScreen = () => {
                 color={theme.mode === 'light' ? '#16A34A' : '#4ADE80'}
                 onPress={handleOpenMap}
               />
+              {/* @module:map:end */}
             </View>
           </View>
 
@@ -475,6 +506,14 @@ const HomeScreen = () => {
                 badge="Sheet"
                 color={theme.mode === 'light' ? '#A855F7' : '#C084FC'}
                 onPress={showModal}
+              />
+              <BentoCard
+                title={t('home.features.bottom_sheet.title')}
+                subtitle={t('home.features.bottom_sheet.subtitle')}
+                icon={AppIcons.IconModal}
+                badge="120 FPS"
+                color={theme.mode === 'light' ? '#7C3AED' : '#A78BFA'}
+                onPress={handleOpenBottomSheet}
               />
               <BentoCard
                 title={t('home.features.alert.title')}
@@ -543,6 +582,71 @@ const HomeScreen = () => {
             </Pressable>
           </View>
         </ScrollView>
+
+        <AppBottomSheet
+          visible={isSheetOpen}
+          onClose={handleCloseBottomSheet}
+          title="AppBottomSheet & Core Atoms"
+          subtitle="Kéo thanh trên để chuyển Snap Point (48% / 78%) hoặc kéo xuống đóng"
+          snapPoints={[0.48, 0.78]}>
+          <View style={styles.sheetContent}>
+            <View style={styles.sheetProfileCard}>
+              <AppAvatar name="RN Template" size="md" status="online" />
+              <View style={styles.sheetProfileMeta}>
+                <AppText variant="body" weight="bold">
+                  Best Performance Kit
+                </AppText>
+                <AppText variant="caption" color="secondary">
+                  AppAvatar + AppSwitch + AppCheckbox + AppTag
+                </AppText>
+              </View>
+              <AppTag label="v2 Core" size="sm" tone="success" variant="soft" />
+            </View>
+
+            <View style={styles.sheetControlsCard}>
+              <AppSwitch
+                size="sm"
+                value={sheetUiThread}
+                onValueChange={setSheetUiThread}
+                label="Hoạt ảnh 120 FPS trên UI Thread"
+                description="Reanimated 4 + Gesture Handler Pan"
+              />
+              <AppCheckbox
+                size="sm"
+                checked={sheetHaptic}
+                onChange={setSheetHaptic}
+                label="Bật Haptic Feedback đồng bộ trên Atoms"
+              />
+            </View>
+
+            <View style={styles.sheetTagRow}>
+              <AppTag
+                label="Snap 48%"
+                size="sm"
+                selected={sheetSnapMode === '48%'}
+                onPress={() => setSheetSnapMode('48%')}
+              />
+              <AppTag
+                label="Snap 78%"
+                size="sm"
+                tone="primary"
+                selected={sheetSnapMode === '78%'}
+                onPress={() => setSheetSnapMode('78%')}
+              />
+              <AppTag
+                label="120 FPS"
+                size="sm"
+                tone="success"
+                selected={sheetSnapMode === '120 FPS'}
+                onPress={() => setSheetSnapMode('120 FPS')}
+              />
+            </View>
+
+            <AppButton size="md" depth={4} color={theme.primary} onPress={handleConfirmBottomSheet}>
+              Xác nhận & Đóng AppBottomSheet
+            </AppButton>
+          </View>
+        </AppBottomSheet>
       </View>
     </AppScreen>
   );

@@ -238,6 +238,37 @@ const createStyles = (theme: AppTheme) =>
       fontWeight: '600',
       textDecorationLine: 'underline',
     },
+    sheetContent: {
+      gap: vs(12),
+      paddingBottom: vs(6),
+    },
+    sheetProfileCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: s(12),
+      padding: s(12),
+      borderRadius: ms(12),
+      backgroundColor: theme.inputBg,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    sheetProfileMeta: {
+      flex: 1,
+      gap: vs(2),
+    },
+    sheetControlsCard: {
+      gap: vs(10),
+      padding: s(12),
+      borderRadius: ms(12),
+      backgroundColor: theme.inputBg,
+      borderWidth: 1,
+      borderColor: theme.border,
+    },
+    sheetTagRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: s(8),
+    },
   });
 
 export default createStyles;
