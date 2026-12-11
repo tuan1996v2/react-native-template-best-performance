@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
-import { Image, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { Song } from '../types';
 import { useStyles } from '@/theme/useStyles';
 import createStyles from '../SwipeableScreen.styles';
@@ -13,7 +14,14 @@ const SongItem = ({ item }: SongItemProps) => {
   return (
     <View style={styles.itemContainer}>
       <View style={styles.imageContainer}>
-        <Image source={{ uri: item.imageSrc }} style={styles.image} />
+        <Image
+          source={item.imageSrc}
+          style={styles.image}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          recyclingKey={String(item.id)}
+          transition={0}
+        />
       </View>
       <View style={styles.descriptionContainer}>
         <Text style={styles.title} numberOfLines={1}>

@@ -35,18 +35,22 @@ const createStyles = (theme: AppTheme) =>
       fontSize: fs(12),
       fontWeight: '700',
       color: theme.text,
+      includeFontPadding: false,
     },
     headerBadge: {
       paddingHorizontal: s(8),
-      paddingVertical: vs(3),
+      paddingVertical: vs(4),
       borderRadius: ms(8),
       backgroundColor: theme.primary + '18',
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     headerBadgeText: {
       fontSize: fs(10),
       fontWeight: '800',
       color: theme.primary,
       letterSpacing: 0.5,
+      includeFontPadding: false,
     },
     title: {
       fontSize: fs(22),
@@ -62,8 +66,10 @@ const createStyles = (theme: AppTheme) =>
     },
     filterContainer: {
       paddingHorizontal: s(16),
-      paddingVertical: vs(10),
+      paddingTop: vs(8),
+      paddingBottom: vs(10),
       backgroundColor: theme.background,
+      gap: vs(8),
     },
     filterPill: {
       flexDirection: 'row',
@@ -84,6 +90,7 @@ const createStyles = (theme: AppTheme) =>
       fontSize: fs(12),
       fontWeight: '600',
       color: theme.textSecondary,
+      includeFontPadding: false,
     },
     filterTextActive: {
       color: '#FFFFFF',
@@ -94,6 +101,7 @@ const createStyles = (theme: AppTheme) =>
       fontSize: fs(10),
       fontWeight: '800',
       color: theme.textMuted,
+      includeFontPadding: false,
     },
     filterCountActive: {
       color: 'rgba(255, 255, 255, 0.8)',

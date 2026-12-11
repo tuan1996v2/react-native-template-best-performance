@@ -48,6 +48,8 @@ import NetworkSimulatorScreen from '@/screens/networkSimulator/NetworkSimulatorS
 import ComponentGalleryScreen from '@/screens/componentGallery/ComponentGalleryScreen';
 // @module:component-gallery:end
 import FlightRecorderScreen from '@/screens/diagnostics/FlightRecorderScreen';
+import SettingsScreen from '@/screens/settings/SettingsScreen';
+import WebViewScreen from '@/screens/webview/WebViewScreen';
 
 const MainStack = {
   HomeScreen: {
@@ -144,6 +146,14 @@ const MainStack = {
   FlightRecorderScreen: {
     screen: FlightRecorderScreen,
     options: { title: 'Flight Recorder', headerShown: false },
+  },
+  SettingsScreen: {
+    screen: SettingsScreen,
+    options: { title: 'Settings', headerShown: false },
+  },
+  WebViewScreen: {
+    screen: WebViewScreen,
+    options: { title: 'In-App Browser', headerShown: false },
   },
 };
 

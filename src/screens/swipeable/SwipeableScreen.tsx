@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { View } from 'react-native';
 import { SONGS } from './constants';
 import { Song } from './types';
@@ -6,6 +6,9 @@ import { useStyles } from '@/theme/useStyles';
 import createStyles from './SwipeableScreen.styles';
 import { FlashList } from '@shopify/flash-list';
 import SwipeableSongItem from './components/SwipeableSongItem';
+
+const keyExtractor = (item: Song) => item.id.toString();
+const getItemType = (item: Song) => item.type;
 
 const SwipeableScreen = () => {
   const styles = useStyles(createStyles);
@@ -26,14 +29,11 @@ const SwipeableScreen = () => {
         data={songs}
         contentContainerStyle={styles.flatListContent}
         renderItem={renderItem}
-        keyExtractor={item => item.id.toString()}
-        // initialNumToRender={10}
-        // maxToRenderPerBatch={10}
-        // windowSize={10}
-        removeClippedSubviews={true}
+        keyExtractor={keyExtractor}
+        getItemType={getItemType}
       />
     </View>
   );
 };
 
-export default SwipeableScreen;
+export default memo(SwipeableScreen);

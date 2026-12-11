@@ -28,6 +28,8 @@ export const linking: LinkingOptions<RootStackParamList> = {
       NetworkSimulatorScreen: 'network',
       // @module:network-simulator:end
       FlightRecorderScreen: 'diagnostics',
+      SettingsScreen: 'settings',
+      WebViewScreen: 'webview',
     },
   },
 };

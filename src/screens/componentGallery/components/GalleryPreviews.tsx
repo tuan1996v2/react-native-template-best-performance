@@ -1,10 +1,11 @@
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import { cancelAnimation, useSharedValue, withTiming } from 'react-native-reanimated';
 import AppButton from '@/components/ui/appButton/AppButton';
 import AppHeader from '@/components/ui/appHeader/AppHeader';
 import AppImage from '@/components/ui/appImage/AppImage';
 import AppPress from '@/components/ui/appPress/AppPress';
+import AppProgressBar from '@/components/ui/appProgress/AppProgressBar';
 import AppText from '@/components/ui/appText/AppText';
 import AppInputSearch from '@/components/ui/appTextInput/AppInputSearch';
 import AppVideoPlayer from '@/components/ui/appVideo/AppVideoPlayer';
@@ -20,6 +21,7 @@ import { useFeatureFlagStore } from '@/store/useFeatureFlagStore';
 import { type AppTheme } from '@/theme/Colors';
 import { s, vs } from '@/theme/Responsive';
 import { useStyles } from '@/theme/useStyles';
+import { hapticFeedback } from '@/utils/haptics';
 import createStyles from '../ComponentGalleryScreen.styles';
 
 export const SAMPLE_DEMO_VIDEO_URL = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
@@ -82,7 +84,7 @@ export const CountdownPreview = memo(({ theme, onAction }: ActionProps) => {
           onFinished={() => onAction('Countdown đã kết thúc!')}
         />
       </View>
-      <AppButton depth={3} color={theme.primary} onPress={() => setResetKey(k => k + 1)}>
+      <AppButton size="sm" depth={3} color={theme.primary} onPress={() => setResetKey(k => k + 1)}>
         Reset 60s
       </AppButton>
     </View>
@@ -91,27 +93,27 @@ export const CountdownPreview = memo(({ theme, onAction }: ActionProps) => {
 
 export const RecordingTimerPreview = memo(({ theme }: { theme: AppTheme }) => {
   const styles = useStyles(createStyles);
-  const elapsedTime = useSharedValue(1);
+  // RecordingTimer expects milliseconds and hides at 0 -> keep >= 1000ms so pill stays visible
+  const elapsedTime = useSharedValue(1000);
   const [isRecording, setIsRecording] = useState(false);
 
   useEffect(() => {
     if (!isRecording) {
-      elapsedTime.value = 0;
+      elapsedTime.value = 1000;
       return;
     }
-    elapsedTime.value = 1;
+    elapsedTime.value = 1000;
     const timer = setInterval(() => {
-      elapsedTime.value += 1;
+      elapsedTime.value += 1000;
     }, 1000);
     return () => clearInterval(timer);
   }, [isRecording, elapsedTime]);
 
   return (
     <View style={styles.timerRow}>
-      <View style={styles.timerBadgeBox}>
-        <RecordingTimer elapsedTime={elapsedTime} />
-      </View>
+      <RecordingTimer elapsedTime={elapsedTime} />
       <AppButton
+        size="sm"
         depth={3}
         color={isRecording ? theme.error : theme.primary}
         onPress={() => setIsRecording(prev => !prev)}>
@@ -138,7 +140,7 @@ export const VideoPreview = memo(({ theme }: { theme: AppTheme }) => {
         controls
         style={styles.previewVideo}
       />
-      <AppButton depth={3} color={theme.primary} onPress={openFullscreen}>
+      <AppButton size="sm" depth={3} color={theme.primary} onPress={openFullscreen}>
         Mở Fullscreen VideoScreen
       </AppButton>
     </View>
@@ -263,6 +265,7 @@ export const OfflineTogglePreview = memo(({ theme }: { theme: AppTheme }) => {
   return (
     <View style={styles.previewRow}>
       <AppButton
+        size="sm"
         depth={3}
         color={isOffline ? theme.error : theme.primary}
         onPress={() => setOffline(!isOffline)}>
@@ -274,3 +277,73 @@ export const OfflineTogglePreview = memo(({ theme }: { theme: AppTheme }) => {
     </View>
   );
 });
+
+export const ProgressPreview = memo(({ theme }: { theme: AppTheme }) => {
+  const styles = useStyles(createStyles);
+  const progress = useSharedValue(0.35);
+
+  useEffect(
+    () => () => {
+      cancelAnimation(progress);
+    },
+    [progress],
+  );
+
+  const handleAnimate = useCallback(() => {
+    progress.value = 0;
+    progress.value = withTiming(1, { duration: 1200 });
+  }, [progress]);
+
+  return (
+    <View style={styles.previewColumn}>
+      <AppProgressBar progress={progress} label="Download Progress (UI Thread)" />
+      <AppButton size="sm" depth={3} color={theme.primary} onPress={handleAnimate}>
+        Chạy Thử 0% -&gt; 100%
+      </AppButton>
+    </View>
+  );
+});
+
+export const HapticsPreview = memo(
+  ({ theme, onAction }: { theme: AppTheme; onAction: (msg: string) => void }) => {
+    const styles = useStyles(createStyles);
+
+    return (
+      <View style={styles.previewRow}>
+        <AppButton
+          size="sm"
+          depth={3}
+          haptic={false}
+          color={theme.primary}
+          onPress={() => {
+            hapticFeedback.light();
+            onAction('Haptic Light');
+          }}>
+          Light
+        </AppButton>
+        <AppButton
+          size="sm"
+          depth={3}
+          haptic={false}
+          color={theme.success}
+          onPress={() => {
+            hapticFeedback.success();
+            onAction('Haptic Success');
+          }}>
+          Success
+        </AppButton>
+        <AppButton
+          size="sm"
+          depth={3}
+          haptic={false}
+          color={theme.error}
+          onPress={() => {
+            hapticFeedback.error();
+            onAction('Haptic Error');
+          }}>
+          Error
+        </AppButton>
+      </View>
+    );
+  },
+);

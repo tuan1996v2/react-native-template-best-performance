@@ -21,10 +21,11 @@
     "featured_features": "Featured Features",
     "system_utilities": "System Utilities",
     "categories": {
+      "featured": "Featured & Core Highlights",
       "devtools": "DevTools & Profiling",
-      "performance": "High-Performance Demos",
-      "hardware": "Hardware & Native APIs",
-      "uikit": "UI Kit & Core Components"
+      "performance": "High-Performance & Business Demos",
+      "hardware": "Hardware & Media",
+      "uikit": "Feedback & Recovery"
     },
     "banners": {
       "explore_world": "Explore the world",
@@ -82,6 +83,26 @@
       "flight_recorder": {
         "title": "Flight Recorder",
         "subtitle": "Offline crash & breadcrumbs log"
+      },
+      "settings": {
+        "title": "Settings & Security",
+        "subtitle": "Biometrics, Cache & 0-Rerender Download"
+      },
+      "auth": {
+        "title": "Auth Feature",
+        "subtitle": "Feature-Sliced + Secure MMKV AES"
+      },
+      "webview": {
+        "title": "In-App Browser",
+        "subtitle": "WebView + 0-Rerender ProgressBar"
+      },
+      "error_boundary": {
+        "title": "Error Boundary",
+        "subtitle": "Trigger JS crash recovery screen"
+      },
+      "permission": {
+        "title": "Permission Rationale",
+        "subtitle": "Native UX permission prompt modal"
       },
       "register": {
         "title": "Forms & Inputs",
@@ -222,5 +243,56 @@
     "mute": "Mute",
     "unmute": "Unmute",
     "pip_unsupported": "Picture-in-Picture is not supported on this device."
+  },
+  "webview": {
+    "default_title": "In-App Browser",
+    "loading": "Loading page...",
+    "reload": "Reload",
+    "open_external": "Open in Browser",
+    "error_title": "Unable to load page",
+    "error_desc": "Please check your internet connection and retry."
+  },
+  "settings": {
+    "title": "Settings & Security",
+    "subtitle": "Appearance, biometrics & storage management",
+    "sec_preferences": "Preferences",
+    "theme_label": "Theme Mode",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "theme_auto": "System",
+    "language_label": "Language",
+    "sec_security": "Account Security",
+    "biometric_lock": "Biometric App Lock",
+    "bio_checking": "Checking hardware capability...",
+    "bio_fingerprint": "Fingerprint",
+    "bio_ready": "Ready ({{type}})",
+    "bio_unavailable": "Biometric hardware unavailable",
+    "bio_not_enrolled": "No FaceID/Fingerprint enrolled in OS Settings",
+    "bio_prompt": "Authenticate to enable biometric lock",
+    "bio_enabled": "Biometric lock enabled & saved to MMKV AES!",
+    "bio_disabled": "Biometric lock disabled.",
+    "bio_failed": "Biometric authentication failed.",
+    "sec_storage": "Offline Downloads & Cache",
+    "offline_asset_title": "Offline File / Image Download (0 Re-Render)",
+    "offline_asset_desc": "Live % updates directly on UI Thread via Reanimated",
+    "status_ready": "Ready",
+    "status_downloading": "Downloading...",
+    "status_completed": "Completed",
+    "status_failed": "Failed",
+    "download_sample": "Download Sample Asset",
+    "download_done": "Saved sample file to app cache!",
+    "download_error": "Download failed (check internet connectivity).",
+    "disk_free": "Device Storage (Free / Total)",
+    "media_cache": "Media & Download Cache",
+    "clear_image_cache": "Clear Images",
+    "clear_video_cache": "Clear Videos",
+    "clear_downloads": "Clear Files",
+    "cleared_image_cache": "Cleared Image Disk & Memory Cache!",
+    "cleared_video_cache": "Cleared Video Cache!",
+    "cleared_downloads": "Deleted downloaded files!",
+    "cache_clear_error": "Unable to clear cache right now.",
+    "sec_about": "Legal & Version",
+    "tech_docs": "Technical Documentation (In-App Browser)",
+    "version_label": "App Version"
   }
 }

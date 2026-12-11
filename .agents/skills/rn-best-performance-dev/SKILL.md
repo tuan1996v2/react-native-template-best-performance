@@ -8,6 +8,7 @@ description: Use when developing, maintaining, refactoring, or adding features, 
 Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/UX và quy chuẩn kỹ thuật cho dự án **`react-native-template-best-performance`** (React Native 0.88.1, React 19.3 + React Compiler, Expo Modules SDK 58, TypeScript Strict Mode, Zustand 5 + MMKV v4, Reanimated 4.8, FlashList 2).
 
 **REQUIRED BACKGROUND:** Trước khi bắt đầu BẤT KỲ tác vụ nào trong dự án này, bạn **BẮT BUỘC** phải đọc và tuân thủ 2 skill sau:
+
 1. **`using-superpowers`** — Quy tắc tìm và kích hoạt skill phù hợp trước MỌI hành động (kể cả đặt câu hỏi làm rõ). Nếu có skill liên quan, PHẢI dùng, không được bỏ qua.
 2. **`karpathy-guidelines`** — Quy tắc lập trình tối giản: Think Before Coding (nêu rõ assumption, hỏi khi chưa rõ), Simplicity First (code tối thiểu, không thêm gì không được yêu cầu), Surgical Changes (chỉ sửa đúng chỗ cần sửa, match existing style), Goal-Driven Execution (định nghĩa success criteria rõ ràng, verify trước khi kết luận).
 
@@ -18,14 +19,17 @@ Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/U
 ## ⭐️ NGUYÊN TẮC THỰC THI & PHÂN QUYỀN BẮT BUỘC (CRITICAL EXECUTION RULES)
 
 1. **PHẠM VI CÔNG VIỆC (STRICT SCOPE):**
+
    - Chỉ tập trung vào việc đọc, viết, sửa các file code theo đúng yêu cầu tính năng.
    - Tuyệt đối **KHÔNG** tự ý mở emulator, can thiệp ADB, chạy test UI tự động nếu không được yêu cầu.
 
 2. **PHÂN QUYỀN THỰC THI (PERMISSIONS):**
+
    - **Thao tác code:** User đã ủy quyền toàn bộ. Tự động tạo, sửa, xóa file code và refactor mà **KHÔNG cần hỏi hay bắt user xác nhận từng bước nhỏ**.
    - **Thao tác ngoài file code:** Cài thêm package mới (`yarn add`), thay đổi native project (`android/`, `ios/`), hoặc chạy script can thiệp hệ thống bắt buộc phải hỏi ý kiến user trước khi thực hiện.
 
 3. **QUY TRÌNH KIỂM TRA (VERIFICATION):**
+
    - Sau khi hoàn thành code, bước kiểm tra bắt buộc:
      ```bash
      npx eslint <các file vừa sửa hoặc tạo>
@@ -34,30 +38,35 @@ Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/U
    - Nếu pass 0 lỗi: **DỪNG LẠI NGAY LẬP TỨC** và báo cáo kết quả ngắn gọn (danh sách file đã sửa + tóm tắt logic).
 
 4. **ĐÁNH GIÁ CÔNG VIỆC & NGÂN SÁCH TOOL (TASK TRIAGE & FAST-PATH):**
+
    - **Task nhỏ (sửa text, đổi màu, thêm 1 param API, fix null, đổi điều kiện if...):**
-     * **Ngân sách:** Tối đa **1 - 2 tool calls** (1 tool đọc đúng file + 1 tool sửa file).
-     * **Cấm over-engineering:** Không sửa lan man các file xung quanh.
-     * **Thời gian thực thi:** Hoàn thành trong **1 - 2 phút**.
+     - **Ngân sách:** Tối đa **1 - 2 tool calls** (1 tool đọc đúng file + 1 tool sửa file).
+     - **Cấm over-engineering:** Không sửa lan man các file xung quanh.
+     - **Thời gian thực thi:** Hoàn thành trong **1 - 2 phút**.
    - **Task vừa (thêm 1 component, 1 dialog, 1 hook, 1 hàm API):** Ngân sách tối đa **3 - 5 tool calls**.
    - **Task lớn (toàn bộ màn hình hoặc feature mới):** Lập kế hoạch ngắn gọn rồi thực hiện dứt điểm.
 
 5. **QUY CHUẨN COMMIT & QUY ĐỊNH GIT (STRICT GIT POLICY & COMMIT STANDARDS):**
+
    - **Nguyên tắc an toàn (Safety Rule):** Tuyệt đối **KHÔNG BAO GIỜ tự ý chạy `git commit` hay `git push`** sau khi sửa code hay thêm tính năng. Thao tác commit và push **CHỈ ĐƯỢC THỰC HIỆN KHI USER YÊU CẦU ĐÍCH DANH** trong lượt chat đó (ví dụ: "commit cho tôi", "push code lên").
-   
+
    - **Khi user yêu cầu commit, BẮT BUỘC tuân thủ các quy tắc sau:**
+
      1. **Commit Title (Tiêu đề):**
         - Bắt buộc viết bằng **Tiếng Anh (English)** theo chuẩn Conventional Commits: `<type>(<scope>): <short summary>`.
         - `<type>`: `feat`, `fix`, `refactor`, `style`, `perf`, `chore`, `docs`.
         - `<scope>`: Tên màn hình, component hoặc module (ví dụ: `network`, `chat`, `auth`, `home`, `theme`...).
         - Ngắn gọn, rõ ràng, súc tích, mô tả đúng những gì code thể hiện.
         - Ví dụ:
-          * `feat(network): implement mock API simulator screen and requests inspector test suite`
-          * `fix(home): resolve question mark icon rendering and prioritize feature cards`
-          * `fix(otp): resolve countdown timer synchronization with background state`
+          - `feat(network): implement mock API simulator screen and requests inspector test suite`
+          - `fix(home): resolve question mark icon rendering and prioritize feature cards`
+          - `fix(otp): resolve countdown timer synchronization with background state`
      2. **Commit Details (Nội dung chi tiết bên dưới):**
+
         - Bắt buộc viết bằng **Tiếng Việt có dấu**, dùng danh sách gạch đầu dòng (`- `), cách tiêu đề 1 dòng trống.
         - Mô tả rõ ràng, ngắn gọn, súc tích, phản ánh chính xác thay đổi kỹ thuật và nghiệp vụ thực tế (endpoints, payload, định dạng tham số, model mapping, UI/State, bug fixes). Tuyệt đối không ghi mơ hồ, chung chung.
         - Mẫu chuẩn:
+
           ```
           <type>(<scope>): <English title summarizing change>
 
@@ -65,6 +74,7 @@ Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/U
           - <Thay đổi kỹ thuật/nghiệp vụ cụ thể 2>
           - <Thay đổi kỹ thuật/nghiệp vụ cụ thể 3>
           ```
+
      3. **Surgical Staging (Chỉ stage file cần thiết):**
         - Chỉ commit các file nghiệp vụ liên quan trực tiếp đến yêu cầu (`git add <file1> <file2>`).
         - Tuyệt đối **KHÔNG** dùng lệnh bừa bãi như `git add .` hoặc `git add -A` khi có các file không liên quan.
@@ -140,10 +150,11 @@ Template được thiết kế để duy trì **60 - 120 FPS mượt mà trên c
 | **`AppScreen`** | `@/components/ui/appScreen/AppScreen` | Khung gốc mọi màn hình (tự xử lý SafeArea + StatusBar theo Dark/Light). Props: `edges`, `backgroundColor`, `statusBarStyle`, `testID`. |
 | **`AppHeader`** | `@/components/ui/appHeader/AppHeader` | Header chuẩn có nút Back, `title`, `subtitle`, `rightComponent`, `safeTop`. |
 | **`AppText`** | `@/components/ui/appText/AppText` | Typography chuẩn theo Design Tokens (`variant`, `color`, `weight`, tự chặn `maxFontSizeMultiplier={1.3}`). Dùng thay cho `<Text>` thô. |
-| **`AppButton`** | `@/components/ui/appButton/AppButton` | Nút bấm 3D chính có spring physics, `title`, `loading`, `disabled`, `debounceTime`, `disableAnimation`, `testID`. |
+| **`AppButton`** | `@/components/ui/appButton/AppButton` | Nút bấm 3D chính có spring physics (`size="sm" | "md" | "lg"`, `haptic`, `title`, `loading`, `disabled`, `debounceTime`, `disableAnimation`, `testID`). Dùng `size="sm"` cho nút phụ trong card/hàng ngang. |
 | **`AppPress`** | `@/components/ui/appPress/AppPress` | Vùng chạm có debounce & ripple. **Trong `FlashList` / list dài PHẢI truyền `disableAnimation`** để bật Fast-path (0 `SharedValue`). Forward đủ `PressableProps` (`hitSlop`, `onLongPress`, `testID`). |
 | **`AppImage`** | `@/components/ui/appImage/AppImage` | Ảnh mạng chuẩn dựa trên `expo-image` (`cachePolicy="memory-disk"`, `recyclingKey`). Tự bật **Fast-path** khi có `thumbnailSource` hoặc `showSkeleton={false}`. Trong list truyền `showSkeleton={false}`, `animationDuration={0}`, `decodeFormat="rgb"`. |
-| **`AppVideoPlayer`** | `@/components/ui/appVideo/AppVideoPlayer` | Trình phát video chuẩn production (`react-native-video` v7 Nitro Modules, `forwardRef` play/pause/seekTo/retry/enterFullscreen/enterPictureInPicture). Hỗ trợ Loading/Error+Retry UI, `paused`, `rate`, `muted`, `volume`, `ignoreSilentSwitchMode`, tự pause khi `blur`/`background`, `pictureInPicture`, `fullscreenAutorotate`. |
+| **`AppProgressBar`** | `@/components/ui/appProgress/AppProgressBar` | Thanh tiến độ + chữ `%` / `MB` chạy 100% UI Thread (GPU `scaleX` + `AnimatedTextInput`). Truyền `progress: SharedValue<number>` để stream download / WebView **0 React re-renders**. |
+| **`AppVideoPlayer`** | `@/components/ui/appVideo/AppVideoPlayer` | Trình phát video chuẩn production (`react-native-video` v7 Nitro Modules, `forwardRef` play/pause/seekTo/retry/enterFullscreen/enterPictureInPicture). Hỗ trợ Loading/Error+Retry UI, `paused`, `rate`, `muted`, `volume`, `ignoreSilentSwitchMode`, tự pause khi `blur`/`background`, `keepScreenAwake` (`expo-keep-awake`), `pictureInPicture`, `fullscreenAutorotate`. |
 | **`AppTextInput`** | `@/components/ui/appTextInput/AppTextInput` | Input form chuẩn (`forwardRef`, `label`, `required`, `error`, `secureTextEntry`, `onClear`, `leftIcon`, `rightIcon`). Label đã memo độc lập. |
 | **`AppInputSearch`** | `@/components/ui/appTextInput/AppInputSearch` | Thanh tìm kiếm có icon search + nút xóa nhanh, hỗ trợ đầy đủ Dark Mode (`forwardRef`, `onChangeText`, `onPressSearch`, `right`, `width`). |
 | **`AppSkeleton`** | `@/components/ui/skeleton/AppSkeleton` | Shimmer loading hỗ trợ Dark/Light Mode, tự hủy animation khi unmount. Props: `width`, `height`, `style`. |
@@ -164,16 +175,18 @@ Template được thiết kế để duy trì **60 - 120 FPS mượt mà trên c
 ## 3. Hệ Thống Styling & Responsive Scaling Bắt Buộc
 
 ### A. Responsive Scaling (`src/theme/Responsive.ts`)
-*Chuẩn gốc thiết kế theo iPhone 14 (`390 x 844`). Tuyệt đối không hardcode kích thước dạng số cứng (`width: 200, padding: 16`).*
 
-| Hàm | Mục đích | Ví dụ sử dụng |
-|---|---|---|
-| `s(size)` | Scale theo chiều ngang (Width) | `width: s(24)`, `borderRadius: s(12)`, `marginHorizontal: s(16)` |
-| `vs(size)` | Scale theo chiều dọc (Height) | `height: vs(48)`, `marginTop: vs(12)`, `paddingVertical: vs(16)` |
-| `ms(size, factor?)` | Moderate scale (co giãn vừa phải) | `padding: ms(16)`, `margin: ms(8)` |
-| `fs(size)` | Font size scale | `fontSize: fs(16)` |
+_Chuẩn gốc thiết kế theo iPhone 14 (`390 x 844`). Tuyệt đối không hardcode kích thước dạng số cứng (`width: 200, padding: 16`)._
+
+| Hàm                 | Mục đích                          | Ví dụ sử dụng                                                    |
+| ------------------- | --------------------------------- | ---------------------------------------------------------------- |
+| `s(size)`           | Scale theo chiều ngang (Width)    | `width: s(24)`, `borderRadius: s(12)`, `marginHorizontal: s(16)` |
+| `vs(size)`          | Scale theo chiều dọc (Height)     | `height: vs(48)`, `marginTop: vs(12)`, `paddingVertical: vs(16)` |
+| `ms(size, factor?)` | Moderate scale (co giãn vừa phải) | `padding: ms(16)`, `margin: ms(8)`                               |
+| `fs(size)`          | Font size scale                   | `fontSize: fs(16)`                                               |
 
 ### B. Hook `useStyles` & `AppTheme` Tokens
+
 **Quy tắc bất di bất dịch:** Tuyệt đối **KHÔNG DÙNG INLINE STYLES** (`style={{ padding: 10 }}` vi phạm ESLint `react-native/no-inline-styles`).
 Tất cả styles phải nằm trong file riêng `*.styles.ts` và được wrap qua `useStyles`:
 
@@ -209,13 +222,18 @@ export default createStyles;
 ```
 
 Trong component:
+
 ```tsx
 import { useStyles } from '@/theme/useStyles';
 import createStyles from './FeatureScreen.styles';
 
 const FeatureScreen = () => {
   const styles = useStyles(createStyles);
-  return <View style={styles.container}><Text style={styles.title}>Title</Text></View>;
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Title</Text>
+    </View>
+  );
 };
 ```
 
@@ -237,6 +255,7 @@ const FeatureScreen = () => {
 ## 5. Hệ Thống Điều Hướng (Navigation v8 Static API)
 
 Template sử dụng React Navigation Static API:
+
 1. **Đăng ký màn hình mới:** Mở `src/navigation/AppNavigation.tsx`, thêm màn hình vào `MainStack`:
    ```tsx
    MyNewScreen: {
@@ -245,6 +264,7 @@ Template sử dụng React Navigation Static API:
    },
    ```
 2. **Điều hướng toàn cục Type-safe qua `NavigationService` (gọi ở bất kỳ đâu):**
+
    ```tsx
    import NavigationService from '@/navigation/NavigationService';
 
@@ -265,6 +285,7 @@ Template sử dụng React Navigation Static API:
    GlobalLoading.hide();
    ```
 2. **Toast & Alert Tức Thì:**
+
    ```tsx
    import { toast, useAlertStore } from '@/components/ui/alert/useAlertStore';
 
@@ -284,6 +305,7 @@ Template sử dụng React Navigation Static API:
      ],
    });
    ```
+
 3. **Theme Store:**
    ```tsx
    import { useThemeStore } from '@/store/useThemeStore';
@@ -302,7 +324,7 @@ Template sử dụng React Navigation Static API:
    ```tsx
    import { useTranslation } from 'react-i18next';
    const { t } = useTranslation();
-   <Text>{t('common.confirm')}</Text>
+   <Text>{t('common.confirm')}</Text>;
    ```
 
 ---
@@ -319,11 +341,14 @@ Template sử dụng React Navigation Static API:
    - **UI / Dev Tools & Telemetry** (`RequestsInspector`, `FpsHUD`, `HomeScreen` card của `FlightRecorderScreen`, `perfMonitor` startup/navigation telemetry, `ButtonSwitchTheme`, `ReactotronConfig`, `ErrorBoundary` dev logs): bật theo điều kiện `__DEV__ || IS_DEV` (import `IS_DEV` từ `@/env`) để hoạt động cả trên bản **Dev Release** (`yarn android-build-APK:dev`) và ẩn khỏi màn chính trên Production Release.
    - **Production Observability (`src/libs/observability/`)**: Hệ thống bắt crash & ghi Flight Recorder 100 breadcrumbs (MMKV + Firebase Crashlytics + Sentry adapter) luôn chạy an toàn ở mọi môi trường (đã có `piiScrubber` che dữ liệu nhạy cảm); trên Production có thể mở `FlightRecorderScreen` bằng thao tác bấm 5 lần vào Version footer ở `HomeScreen`.
    - **Console Log** (`logger` tại `src/utils/logger.ts`, `useRenderLog` tại `src/hooks/useRenderLog.ts`): **chỉ** bật khi `__DEV__`, tuyệt đối không ăn theo `IS_DEV`.
-4. **Camera, Picker, Localization & Clipboard (Expo SDK 58):**
+4. **Camera, Picker, File, Biometric, Haptics, WebView & Localization (Expo SDK 58):**
    - Camera & QR dùng **`expo-camera`** (`CameraView`, không dùng `react-native-vision-camera`).
    - Chọn ảnh từ thư viện dùng **`expo-image-picker`** (`launchImageLibraryAsync` — Photo Picker chuẩn Google Play, không cần `react-native-image-picker`).
    - Ngôn ngữ hệ thống dùng **`expo-localization`** (`getLocales()`, thay thế `react-native-localize`).
    - Copy clipboard dùng **`expo-clipboard`** (`setStringAsync`, tích hợp sẵn trong `clipboardHelper.ts`).
+   - Tải file % zero re-render dùng **`expo-file-system`** (`DownloadTask`) + **`AppProgressBar`** (`SharedValue`), KHÔNG cập nhật `useState` trong `onProgress`.
+   - Rung phản hồi dùng **`hapticFeedback`** (`@/utils/haptics`, bọc `expo-haptics`); Sinh trắc học dùng **`expo-local-authentication`** kết hợp `secureStorage` MMKV AES.
+   - Mở URL nội bộ (Privacy Policy / Điều khoản / Docs) dùng **`WebViewScreen`** (`react-native-webview`) thay vì văng ra trình duyệt ngoài.
 
 ---
 
@@ -357,15 +382,15 @@ Bước 5: Kiểm Tra Lỗi & Tối Ưu
 
 ## 10. Bảng Red Flags - Dấu Hiệu Vi Phạm Cần Dừng Lại Ngay
 
-| Hành động | Thực tế | Cách sửa đúng |
-|---|---|---|
-| Viết inline styles `style={{ padding: 12 }}` | Vi phạm ESLint flat config | Chuyển vào file `*.styles.ts` dùng `createStyles` |
-| Hardcode pixel cứng `width: 300, height: 50` | Vỡ giao diện trên màn hình nhỏ/lớn | Dùng `s(300), vs(50)` từ `@/theme/Responsive` |
-| Đặt emoji unicode vào `<Text>` (`title="💬 Tin nhắn"`) | Bị lỗi hiển thị dấu hỏi chấm `?` trên Android | Bỏ emoji khỏi string, dùng SVG component (`IconComment`) |
-| Dùng `useState` cho hoạt ảnh hoặc countdown nhanh | Giảm FPS, nghẽn JS Thread, tốn pin | Dùng Reanimated SharedValue (`useSharedValue`) |
-| Gọi `withRepeat`/`withSpring` trong `useAnimatedStyle` hoặc quên `cancelAnimation` khi unmount | Churn/leak animation vô hạn trên UI thread | Kích hoạt trong `useEffect`/`useAnimatedReaction`/event và luôn `cancelAnimation` ở cleanup |
-| Dùng `Image` từ `react-native` cho ảnh mạng hoặc quên `disableAnimation` trên `AppPress` trong `FlashList` | Spike RAM trên máy yếu, tạo 40+ SharedValues/card | Dùng `AppImage` (`showSkeleton={false}`, `decodeFormat="rgb"`) và `AppPress disableAnimation` |
-| Tạo `Gesture.Pan()`/`Tap()` không bọc `useMemo` hoặc subscribe cả Zustand store | Gỡ/gắn lại native gesture & re-render thừa mỗi lần render | Luôn bọc `useMemo` cho RNGH gesture; luôn dùng atomic selector `useStore(s => s.field)` |
-| Dùng `FlashList` v2 với nhiều layout mà thiếu `getItemType` | Unmount/mount lại subtree liên tục khi cuộn nhanh | Khai báo `getItemType` tách recycle pool (không thêm `estimatedItemSize` ở v2) |
-| Tự ý chạy `git commit` hoặc `git push` | Vi phạm quy định bảo mật git | Dừng lại, báo cáo file đã sửa để user tự quyết định |
-| Đọc transcript cũ hoặc grep lan man | Đốt quota, kéo dài thời gian | Đi thẳng vào file đích với số lượng tool calls tối thiểu |
+| Hành động                                                                                                  | Thực tế                                                   | Cách sửa đúng                                                                                 |
+| ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Viết inline styles `style={{ padding: 12 }}`                                                               | Vi phạm ESLint flat config                                | Chuyển vào file `*.styles.ts` dùng `createStyles`                                             |
+| Hardcode pixel cứng `width: 300, height: 50`                                                               | Vỡ giao diện trên màn hình nhỏ/lớn                        | Dùng `s(300), vs(50)` từ `@/theme/Responsive`                                                 |
+| Đặt emoji unicode vào `<Text>` (`title="💬 Tin nhắn"`)                                                     | Bị lỗi hiển thị dấu hỏi chấm `?` trên Android             | Bỏ emoji khỏi string, dùng SVG component (`IconComment`)                                      |
+| Dùng `useState` cho hoạt ảnh hoặc countdown nhanh                                                          | Giảm FPS, nghẽn JS Thread, tốn pin                        | Dùng Reanimated SharedValue (`useSharedValue`)                                                |
+| Gọi `withRepeat`/`withSpring` trong `useAnimatedStyle` hoặc quên `cancelAnimation` khi unmount             | Churn/leak animation vô hạn trên UI thread                | Kích hoạt trong `useEffect`/`useAnimatedReaction`/event và luôn `cancelAnimation` ở cleanup   |
+| Dùng `Image` từ `react-native` cho ảnh mạng hoặc quên `disableAnimation` trên `AppPress` trong `FlashList` | Spike RAM trên máy yếu, tạo 40+ SharedValues/card         | Dùng `AppImage` (`showSkeleton={false}`, `decodeFormat="rgb"`) và `AppPress disableAnimation` |
+| Tạo `Gesture.Pan()`/`Tap()` không bọc `useMemo` hoặc subscribe cả Zustand store                            | Gỡ/gắn lại native gesture & re-render thừa mỗi lần render | Luôn bọc `useMemo` cho RNGH gesture; luôn dùng atomic selector `useStore(s => s.field)`       |
+| Dùng `FlashList` v2 với nhiều layout mà thiếu `getItemType`                                                | Unmount/mount lại subtree liên tục khi cuộn nhanh         | Khai báo `getItemType` tách recycle pool (không thêm `estimatedItemSize` ở v2)                |
+| Tự ý chạy `git commit` hoặc `git push`                                                                     | Vi phạm quy định bảo mật git                              | Dừng lại, báo cáo file đã sửa để user tự quyết định                                           |
+| Đọc transcript cũ hoặc grep lan man                                                                        | Đốt quota, kéo dài thời gian                              | Đi thẳng vào file đích với số lượng tool calls tối thiểu                                      |

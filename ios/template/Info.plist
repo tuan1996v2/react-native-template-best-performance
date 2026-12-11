@@ -45,6 +45,8 @@
 	<string>$(PRODUCT_NAME) needs access to your Photo Library to select and scan photos or videos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>$(PRODUCT_NAME) needs permission to save captured photos and videos to your Photo Library.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>$(PRODUCT_NAME) uses Face ID to quickly unlock and protect sensitive user sessions.</string>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

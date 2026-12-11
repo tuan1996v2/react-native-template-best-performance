@@ -17,6 +17,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { NavigationContext } from '@react-navigation/native';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useTranslation } from 'react-i18next';
 import {
   VideoView,
@@ -250,6 +251,17 @@ const AppVideoPlayer = memo(
         });
         return unsubscribe;
       }, [navigation, pauseOnBlur, player]);
+
+      // Keep screen awake during playback when keepScreenAwake is enabled
+      useEffect(() => {
+        if (!keepScreenAwake) {
+          return;
+        }
+        void activateKeepAwakeAsync('AppVideoPlayer').catch(() => {});
+        return () => {
+          void deactivateKeepAwake('AppVideoPlayer').catch(() => {});
+        };
+      }, [keepScreenAwake]);
 
       // Native event listeners via RN Video v7 useEvent (zero per-second React state updates)
       useEvent(player, 'onLoadStart', () => {

@@ -18,6 +18,7 @@ import Animated, {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
+import { hapticFeedback } from '@/utils/haptics';
 
 export interface AppPressProps
   extends Omit<PressableProps, 'onPress' | 'children' | 'style' | 'disabled'> {
@@ -30,6 +31,7 @@ export interface AppPressProps
   debounceTime?: number;
   disabled?: boolean;
   disableAnimation?: boolean;
+  haptic?: boolean;
 }
 
 const AppPressSimple = ({
@@ -38,6 +40,7 @@ const AppPressSimple = ({
   style,
   debounceTime = 500,
   disabled = false,
+  haptic = false,
   ...rest
 }: Omit<
   AppPressProps,
@@ -54,8 +57,11 @@ const AppPressSimple = ({
     }
 
     lastPressTime.current = now;
+    if (haptic) {
+      hapticFeedback.light();
+    }
     onPress?.();
-  }, [disabled, debounceTime, onPress]);
+  }, [disabled, debounceTime, haptic, onPress]);
 
   const flattenedStyle = useMemo(() => [styles.container, style], [style]);
 
@@ -75,6 +81,7 @@ const AppPressRipple = ({
   rippleDuration = 400,
   debounceTime = 500,
   disabled = false,
+  haptic = false,
   onLayout: externalOnLayout,
   ...rest
 }: Omit<AppPressProps, 'disableAnimation'>) => {
@@ -134,9 +141,12 @@ const AppPressRipple = ({
       }
 
       lastPressTime.current = now;
+      if (haptic) {
+        hapticFeedback.light();
+      }
       onPress?.();
     },
-    [disabled, debounceTime, rippleDuration, onPress, centerX, centerY, progress],
+    [disabled, debounceTime, rippleDuration, haptic, onPress, centerX, centerY, progress],
   );
 
   const flattenedStyle = useMemo(() => [styles.container, style], [style]);

@@ -212,6 +212,7 @@ template/
 │   │       ├── appButton/     #     Button 3D với depth effect, spring physics, loading & accessibility
 │   │       ├── appPress/      #     Pressable debounce + ripple; có Fast-path `disableAnimation` (0 SharedValue) cho FlashList
 │   │       ├── appImage/      #     Ảnh `expo-image` có Auto Fast-path (1 ExpoImage, native placeholder, `decodeFormat="rgb"`)
+│   │       ├── appProgress/   #     📊 Thanh tiến độ + `%` chạy 100% UI Thread Reanimated (0 React re-renders)
 │   │       ├── appVideo/      #     🎬 Trình phát Video tái sử dụng (`react-native-video` v7 Nitro Modules)
 │   │       ├── appTextInput/  #     AppTextInput (label memo độc lập) + AppInputSearch (Dark/Light Mode)
 │   │       ├── skeleton/      #     Skeleton shimmer hỗ trợ Dark/Light Mode + tự cancelAnimation khi unmount
@@ -234,7 +235,9 @@ template/
 │   │   └── NavigationService  #     navigate(), push(), replace(), back() — gọi ở mọi nơi
 │   │
 │   ├── screens/               # 📱 Màn hình ứng dụng
-│   │   ├── home/              #     Trang chủ Bento Grid, Tech Specs, Bottom Sheet Modal, 5-tap QA Trigger
+│   │   ├── home/              #     Trang chủ Bento Grid, Tech Specs, ChatDemo, Settings, WebView, 5-tap QA Trigger
+│   │   ├── settings/          #     ⚙️ Cài Đặt & Bảo Mật (FaceID/Vân tay MMKV AES, Theme/Ngôn ngữ, Tải file % 0 re-render, Dọn Cache)
+│   │   ├── webview/           #     🌐 WebView nội bộ (`react-native-webview`) + `AppProgressBar` + Back/Forward/Reload
 │   │   ├── diagnostics/       #     🔥 FlightRecorderScreen — Nhật ký hộp đen Timeline & 1-Tap Copy JSON gửi Dev
 │   │   ├── componentGallery/  #     🧩 Thư viện tra cứu & demo toàn bộ UI components
 │   │   ├── networkSimulator/  #     🌐 Mô phỏng 12 kịch bản API thực tế + Concurrent Blast
@@ -549,7 +552,7 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | ------------------------ | ----------- | -------------------------------------------------------------------------------------------------- |
 | **React Native**         | 0.88.1      | Framework di động thế hệ mới (New Architecture, Shared Animation Backend, W3C EventTarget, iOS `SceneDelegate`) |
 | **React**                | 19.3.0      | Thư viện UI nền tảng                                                                                            |
-| **Expo Modules SDK**     | 58.x        | Lớp native chuẩn cho Bare RN (`expo-image`, `expo-image-picker`, `expo-localization`, `expo-clipboard`, `expo-blur`, `expo-linear-gradient`, `expo-notifications`, `expo-media-library`, `expo-camera`) |
+| **Expo Modules SDK**     | 58.x        | Lớp native chuẩn cho Bare RN (`expo-image`, `expo-image-picker`, `expo-localization`, `expo-clipboard`, `expo-file-system`, `expo-local-authentication`, `expo-haptics`, `expo-application`, `expo-constants`, `expo-keep-awake`, `expo-blur`, `expo-linear-gradient`, `expo-notifications`, `expo-media-library`, `expo-camera`) |
 | **TypeScript**           | 5.9+        | Strict mode, bảo đảm an toàn kiểu dữ liệu                                                                       |
 | **Reanimated**           | 4.8.0       | Thư viện diễn hoạt hiệu năng cao chạy trên UI Thread (cùng `react-native-worklets` 0.14.1)                      |
 | **FlashList (@shopify)** | 2.3.x       | Danh sách tái sử dụng cell cực nhanh, đạt chuẩn 120 FPS                                                         |
@@ -558,6 +561,7 @@ Mọi component sử dụng hook `useStyles(createStyles)` sẽ tự động đ�
 | **Gesture Handler**      | 3.5.x       | Bắt cử chỉ vuốt, kéo, zoom mượt mà ở tầng native                                                                |
 | **Expo Camera & Picker** | 58.0.x      | Module Camera (`expo-camera`) chụp/quay/quét QR & chọn ảnh Photo Picker (`expo-image-picker`, không cần `READ_MEDIA_IMAGES`) |
 | **RN Video (Nitro v7)**  | 7.0.x       | Trình phát video Nitro Modules hiệu năng cao qua component dùng chung `AppVideoPlayer` (`VideoScreen` & `ComponentGallery`) |
+| **WebView Browser**      | 14.0.x      | Trình duyệt nội bộ (`react-native-webview`) kèm thanh % `AppProgressBar` (0 re-render) & Back/Forward/Reload |
 | **MMKV**                 | 4.3.x       | Lưu trữ key-value Nitro JSI siêu tốc, nhanh gấp 30 lần AsyncStorage                                             |
 | **Firebase Crashlytics** | 27.2.x      | Báo cáo Native + JS Crash miễn phí 100%, custom keys & logs (tự tắt ở Debug để giữ sạch Dashboard)              |
 | **Firebase Analytics**   | 27.2.x      | Tự động track `screen_view`, sự kiện hành vi và đồng bộ User ID với Modular API                                 |

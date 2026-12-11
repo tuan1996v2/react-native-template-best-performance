@@ -1,6 +1,14 @@
 /* eslint-disable react-native/no-unused-styles */
-import React, { memo, useCallback, useEffect, useMemo } from 'react';
-import { StyleProp, StyleSheet, Text, useWindowDimensions, View, ViewStyle } from 'react-native';
+import React, { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type LayoutChangeEvent,
+  StyleProp,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  ViewStyle,
+} from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import { Carousel } from 'react-native-reanimated-carousel';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
@@ -128,8 +136,16 @@ const SuperBanner = ({
   onPressItem,
 }: SuperBannerProps) => {
   const { width: pageWidth } = useWindowDimensions();
-  const resolvedHeight = height ?? pageWidth / 2.2;
-  const itemWidth = pageWidth - s(32);
+  const [measuredWidth, setMeasuredWidth] = useState(0);
+  const itemWidth = measuredWidth > 0 ? measuredWidth : pageWidth - s(32);
+  const resolvedHeight = height ?? Math.round(itemWidth / 2.2);
+
+  const handleContainerLayout = useCallback((event: LayoutChangeEvent) => {
+    const nextWidth = Math.round(event.nativeEvent.layout.width);
+    if (nextWidth > 0) {
+      setMeasuredWidth(prev => (prev === nextWidth ? prev : nextWidth));
+    }
+  }, []);
 
   const styles = useStyles(createStyles);
   const progressValue = useSharedValue(0);
@@ -184,7 +200,7 @@ const SuperBanner = ({
   );
 
   return (
-    <View style={containerStyle}>
+    <View style={containerStyle} onLayout={handleContainerLayout}>
       <GestureDetector gesture={tapGesture}>
         <Animated.View style={[styles.carouselWrapper, animatedScaleStyle]}>
           <Carousel

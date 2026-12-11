@@ -1,14 +1,15 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { StaticScreenProps } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/alert/useAlertStore';
 import AppText from '@/components/ui/appText/AppText';
 import AppVideoPlayer, { type AppVideoPlayerRef } from '@/components/ui/appVideo/AppVideoPlayer';
 import { BlurContainer } from '@/components/ui/blurContainer/BlurContainer';
 import NavigationService from '@/navigation/NavigationService';
+import { s, vs } from '@/theme/Responsive';
 import { useStyles } from '@/theme/useStyles';
-import { useSafeAreaPadding } from '../hooks/useSafeAreaPadding';
 import { CloseIcon } from '../icons/CloseIcon';
 import { createVideoScreenStyles } from './VideoScreen.styles';
 
@@ -25,13 +26,29 @@ export function VideoScreen({
 }: Props) {
   const { t } = useTranslation();
   const styles = useStyles(createVideoScreenStyles);
-  const safePadding = useSafeAreaPadding();
+  const insets = useSafeAreaInsets();
   const videoRef = useRef<AppVideoPlayerRef>(null);
 
   const [muted, setMuted] = useState(false);
   const [rateIndex, setRateIndex] = useState(0);
 
   const playbackRate = PLAYBACK_RATES[rateIndex] ?? 1;
+
+  const containerInsets = useMemo(
+    () => ({
+      paddingBottom: insets.bottom,
+    }),
+    [insets.bottom],
+  );
+
+  const topBarInsets = useMemo(
+    () => ({
+      paddingTop: insets.top + vs(10),
+      paddingLeft: Math.max(insets.left, s(16)),
+      paddingRight: Math.max(insets.right, s(16)),
+    }),
+    [insets.top, insets.left, insets.right],
+  );
 
   const handleToggleMute = useCallback(() => {
     setMuted(prev => !prev);
@@ -54,7 +71,7 @@ export function VideoScreen({
   }, []);
 
   return (
-    <View style={[styles.container, safePadding]}>
+    <View style={[styles.container, containerInsets]}>
       <AppVideoPlayer
         ref={videoRef}
         source={videoURL}
@@ -73,7 +90,7 @@ export function VideoScreen({
       />
 
       {/* Top quick actions + Close */}
-      <View style={[styles.topBar, safePadding]} pointerEvents="box-none">
+      <View style={[styles.topBar, topBarInsets]} pointerEvents="box-none">
         <View style={styles.actionsGroup}>
           <Pressable
             onPress={handleCycleSpeed}
@@ -111,7 +128,7 @@ export function VideoScreen({
           onPress={handleClose}
           accessibilityRole="button"
           accessibilityLabel={t('common.close')}>
-          <CloseIcon size={24} />
+          <CloseIcon size={20} />
         </Pressable>
       </View>
     </View>

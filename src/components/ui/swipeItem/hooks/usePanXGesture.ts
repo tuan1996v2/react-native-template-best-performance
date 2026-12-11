@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   cancelAnimation,
   type SharedValue,
@@ -23,14 +23,23 @@ export const usePanXGesture = (
   isRightFullSwipe: boolean,
   itemWidth: SharedValue<number>,
 ) => {
-  const initialTouchLocation = useSharedValue<{
-    x: number;
-    y: number;
-  } | null>(null);
-
   const offsetX = useSharedValue(0);
   const startX = useSharedValue(0);
   const dragDirectionShared = useSharedValue(EDraggingDirection.none);
+
+  // Giữ id và callback trong ref để panXGesture KHÔNG bị tạo lại khi FlashList recycle cell
+  const latestRef = useRef({ id, onLeftFullSwipe, onRightFullSwipe });
+  latestRef.current = { id, onLeftFullSwipe, onRightFullSwipe };
+
+  const triggerLeftFullSwipe = useCallback(() => {
+    const { id: curId, onLeftFullSwipe: cb } = latestRef.current;
+    cb?.(curId);
+  }, []);
+
+  const triggerRightFullSwipe = useCallback(() => {
+    const { id: curId, onRightFullSwipe: cb } = latestRef.current;
+    cb?.(curId);
+  }, []);
 
   // Reset swipe state when FlashList recycles cell for a different item id
   useEffect(() => {
@@ -64,30 +73,8 @@ export const usePanXGesture = (
     };
 
     return Gesture.Pan()
-      .manualActivation(true)
-      .onTouchesDown(e => {
-        'worklet';
-        const touch = e?.changedTouches[0];
-        if (touch && touch.x != null && touch.y != null) {
-          initialTouchLocation.value = { x: touch.x, y: touch.y };
-        }
-      })
-      .onTouchesMove((evt, state) => {
-        'worklet';
-        if (!initialTouchLocation.value || !evt.changedTouches.length) {
-          state.fail();
-          return;
-        }
-        const xDiff = Math.abs((evt.changedTouches[0]?.x ?? 0) - initialTouchLocation.value.x);
-        const yDiff = Math.abs((evt.changedTouches[0]?.y ?? 0) - initialTouchLocation.value.y);
-        if (xDiff > yDiff) {
-          state.activate();
-        } else if (dragDirectionShared.value === EDraggingDirection.none) {
-          state.fail();
-        } else {
-          state.activate();
-        }
-      })
+      .activeOffsetX([-12, 12])
+      .failOffsetY([-10, 10])
       .onUpdate(e => {
         'worklet';
         const dragX = startX.value + e.translationX;
@@ -145,8 +132,8 @@ export const usePanXGesture = (
           if (isRightFullSwipe && totalW > 0) {
             if (offsetX.value >= totalW / 2) {
               offsetX.value = withTiming(totalW, { duration: ANIMATION_DURATION }, finished => {
-                if (finished && typeof onRightFullSwipe === 'function') {
-                  runOnJS(onRightFullSwipe)(id);
+                if (finished) {
+                  runOnJS(triggerRightFullSwipe)();
                 }
               });
               startX.value = totalW;
@@ -170,8 +157,8 @@ export const usePanXGesture = (
           if (isLeftFullSwipe && totalW > 0) {
             if (getLeftPanX(offsetX.value) >= totalW / 2) {
               offsetX.value = withTiming(-totalW, { duration: ANIMATION_DURATION }, finished => {
-                if (finished && typeof onLeftFullSwipe === 'function') {
-                  runOnJS(onLeftFullSwipe)(id);
+                if (finished) {
+                  runOnJS(triggerLeftFullSwipe)();
                 }
               });
               startX.value = -totalW;
@@ -185,20 +172,18 @@ export const usePanXGesture = (
         }
       });
   }, [
-    id,
     isLeftSwipe,
     isRightSwipe,
     isLeftFullSwipe,
     isRightFullSwipe,
-    onLeftFullSwipe,
-    onRightFullSwipe,
     leftSwipeViewWidth,
     rightSwipeViewWidth,
     itemWidth,
-    initialTouchLocation,
     offsetX,
     startX,
     dragDirectionShared,
+    triggerLeftFullSwipe,
+    triggerRightFullSwipe,
   ]);
 
   const panXAnimatedStyles = useAnimatedStyle(() => ({

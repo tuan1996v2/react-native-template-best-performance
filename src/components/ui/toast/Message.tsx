@@ -1,9 +1,8 @@
-import React, { forwardRef, useEffect, useImperativeHandle, memo } from 'react';
-import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import React, { forwardRef, useEffect, useImperativeHandle, memo, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  useAnimatedProps,
   withTiming,
   withSequence,
   withDelay,
@@ -12,10 +11,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { s, ms, vs, fs } from '@/theme/Responsive';
 import { useThemeStore } from '@/store/useThemeStore';
-import { toastManager } from './ToastManager';
+import { toastManager, type ToastType } from './ToastManager';
 import { runOnJS } from 'react-native-worklets';
-
-const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 const triggerNotifyFinished = () => {
   toastManager.notifyFinished();
@@ -25,7 +22,7 @@ export interface MessageRef {
   animate: (
     item: {
       message: string;
-      type: 'success' | 'error' | 'warning';
+      type: ToastType;
       duration: number;
     },
     notifyQueue?: boolean,
@@ -37,17 +34,42 @@ interface MessageProps {
   isBottom?: boolean;
 }
 
+const getToastPalette = (type: ToastType, isDark: boolean) => {
+  if (type === 'error') {
+    return {
+      bg: isDark ? '#7F1D1D' : '#FEF2F2',
+      border: '#EF4444',
+      text: isDark ? '#FEE2E2' : '#991B1B',
+      icon: '✕',
+    };
+  }
+  if (type === 'warning') {
+    return {
+      bg: isDark ? '#78350F' : '#FFFBEB',
+      border: '#F59E0B',
+      text: isDark ? '#FEF3C7' : '#92400E',
+      icon: '!',
+    };
+  }
+  return {
+    bg: isDark ? '#064E3B' : '#ECFDF5',
+    border: '#10B981',
+    text: isDark ? '#D1FAE5' : '#065F46',
+    icon: '✓',
+  };
+};
+
 const Message = memo(
   forwardRef<MessageRef, MessageProps>(({ isBottom }, ref) => {
     const mode = useThemeStore(state => state.mode);
-    const isDark = useSharedValue(mode === 'dark');
+    const isDark = mode === 'dark';
 
-    useEffect(() => {
-      isDark.value = mode === 'dark';
-    }, [mode, isDark]);
+    const [content, setContent] = useState<{ message: string; type: ToastType }>({
+      message: '',
+      type: 'success',
+    });
 
-    const message = useSharedValue('');
-    const type = useSharedValue<'success' | 'error' | 'warning'>('success');
+    const pendingNotifyRef = useRef(false);
     const opacity = useSharedValue(0);
     const translateY = useSharedValue(isBottom ? 20 : -20);
     const scale = useSharedValue(1);
@@ -57,6 +79,7 @@ const Message = memo(
         cancelAnimation(opacity);
         cancelAnimation(translateY);
         cancelAnimation(scale);
+        pendingNotifyRef.current = false;
       },
       [opacity, translateY, scale],
     );
@@ -68,17 +91,25 @@ const Message = memo(
           cancelAnimation(opacity);
           cancelAnimation(translateY);
           cancelAnimation(scale);
+          pendingNotifyRef.current = false;
           opacity.value = 0;
           translateY.value = isBottom ? 20 : -20;
           scale.value = 1;
         },
         animate: (item, notifyQueue = true) => {
+          // Nếu đang có toast từ queue chạy mà bị ngắt (ví dụ ChatToast đè lên),
+          // giải phóng cờ isShowing để tránh deadlock hàng đợi ToastManager.
+          if (pendingNotifyRef.current && !notifyQueue) {
+            pendingNotifyRef.current = false;
+            triggerNotifyFinished();
+          }
+
           cancelAnimation(opacity);
           cancelAnimation(translateY);
           cancelAnimation(scale);
 
-          message.value = item.message;
-          type.value = item.type;
+          pendingNotifyRef.current = notifyQueue;
+          setContent({ message: item.message, type: item.type });
 
           const duration = item.duration;
 
@@ -121,99 +152,30 @@ const Message = memo(
           }
         },
       }),
-      [isBottom, message, type, opacity, translateY, scale],
+      [isBottom, opacity, translateY, scale],
     );
 
-    const toastAnimatedStyle = useAnimatedStyle(() => {
-      const currentType = type.value;
-      const dark = isDark.value;
-      let bg = dark ? '#064E3B' : '#ECFDF5';
-      let border = '#10B981';
-      if (currentType === 'error') {
-        bg = dark ? '#7F1D1D' : '#FEF2F2';
-        border = '#EF4444';
-      } else if (currentType === 'warning') {
-        bg = dark ? '#78350F' : '#FFFBEB';
-        border = '#F59E0B';
-      }
-      return {
-        opacity: opacity.value,
-        transform: [{ translateY: translateY.value }, { scale: scale.value }],
-        backgroundColor: bg,
-        borderColor: border,
-      };
-    });
+    const toastAnimatedStyle = useAnimatedStyle(() => ({
+      opacity: opacity.value,
+      transform: [{ translateY: translateY.value }, { scale: scale.value }],
+    }));
 
-    const indicatorAnimatedStyle = useAnimatedStyle(() => {
-      const currentType = type.value;
-      let border = '#10B981';
-      if (currentType === 'error') {
-        border = '#EF4444';
-      } else if (currentType === 'warning') {
-        border = '#F59E0B';
-      }
-      return {
-        backgroundColor: border,
-      };
-    });
-
-    const textAnimatedStyle = useAnimatedStyle(() => {
-      const currentType = type.value;
-      const dark = isDark.value;
-      let textColor = dark ? '#D1FAE5' : '#065F46';
-      if (currentType === 'error') {
-        textColor = dark ? '#FEE2E2' : '#991B1B';
-      } else if (currentType === 'warning') {
-        textColor = dark ? '#FEF3C7' : '#92400E';
-      }
-      return {
-        color: textColor,
-      };
-    });
-
-    const textAnimatedProps = useAnimatedProps(
-      () =>
-        ({
-          text: message.value,
-        } as unknown as TextInputProps),
-    );
-
-    const indicatorAnimatedProps = useAnimatedProps(() => {
-      const currentType = type.value;
-      let label = '✓';
-      if (currentType === 'error') {
-        label = '✕';
-      } else if (currentType === 'warning') {
-        label = '!';
-      }
-      return {
-        text: label,
-      } as unknown as TextInputProps;
-    });
+    const palette = getToastPalette(content.type, isDark);
 
     return (
-      <Animated.View style={[styles.toast, toastAnimatedStyle]} pointerEvents="none">
-        <Animated.View style={[styles.indicator, indicatorAnimatedStyle]}>
-          <AnimatedTextInput
-            underlineColorAndroid="transparent"
-            editable={false}
-            autoCorrect={false}
-            spellCheck={false}
-            style={styles.indicatorText}
-            animatedProps={indicatorAnimatedProps}
-            pointerEvents="none"
-          />
-        </Animated.View>
-        <AnimatedTextInput
-          underlineColorAndroid="transparent"
-          editable={false}
-          autoCorrect={false}
-          spellCheck={false}
-          multiline={true}
-          style={[styles.text, textAnimatedStyle]}
-          animatedProps={textAnimatedProps}
-          pointerEvents="none"
-        />
+      <Animated.View
+        style={[
+          styles.toast,
+          { backgroundColor: palette.bg, borderColor: palette.border },
+          toastAnimatedStyle,
+        ]}
+        pointerEvents="none">
+        <View style={[styles.indicator, { backgroundColor: palette.border }]}>
+          <Text style={styles.indicatorText}>{palette.icon}</Text>
+        </View>
+        <Text style={[styles.text, { color: palette.text }]} numberOfLines={3}>
+          {content.message}
+        </Text>
       </Animated.View>
     );
   }),
@@ -247,14 +209,12 @@ const styles = StyleSheet.create({
     fontSize: fs(12),
     fontWeight: '900',
     textAlign: 'center',
-    padding: 0,
     includeFontPadding: false,
   },
   text: {
     flex: 1,
     fontSize: fs(14),
     fontWeight: '600',
-    padding: 0,
     includeFontPadding: false,
   },
 });

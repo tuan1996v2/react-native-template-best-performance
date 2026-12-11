@@ -32,7 +32,6 @@ export const useAlertStore = create<AlertState>(set => ({
   showAlert: config => set({ alert: { ...config, visible: true } }),
   hideAlert: () => set(state => ({ alert: { ...state.alert, visible: false } })),
   clearAlertData: () => set(state => (state.alert.visible ? state : { alert: EMPTY_ALERT })),
-  clearAlertData: () => set(state => (state.alert.visible ? state : { alert: EMPTY_ALERT })),
 
   showToast: (message, type, positionDown) => {
     toastManager.show(message, type, positionDown);

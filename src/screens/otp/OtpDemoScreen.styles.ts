@@ -128,7 +128,9 @@ const createStyles = (theme: AppTheme) =>
     },
     appleActiveSlot: {
       borderColor: theme.primary,
-      backgroundColor: theme.actionBg,
+      borderWidth: 2,
+      // Dùng màu nền đặc (opaque) thay vì rgba/alpha vì Android elevation + nền bán trong suốt bị loang bóng xám
+      backgroundColor: theme.mode === 'dark' ? '#1E1B4B' : '#EEF2FF',
     },
     appleChar: {
       fontSize: fs(24),

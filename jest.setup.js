@@ -246,6 +246,9 @@ jest.mock('@react-native-firebase/remote-config', () => ({
 
 jest.mock('expo-image', () => {
   const { Image } = require('react-native');
+  Image.clearDiskCache = jest.fn().mockResolvedValue(true);
+  Image.clearMemoryCache = jest.fn().mockResolvedValue(true);
+  Image.prefetch = jest.fn().mockResolvedValue(true);
   return { Image };
 });
 
@@ -262,9 +265,12 @@ jest.mock('expo-linear-gradient', () => {
 jest.mock('expo-notifications', () => ({
   setNotificationHandler: jest.fn(),
   setNotificationChannelAsync: jest.fn().mockResolvedValue(null),
+  getPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted', granted: true }),
+  requestPermissionsAsync: jest.fn().mockResolvedValue({ status: 'granted', granted: true }),
   scheduleNotificationAsync: jest.fn().mockResolvedValue('mock-id'),
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   AndroidImportance: { HIGH: 4, DEFAULT: 3 },
+  SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval', DATE: 'date' },
 }));
 
 jest.mock('expo-media-library', () => ({
@@ -289,6 +295,8 @@ jest.mock('react-native-video', () => {
   return {
     VideoView: View,
     useEvent: jest.fn(),
+    getVideoCacheSizeAsync: jest.fn().mockResolvedValue(0),
+    clearVideoCacheAsync: jest.fn().mockResolvedValue(undefined),
     useVideoPlayer: () => ({
       play: jest.fn(),
       pause: jest.fn(),
@@ -302,6 +310,79 @@ jest.mock('react-native-video', () => {
       rate: 1,
     }),
   };
+});
+
+jest.mock('expo-haptics', () => ({
+  impactAsync: jest.fn().mockResolvedValue(undefined),
+  notificationAsync: jest.fn().mockResolvedValue(undefined),
+  selectionAsync: jest.fn().mockResolvedValue(undefined),
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium', Heavy: 'heavy' },
+  NotificationFeedbackType: { Success: 'success', Warning: 'warning', Error: 'error' },
+}));
+
+jest.mock('expo-local-authentication', () => ({
+  hasHardwareAsync: jest.fn().mockResolvedValue(true),
+  isEnrolledAsync: jest.fn().mockResolvedValue(true),
+  supportedAuthenticationTypesAsync: jest.fn().mockResolvedValue([1, 2]),
+  authenticateAsync: jest.fn().mockResolvedValue({ success: true }),
+  AuthenticationType: { FINGERPRINT: 1, FACIAL_RECOGNITION: 2, IRIS: 3 },
+}));
+
+jest.mock('expo-application', () => ({
+  applicationName: 'Best Performance',
+  applicationId: 'com.template.dev',
+  nativeApplicationVersion: '1.0.0',
+  nativeBuildVersion: '1',
+}));
+
+jest.mock('expo-constants', () => ({
+  __esModule: true,
+  default: { executionEnvironment: 'bare', expoConfig: { version: '1.0.0' } },
+}));
+
+jest.mock('expo-keep-awake', () => ({
+  useKeepAwake: jest.fn(),
+  activateKeepAwakeAsync: jest.fn().mockResolvedValue(undefined),
+  deactivateKeepAwake: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('expo-file-system', () => {
+  class MockFile {
+    constructor(...parts) {
+      this.uri = parts.map(p => (typeof p === 'string' ? p : p?.uri || '')).join('/');
+    }
+  }
+  class MockDirectory {
+    constructor(...parts) {
+      this.uri = parts.map(p => (typeof p === 'string' ? p : p?.uri || '')).join('/');
+      this.exists = false;
+    }
+    create = jest.fn();
+    delete = jest.fn();
+    info = jest.fn(() => ({ exists: false, size: 0 }));
+    list = jest.fn(() => []);
+  }
+  class MockDownloadTask {
+    downloadAsync = jest.fn().mockResolvedValue({ uri: 'file:///cache/sample.jpg' });
+    cancel = jest.fn();
+    release = jest.fn();
+  }
+  return {
+    File: MockFile,
+    Directory: MockDirectory,
+    DownloadTask: MockDownloadTask,
+    Paths: {
+      cache: { uri: 'file:///cache' },
+      document: { uri: 'file:///documents' },
+      totalDiskSpace: 64 * 1024 * 1024 * 1024,
+      availableDiskSpace: 32 * 1024 * 1024 * 1024,
+    },
+  };
+});
+
+jest.mock('react-native-webview', () => {
+  const { View } = require('react-native');
+  return { WebView: View };
 });
 
 jest.mock('expo-image-picker', () => ({

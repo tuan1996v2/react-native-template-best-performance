@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native';
-import { fs, ms, s, vs } from '@/theme/Responsive';
+import { fs, ms, s } from '@/theme/Responsive';
 
 export const createVideoScreenStyles = () =>
   StyleSheet.create({
@@ -14,13 +14,13 @@ export const createVideoScreenStyles = () =>
       borderWidth: 0,
     },
     topBar: {
-      ...StyleSheet.absoluteFill,
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingHorizontal: s(16),
-      paddingTop: vs(12),
-      bottom: undefined,
     },
     actionsGroup: {
       flexDirection: 'row',
@@ -28,23 +28,26 @@ export const createVideoScreenStyles = () =>
       gap: s(8),
     },
     actionPill: {
-      borderRadius: ms(20),
+      borderRadius: ms(18),
       overflow: 'hidden',
     },
     actionPillInner: {
+      height: ms(36),
       paddingHorizontal: s(12),
-      paddingVertical: vs(8),
-      borderRadius: ms(20),
+      borderRadius: ms(18),
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     actionPillText: {
       color: '#FFFFFF',
       fontSize: fs(12),
       fontWeight: '700',
+      includeFontPadding: false,
     },
     closeButton: {
-      width: s(38),
-      height: s(38),
-      borderRadius: ms(19),
+      width: ms(36),
+      height: ms(36),
+      borderRadius: ms(18),
       backgroundColor: 'rgba(0, 0, 0, 0.55)',
       alignItems: 'center',
       justifyContent: 'center',
