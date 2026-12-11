@@ -30,7 +30,9 @@ export const linking: LinkingOptions<RootStackParamList> = {
       FlightRecorderScreen: 'diagnostics',
       SettingsScreen: 'settings',
       WebViewScreen: 'webview',
+      // @module:map:start
       MapScreen: 'map',
+      // @module:map:end
     },
   },
 };

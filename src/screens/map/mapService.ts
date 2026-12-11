@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
 
 export interface LatLng {
   lat: number;
@@ -147,10 +148,26 @@ const mapPhotonFeatures = (features: PhotonFeature[]): MapPlace[] =>
     });
 
 const tryParseLatLng = (query: string): MapPlace | null => {
-  const match = query.match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
-  if (!match) return null;
-  const lat = Number(match[1]);
-  const lng = Number(match[2]);
+  // Hỗ trợ: "21.0285, 105.8542", "@21.0285,105.8542", hoặc link Google/Apple Maps chứa toạ độ
+  const cleaned = query.trim();
+  const directMatch = cleaned.match(/^@?\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+  const embeddedMatch = cleaned.match(
+    /@(-?\d+\.\d+),(-?\d+\.\d+)|[?&](?:q|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+  );
+
+  let latStr: string | undefined;
+  let lngStr: string | undefined;
+  if (directMatch) {
+    latStr = directMatch[1];
+    lngStr = directMatch[2];
+  } else if (embeddedMatch) {
+    latStr = embeddedMatch[1] ?? embeddedMatch[3];
+    lngStr = embeddedMatch[2] ?? embeddedMatch[4];
+  }
+
+  if (!latStr || !lngStr) return null;
+  const lat = Number(latStr);
+  const lng = Number(lngStr);
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
   if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
   return {
@@ -160,6 +177,30 @@ const tryParseLatLng = (query: string): MapPlace | null => {
     lat,
     lng,
   };
+};
+
+export const buildExternalMapUrl = (
+  pinA: LatLng | null,
+  pinB: LatLng | null,
+  mode: TravelMode = 'driving',
+): string | null => {
+  if (!pinA && !pinB) return null;
+
+  if (Platform.OS === 'ios') {
+    const flag = mode === 'foot' ? 'w' : 'd';
+    if (pinA && pinB) {
+      return `https://maps.apple.com/?saddr=${pinA.lat},${pinA.lng}&daddr=${pinB.lat},${pinB.lng}&dirflg=${flag}`;
+    }
+    const target = pinB ?? pinA!;
+    return `https://maps.apple.com/?ll=${target.lat},${target.lng}&q=${target.lat},${target.lng}`;
+  }
+
+  if (pinA && pinB) {
+    const gmMode = mode === 'cycling' ? 'bicycling' : mode === 'foot' ? 'walking' : 'driving';
+    return `https://www.google.com/maps/dir/?api=1&origin=${pinA.lat},${pinA.lng}&destination=${pinB.lat},${pinB.lng}&travelmode=${gmMode}`;
+  }
+  const target = pinB ?? pinA!;
+  return `https://www.google.com/maps/search/?api=1&query=${target.lat},${target.lng}`;
 };
 
 const queryPhoton = async (

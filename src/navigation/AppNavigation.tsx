@@ -50,7 +50,9 @@ import ComponentGalleryScreen from '@/screens/componentGallery/ComponentGalleryS
 import FlightRecorderScreen from '@/screens/diagnostics/FlightRecorderScreen';
 import SettingsScreen from '@/screens/settings/SettingsScreen';
 import WebViewScreen from '@/screens/webview/WebViewScreen';
+// @module:map:start
 import MapScreen from '@/screens/map/MapScreen';
+// @module:map:end
 
 const MainStack = {
   HomeScreen: {
@@ -156,10 +158,12 @@ const MainStack = {
     screen: WebViewScreen,
     options: { title: 'In-App Browser', headerShown: false },
   },
+  // @module:map:start
   MapScreen: {
     screen: MapScreen,
     options: { title: 'Bản Đồ & Chỉ Đường', headerShown: false },
   },
+  // @module:map:end
 };
 
 export const RootStack = createNativeStackNavigator({

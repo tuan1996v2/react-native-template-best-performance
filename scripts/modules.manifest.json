@@ -1,9 +1,10 @@
 {
-  "markerFiles": [
+    "markerFiles": [
     "src/navigation/AppNavigation.tsx",
     "src/navigation/types.ts",
     "src/navigation/linking.ts",
-    "src/screens/home/HomeScreen.tsx"
+    "src/screens/home/HomeScreen.tsx",
+    "src/screens/componentGallery/ComponentGalleryScreen.tsx"
   ],
   "modules": {
     "camera": {
@@ -118,6 +119,19 @@
       ],
       "packages": [],
       "androidPermissions": [],
+      "i18nKeys": []
+    },
+    "map": {
+      "name": "Interactive Map (Leaflet + OSRM)",
+      "description": "Bản đồ miễn phí 100% dùng WebView + Leaflet + Photon/Nominatim + OSRM + GPS",
+      "dirs": [
+        "src/screens/map"
+      ],
+      "packages": [],
+      "androidPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
+      ],
       "i18nKeys": []
     }
   }
