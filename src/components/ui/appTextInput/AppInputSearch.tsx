@@ -1,4 +1,4 @@
-import React, { memo, forwardRef, useCallback, type ComponentRef } from 'react';
+import React, { memo, forwardRef, useCallback, useMemo, type ComponentRef } from 'react';
 import {
   DimensionValue,
   StyleProp,
@@ -11,7 +11,10 @@ import {
   TextInputProps,
 } from 'react-native';
 import { IconClose, IconSearch } from '@/assets/icon';
-import { ms, s } from '../../../theme/Responsive';
+import { fs, ms, s } from '@/theme/Responsive';
+import { useStyles } from '@/theme/useStyles';
+import { useThemeStore } from '@/store/useThemeStore';
+import { AppTheme, ThemeTokens } from '@/theme/Colors';
 
 export interface AppInputSearchProps extends Omit<TextInputProps, 'onChangeText'> {
   onChangeText: (v: string) => void;
@@ -20,20 +23,20 @@ export interface AppInputSearchProps extends Omit<TextInputProps, 'onChangeText'
   inputStyle?: StyleProp<TextStyle>;
   stroke?: string;
   fill?: string;
-  isLoading?: boolean;
   right?: boolean;
   width?: DimensionValue;
   showIconRemove?: boolean;
 }
 
 const NOOP = () => {};
+const CLEAR_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
 
 const AppInputSearch = forwardRef<ComponentRef<typeof TextInput>, AppInputSearchProps>(
   (props, ref) => {
     const {
       onChangeText,
       onPressSearch,
-      placeholder = 'Tìm kiếm sản phẩm',
+      placeholder = 'Tìm kiếm...',
       value,
       onPressIn = NOOP,
       containerStyle,
@@ -49,16 +52,25 @@ const AppInputSearch = forwardRef<ComponentRef<typeof TextInput>, AppInputSearch
       ...rest
     } = props;
 
+    const styles = useStyles(createStyles);
+    const mode = useThemeStore(state => state.mode);
+    const theme = ThemeTokens[mode];
+
     const handleClearText = useCallback(() => {
       onChangeText('');
     }, [onChangeText]);
 
-    const SearchIcon = <IconSearch stroke={stroke} fill={fill} />;
+    const resolvedContainerStyle = useMemo(
+      () => [styles.container, width !== undefined ? { width } : undefined, containerStyle],
+      [styles.container, width, containerStyle],
+    );
+
+    const iconStroke = stroke ?? theme.textMuted;
     const hasValue = Boolean(value && value.length > 0);
 
     return (
-      <View style={[styles.container, width !== undefined ? { width } : undefined, containerStyle]}>
-        {!right && SearchIcon}
+      <View style={resolvedContainerStyle}>
+        {!right && <IconSearch stroke={iconStroke} fill={fill} />}
 
         <TextInput
           ref={ref}
@@ -67,7 +79,7 @@ const AppInputSearch = forwardRef<ComponentRef<typeof TextInput>, AppInputSearch
           maxLength={255}
           onPressIn={onPressIn}
           placeholder={placeholder}
-          placeholderTextColor="#949494"
+          placeholderTextColor={theme.textMuted}
           onChangeText={onChangeText}
           editable={editable}
           onSubmitEditing={onSubmitEditing}
@@ -76,19 +88,26 @@ const AppInputSearch = forwardRef<ComponentRef<typeof TextInput>, AppInputSearch
           {...rest}
         />
 
-        {showIconRemove && hasValue && !right ? (
+        {showIconRemove && hasValue ? (
           <TouchableOpacity
             style={styles.buttonRemove}
             onPress={handleClearText}
             activeOpacity={0.7}
-            hitSlop={12}>
-            <IconClose width={16} height={16} fill="#949494" />
+            hitSlop={CLEAR_HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="Clear search">
+            <IconClose width={s(16)} height={s(16)} fill={theme.textMuted} />
           </TouchableOpacity>
         ) : null}
 
         {right && (
-          <TouchableOpacity onPress={onPressSearch} activeOpacity={0.7} style={styles.rightIcon}>
-            {SearchIcon}
+          <TouchableOpacity
+            onPress={onPressSearch}
+            activeOpacity={0.7}
+            style={styles.rightIcon}
+            accessibilityRole="button"
+            accessibilityLabel="Search">
+            <IconSearch stroke={iconStroke} fill={fill} />
           </TouchableOpacity>
         )}
       </View>
@@ -96,36 +115,37 @@ const AppInputSearch = forwardRef<ComponentRef<typeof TextInput>, AppInputSearch
   },
 );
 
-export default memo(AppInputSearch);
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: {
+      height: ms(40),
+      borderRadius: ms(32),
+      paddingHorizontal: s(12),
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderColor: theme.border,
+      borderWidth: 1,
+      backgroundColor: theme.inputBg,
+    },
+    input: {
+      flex: 1,
+      fontWeight: '500',
+      color: theme.text,
+      fontSize: fs(14),
+      paddingVertical: 0,
+      height: '100%',
+    },
+    inputLeftIcon: {
+      marginLeft: s(8),
+    },
+    buttonRemove: {
+      padding: s(4),
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    rightIcon: {
+      paddingLeft: s(8),
+    },
+  });
 
-const styles = StyleSheet.create({
-  container: {
-    height: ms(40),
-    borderRadius: ms(32),
-    paddingHorizontal: s(12),
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderColor: '#BEBEBE',
-    borderWidth: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  input: {
-    flex: 1,
-    fontWeight: '500',
-    color: '#333333',
-    fontSize: ms(14),
-    paddingVertical: 0,
-    height: '100%',
-  },
-  inputLeftIcon: {
-    marginLeft: s(8),
-  },
-  buttonRemove: {
-    padding: s(4),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  rightIcon: {
-    paddingLeft: s(8),
-  },
-});
+export default memo(AppInputSearch);

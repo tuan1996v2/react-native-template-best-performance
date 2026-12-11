@@ -4,10 +4,10 @@ import type { RootStackParamList } from './types';
 /**
  * Cấu hình Deep Linking & Universal Links mặc định cho Template.
  * - Custom scheme: `tuancore://detail/123`
- * - Universal Link: `https://app.example.com/detail/123`
+ * - Universal Link: `https://tuancore.app/detail/123`
  */
 export const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: ['tuancore://', 'https://app.example.com'],
+  prefixes: ['tuancore://', 'https://tuancore.app'],
   config: {
     screens: {
       HomeScreen: '',
@@ -28,6 +28,11 @@ export const linking: LinkingOptions<RootStackParamList> = {
       NetworkSimulatorScreen: 'network',
       // @module:network-simulator:end
       FlightRecorderScreen: 'diagnostics',
+      SettingsScreen: 'settings',
+      WebViewScreen: 'webview',
+      // @module:map:start
+      MapScreen: 'map',
+      // @module:map:end
     },
   },
 };

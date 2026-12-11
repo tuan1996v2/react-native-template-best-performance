@@ -1,3 +1,4 @@
+import * as ExpoClipboard from 'expo-clipboard';
 import { REDACTED_PLACEHOLDER } from './utils/redact';
 
 interface ClipboardModule {
@@ -15,24 +16,32 @@ const getTurboModule = (name: string): ClipboardModule | null => {
 };
 
 /**
- * Copies text without importing optional packages by name (a missing optional package would
- * break Metro bundling on RN < 0.72) and without touching the deprecated `Clipboard` getter.
- * Order: @react-native-clipboard/clipboard native module → RN core clipboard → web clipboard.
+ * Copies text to clipboard prioritizing `expo-clipboard` (`setStringAsync`),
+ * with fallback to React Native TurboModule `Clipboard` and Web `navigator.clipboard`.
  */
 export const copyToClipboard = async (text: string): Promise<boolean> => {
   if (!text) {
     return false;
   }
 
-  for (const moduleName of ['RNCClipboard', 'Clipboard']) {
-    const clipboardModule = getTurboModule(moduleName);
-    if (clipboardModule && typeof clipboardModule.setString === 'function') {
-      try {
-        clipboardModule.setString(text);
+  try {
+    if (typeof ExpoClipboard.setStringAsync === 'function') {
+      const copied = await ExpoClipboard.setStringAsync(text);
+      if (copied) {
         return true;
-      } catch {
-        // Try next strategy
       }
+    }
+  } catch {
+    // Fallback to next strategy
+  }
+
+  const clipboardModule = getTurboModule('Clipboard');
+  if (clipboardModule && typeof clipboardModule.setString === 'function') {
+    try {
+      clipboardModule.setString(text);
+      return true;
+    } catch {
+      // Try next strategy
     }
   }
 

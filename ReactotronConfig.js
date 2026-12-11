@@ -1,25 +1,17 @@
 import Reactotron from 'reactotron-react-native';
 
+// Không set cứng host để Reactotron tự động nhận:
+// - Simulator / Android USB (adb reverse 9090): localhost:9090
+// - Máy thật qua Wi-Fi: <IP-Mac>:9090
 const reactotron = Reactotron.configure({
-  name: 'Tmp',
-  enabled: __DEV__, // Chỉ bật Reactotron trong môi trường dev
+  name: 'Tuấn Core',
 })
   .useReactNative({
     networking: {
       ignoreUrls: /symbolicate|localhost:\d+\/logs|logging|__.*__/,
-      // Bạn có thể thêm các API endpoint không quan trọng của mình vào đây.
     },
-    asyncStorage: {
-      // Cần import AsyncStorage từ '@react-native-async-storage/async-storage'
-      // ignore: ['some-key-you-dont-care-about'],
-    },
-    state: {
-      // track: true,
-      // ignore: ['reduxPersist'],
-    },
-    // ... các plugins khác nếu cần
+    asyncStorage: false,
   })
   .connect();
 
-// console.tron = reactotron;
 export default reactotron;

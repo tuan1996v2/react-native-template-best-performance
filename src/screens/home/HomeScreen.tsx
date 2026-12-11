@@ -1,94 +1,68 @@
-import React, { useCallback, useEffect, useMemo, useState, useRef, type ComponentRef } from 'react';
-import useRenderLog from '@/hooks/useRenderLog';
-import { Pressable, Text, View, ScrollView } from 'react-native';
-import AppScreen from '@/components/ui/appScreen/AppScreen';
-import AppPress from '@/components/ui/appPress/AppPress';
-import NavigationService from '../../navigation/NavigationService';
-import { GlobalLoading } from '../../store/useLoadingStore';
+import React, { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import * as Application from 'expo-application';
 import { useTranslation } from 'react-i18next';
-import i18n, { changeAppLanguage } from '../../i18n/i18n';
-import { useStyles } from '../../theme/useStyles';
-import { getFCMTokenAndSendToServer } from '@/firebase/fcmService';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { showPermissionRationale, DEFAULT_RATIONALE_CONFIGS } from '@/libs/permissions';
-import { s, vs } from '@/theme/Responsive';
-
 import * as AppIcons from '@/assets/icon';
-
-import createStyles from './HomeScreen.styles';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
-import { BUILD_VERSION, IS_DEV } from '@/env';
+import AppAvatar from '@/components/ui/appAvatar/AppAvatar';
+import AppButton from '@/components/ui/appButton/AppButton';
+import AppCheckbox from '@/components/ui/appCheckbox/AppCheckbox';
+import AppPress from '@/components/ui/appPress/AppPress';
+import AppScreen from '@/components/ui/appScreen/AppScreen';
+import AppSwitch from '@/components/ui/appSwitch/AppSwitch';
+import AppTag from '@/components/ui/appTag/AppTag';
+import AppText from '@/components/ui/appText/AppText';
+import AppBottomSheet from '@/components/ui/bottomSheet/AppBottomSheet';
+import { BUILD_VERSION, IS_DEV, PRIVACY_POLICY_URL } from '@/env';
+import { getFCMTokenAndSendToServer } from '@/firebase/fcmService';
+import useRenderLog from '@/hooks/useRenderLog';
+import i18n, { changeAppLanguage } from '@/i18n/i18n';
+import { DEFAULT_RATIONALE_CONFIGS, showPermissionRationale } from '@/libs/permissions';
+import NavigationService from '@/navigation/NavigationService';
+import { GlobalLoading } from '@/store/useLoadingStore';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
-
-// ─── TYPES ────────────────────────────────────────────────────
-interface BentoCardProps {
-  title: string;
-  subtitle: string;
-  icon: React.ElementType;
-  badge?: string;
-  color: string;
-  onPress: () => void;
-}
-
-// ─── BENTO CARD COMPONENT ────────────────────────────────────
-const BentoCard = React.memo(
-  ({ title, subtitle, icon: Icon, badge, color, onPress }: BentoCardProps) => {
-    useRenderLog(`BentoCard[${title}]`);
-    const styles = useStyles(createStyles);
-    const iconBgStyle = useMemo(() => ({ backgroundColor: color + '15' }), [color]);
-    const badgeBgStyle = useMemo(() => ({ backgroundColor: color + '15' }), [color]);
-    const badgeTextStyle = useMemo(() => ({ color }), [color]);
-
-    return (
-      <Pressable
-        onPress={onPress}
-        style={({ pressed }) => [styles.bentoCard, pressed && styles.bentoCardPressed]}>
-        <View style={styles.cardTopRow}>
-          <View style={[styles.iconBox, iconBgStyle]}>
-            <Icon fill={color} width={s(20)} height={s(20)} />
-          </View>
-          {Boolean(badge) && (
-            <View style={[styles.badgeBox, badgeBgStyle]}>
-              <Text style={[styles.badgeText, badgeTextStyle]}>{badge}</Text>
-            </View>
-          )}
-        </View>
-        <View>
-          <Text style={styles.cardTitle}>{title}</Text>
-          <Text style={styles.cardSubtitle} numberOfLines={2}>
-            {subtitle}
-          </Text>
-        </View>
-      </Pressable>
-    );
-  },
-);
+import { s, vs } from '@/theme/Responsive';
+import { useStyles } from '@/theme/useStyles';
+import { BentoCard } from './components/BentoCard';
+import createStyles from './HomeScreen.styles';
 
 const HomeScreen = () => {
   useRenderLog('HomeScreen');
   const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const secretTapCountRef = useRef(0);
+  const secretTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [triggerCrash, setTriggerCrash] = useState(false);
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  const [sheetUiThread, setSheetUiThread] = useState(true);
+  const [sheetHaptic, setSheetHaptic] = useState(true);
+  const [sheetSnapMode, setSheetSnapMode] = useState<'48%' | '78%' | '120 FPS'>('48%');
+
   const showToast = useAlertStore(state => state.showToast);
   const showAlert = useAlertStore(state => state.showAlert);
-
   const mode = useThemeStore(state => state.mode);
   const themePreference = useThemeStore(state => state.themePreference);
   const setThemePreference = useThemeStore(state => state.setThemePreference);
-  const theme = ThemeTokens[mode];
-
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [triggerCrash, setTriggerCrash] = useState(false);
+  const theme = ThemeTokens[mode] || ThemeTokens.light;
 
   useEffect(() => {
-    scrollRef.current?.scrollTo({ y: 0, animated: false });
     getFCMTokenAndSendToServer();
+    return () => {
+      if (secretTapTimerRef.current) {
+        clearTimeout(secretTapTimerRef.current);
+      }
+    };
   }, []);
 
-  const handleNavigateToLogin = useCallback(() => {
-    NavigationService.navigate('LoginScreen');
+  // @module:component-gallery:start
+  const handleNavigateToGallery = useCallback(() => {
+    NavigationService.navigate('ComponentGalleryScreen');
   }, []);
+  // @module:component-gallery:end
 
   // @module:social-feed:start
   const handleNavigateToDetail = useCallback(() => {
@@ -96,11 +70,78 @@ const HomeScreen = () => {
   }, []);
   // @module:social-feed:end
 
+  // @module:network-simulator:start
+  const handleNavigateToNetworkSimulator = useCallback(() => {
+    NavigationService.navigate('NetworkSimulatorScreen');
+  }, []);
+  // @module:network-simulator:end
+
+  const handleNavigateToSettings = useCallback(() => {
+    NavigationService.navigate('SettingsScreen');
+  }, []);
+
+  // @module:chat:start
+  const handleNavigateToChatDemo = useCallback(() => {
+    NavigationService.navigate('ChatDemoScreen');
+  }, []);
+
+  const handleNavigateToChatSimulator = useCallback(() => {
+    NavigationService.navigate('ChatSimulatorScreen');
+  }, []);
+  // @module:chat:end
+
+  // @module:otp:start
+  const handleNavigateToOtp = useCallback(() => {
+    NavigationService.navigate('OtpDemoScreen');
+  }, []);
+  // @module:otp:end
+
   // @module:swipeable:start
   const handleNavigateToSwipeable = useCallback(() => {
     NavigationService.navigate('SwipeableScreen');
   }, []);
   // @module:swipeable:end
+
+  // @module:register-form:start
+  const goToRegister = useCallback(() => {
+    NavigationService.navigate('RegisterScreen');
+  }, []);
+  // @module:register-form:end
+
+  const handleNavigateToLogin = useCallback(() => {
+    NavigationService.navigate('LoginScreen');
+  }, []);
+
+  // @module:camera:start
+  const handleNavigateToCamera = useCallback(() => {
+    NavigationService.navigate('CameraScreen');
+  }, []);
+
+  const handleNavigateToVideoPlayer = useCallback(() => {
+    NavigationService.navigate('VideoScreen', {
+      videoURL: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+    });
+  }, []);
+  // @module:camera:end
+
+  // @module:qr-scan:start
+  const handleNavigateToQrScanScreen = useCallback(() => {
+    NavigationService.navigate('QrScanScreen');
+  }, []);
+  // @module:qr-scan:end
+
+  const handleOpenWebView = useCallback(() => {
+    NavigationService.navigate('WebViewScreen', {
+      url: 'https://reactnative.dev',
+      title: t('home.features.webview.title'),
+    });
+  }, [t]);
+
+  // @module:map:start
+  const handleOpenMap = useCallback(() => {
+    NavigationService.navigate('MapScreen');
+  }, []);
+  // @module:map:end
 
   const showModal = useCallback(() => {
     NavigationService.navigate('MyModalScreen');
@@ -109,18 +150,6 @@ const HomeScreen = () => {
   const handleNavigateToFlightRecorder = useCallback(() => {
     NavigationService.navigate('FlightRecorderScreen');
   }, []);
-
-  const secretTapCountRef = useRef(0);
-  const secretTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (secretTapTimerRef.current) {
-        clearTimeout(secretTapTimerRef.current);
-      }
-    },
-    [],
-  );
 
   const handleSecretVersionTap = useCallback(() => {
     secretTapCountRef.current += 1;
@@ -136,48 +165,6 @@ const HomeScreen = () => {
       secretTapCountRef.current = 0;
     }, 3000);
   }, []);
-
-  // @module:register-form:start
-  const goToRegister = useCallback(() => {
-    NavigationService.navigate('RegisterScreen');
-  }, []);
-  // @module:register-form:end
-
-  // @module:camera:start
-  const handleNavigateToCamera = useCallback(() => {
-    NavigationService.navigate('CameraScreen');
-  }, []);
-  // @module:camera:end
-
-  // @module:qr-scan:start
-  const handleNavigateToQrScanScreen = useCallback(() => {
-    NavigationService.navigate('QrScanScreen');
-  }, []);
-  // @module:qr-scan:end
-
-  // @module:otp:start
-  const handleNavigateToOtp = useCallback(() => {
-    NavigationService.navigate('OtpDemoScreen');
-  }, []);
-  // @module:otp:end
-
-  // @module:network-simulator:start
-  const handleNavigateToNetworkSimulator = useCallback(() => {
-    NavigationService.navigate('NetworkSimulatorScreen');
-  }, []);
-  // @module:network-simulator:end
-
-  // @module:chat:start
-  const handleNavigateToChatSimulator = useCallback(() => {
-    NavigationService.navigate('ChatSimulatorScreen');
-  }, []);
-  // @module:chat:end
-
-  // @module:component-gallery:start
-  const handleNavigateToGallery = useCallback(() => {
-    NavigationService.navigate('ComponentGalleryScreen');
-  }, []);
-  // @module:component-gallery:end
 
   const handleShowLoading = useCallback(() => {
     GlobalLoading.show(t('home.actions.saving_data'));
@@ -213,18 +200,16 @@ const HomeScreen = () => {
   const handleToggleTheme = useCallback(() => {
     let nextPref: 'light' | 'dark' | 'system';
     let message: string;
-
     if (themePreference === 'light') {
       nextPref = 'dark';
-      message = 'Đã chuyển sang Dark Mode';
+      message = 'Đã chuyển sang Chế độ Tối';
     } else if (themePreference === 'dark') {
       nextPref = 'system';
-      message = 'Đã chuyển sang Auto (Theo hệ thống)';
+      message = 'Đã chuyển sang Chế độ Tự động theo Hệ thống';
     } else {
       nextPref = 'light';
-      message = 'Đã chuyển sang Light Mode';
+      message = 'Đã chuyển sang Chế độ Sáng';
     }
-
     setThemePreference(nextPref);
     showToast(message, 'success');
   }, [themePreference, setThemePreference, showToast]);
@@ -243,6 +228,30 @@ const HomeScreen = () => {
     });
   }, [showToast]);
 
+  const handleOpenPrivacyPolicy = useCallback(() => {
+    NavigationService.navigate('WebViewScreen', {
+      url: PRIVACY_POLICY_URL,
+      title: t('common.privacy_policy'),
+    });
+  }, [t]);
+
+  const handleOpenBottomSheet = useCallback(() => {
+    setIsSheetOpen(true);
+  }, []);
+
+  const handleCloseBottomSheet = useCallback(() => {
+    setIsSheetOpen(false);
+  }, []);
+
+  const handleConfirmBottomSheet = useCallback(() => {
+    setIsSheetOpen(false);
+    showToast(
+      `AppBottomSheet • ${sheetSnapMode} • UI Thread: ${sheetUiThread ? 'ON' : 'OFF'}`,
+      'success',
+    );
+  }, [sheetSnapMode, sheetUiThread, showToast]);
+
+  const displayVersion = Application.nativeApplicationVersion || BUILD_VERSION;
   const headerPaddingStyle = useMemo(() => ({ paddingTop: insets.top + vs(8) }), [insets.top]);
 
   if (triggerCrash) {
@@ -250,7 +259,7 @@ const HomeScreen = () => {
   }
 
   return (
-    <AppScreen edges={[]} backgroundColor={theme.background} statusBarStyle="dark-content">
+    <AppScreen edges={[]} backgroundColor={theme.background}>
       <View style={styles.root}>
         {/* Modern Minimalist Header */}
         <View style={[styles.headerContainer, headerPaddingStyle]}>
@@ -317,75 +326,22 @@ const HomeScreen = () => {
             </View>
           </View>
 
-          {/* 1. DevTools & Profiling */}
+          {/* 1. Featured & Core Highlights (Top Rank) */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('home.categories.devtools')}</Text>
+              <Text style={styles.sectionTitle}>{t('home.categories.featured')}</Text>
             </View>
             <View style={styles.grid}>
+              {/* @module:component-gallery:start */}
               <BentoCard
-                title="Auth Feature"
-                subtitle="Feature-Sliced + Secure MMKV"
-                icon={AppIcons.IconRegister}
-                badge="Super App"
-                color={theme.mode === 'light' ? '#6366F1' : '#818CF8'}
-                onPress={handleNavigateToLogin}
-              />
-              {/* @module:network-simulator:start */}
-              <BentoCard
-                title={t('home.features.network.title')}
-                subtitle={t('home.features.network.subtitle')}
-                icon={AppIcons.IconNetwork}
-                badge="DevTools"
-                color={theme.mode === 'light' ? '#0EA5E9' : '#38BDF8'}
-                onPress={handleNavigateToNetworkSimulator}
-              />
-              {/* @module:network-simulator:end */}
-              {__DEV__ || IS_DEV ? (
-                <BentoCard
-                  title={t('home.features.flight_recorder.title')}
-                  subtitle={t('home.features.flight_recorder.subtitle')}
-                  icon={AppIcons.IconLoading}
-                  badge="Crash Logs"
-                  color={theme.mode === 'light' ? '#059669' : '#34D399'}
-                  onPress={handleNavigateToFlightRecorder}
-                />
-              ) : null}
-              <BentoCard
-                title="Error Boundary"
-                subtitle="Kích nổ crash test render JS"
-                icon={AppIcons.IconAlert}
-                badge="Recovery"
-                color={theme.mode === 'light' ? '#EF4444' : '#F87171'}
-                onPress={handleTriggerCrash}
-              />
-              <BentoCard
-                title="Hộp thoại Xin Quyền"
-                subtitle="Mở Rationale Modal chuẩn UX"
-                icon={AppIcons.IconNotification}
-                badge="Rationale"
-                color={theme.mode === 'light' ? '#10B981' : '#34D399'}
-                onPress={handleTestPermission}
-              />
-              {/* @module:swipeable:start */}
-              <BentoCard
-                title={t('home.features.swipe.title')}
-                subtitle={t('home.features.swipe.subtitle')}
+                title={t('home.features.gallery.title')}
+                subtitle={t('home.features.gallery.subtitle')}
                 icon={AppIcons.IconMore}
-                badge="Gesture"
-                color={theme.mode === 'light' ? '#8B5CF6' : '#A78BFA'}
-                onPress={handleNavigateToSwipeable}
+                badge="35+ UI"
+                color={theme.mode === 'light' ? '#EC4899' : '#F472B6'}
+                onPress={handleNavigateToGallery}
               />
-              {/* @module:swipeable:end */}
-            </View>
-          </View>
-
-          {/* 2. High Performance Demos */}
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>{t('home.categories.performance')}</Text>
-            </View>
-            <View style={styles.grid}>
+              {/* @module:component-gallery:end */}
               {/* @module:social-feed:start */}
               <BentoCard
                 title={t('home.features.social_feed.title')}
@@ -396,17 +352,42 @@ const HomeScreen = () => {
                 onPress={handleNavigateToDetail}
               />
               {/* @module:social-feed:end */}
-              {/* @module:otp:start */}
+              {/* @module:network-simulator:start */}
               <BentoCard
-                title={t('home.features.otp.title')}
-                subtitle={t('home.features.otp.subtitle')}
-                icon={AppIcons.IconRegister}
-                badge="Zero Lag"
-                color={theme.mode === 'light' ? '#4F46E5' : '#818CF8'}
-                onPress={handleNavigateToOtp}
+                title={t('home.features.network.title')}
+                subtitle={t('home.features.network.subtitle')}
+                icon={AppIcons.IconNetwork}
+                badge="DevTools"
+                color={theme.mode === 'light' ? '#0EA5E9' : '#38BDF8'}
+                onPress={handleNavigateToNetworkSimulator}
               />
-              {/* @module:otp:end */}
+              {/* @module:network-simulator:end */}
+              <BentoCard
+                title={t('home.features.settings.title')}
+                subtitle={t('home.features.settings.subtitle')}
+                icon={AppIcons.IconTheme}
+                badge="Core App"
+                color={theme.mode === 'light' ? '#14B8A6' : '#2DD4BF'}
+                onPress={handleNavigateToSettings}
+              />
+            </View>
+          </View>
+
+          {/* 2. High Performance & Business Demos */}
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>{t('home.categories.performance')}</Text>
+            </View>
+            <View style={styles.grid}>
               {/* @module:chat:start */}
+              <BentoCard
+                title={t('home.features.chat_demo.title')}
+                subtitle={t('home.features.chat_demo.subtitle')}
+                icon={AppIcons.IconComment}
+                badge="Realtime"
+                color={theme.mode === 'light' ? '#0EA5E9' : '#38BDF8'}
+                onPress={handleNavigateToChatDemo}
+              />
               <BentoCard
                 title={t('home.features.chat_simulator.title')}
                 subtitle={t('home.features.chat_simulator.subtitle')}
@@ -416,20 +397,48 @@ const HomeScreen = () => {
                 onPress={handleNavigateToChatSimulator}
               />
               {/* @module:chat:end */}
+              {/* @module:otp:start */}
+              <BentoCard
+                title={t('home.features.otp.title')}
+                subtitle={t('home.features.otp.subtitle')}
+                icon={AppIcons.IconRegister}
+                badge="4 Styles"
+                color={theme.mode === 'light' ? '#4F46E5' : '#818CF8'}
+                onPress={handleNavigateToOtp}
+              />
+              {/* @module:otp:end */}
+              {/* @module:swipeable:start */}
+              <BentoCard
+                title={t('home.features.swipe.title')}
+                subtitle={t('home.features.swipe.subtitle')}
+                icon={AppIcons.IconMore}
+                badge="Gesture"
+                color={theme.mode === 'light' ? '#8B5CF6' : '#A78BFA'}
+                onPress={handleNavigateToSwipeable}
+              />
+              {/* @module:swipeable:end */}
               {/* @module:register-form:start */}
               <BentoCard
                 title={t('home.features.register.title')}
                 subtitle={t('home.features.register.subtitle')}
                 icon={AppIcons.IconRegister}
-                badge="Keyboard"
+                badge="Zod Form"
                 color={theme.mode === 'light' ? '#EC4899' : '#F472B6'}
                 onPress={goToRegister}
               />
               {/* @module:register-form:end */}
+              <BentoCard
+                title={t('home.features.auth.title')}
+                subtitle={t('home.features.auth.subtitle')}
+                icon={AppIcons.IconVerified}
+                badge="AES Vault"
+                color={theme.mode === 'light' ? '#6366F1' : '#818CF8'}
+                onPress={handleNavigateToLogin}
+              />
             </View>
           </View>
 
-          {/* 3. Native & Hardware */}
+          {/* 3. Native, Hardware & Media */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('home.categories.hardware')}</Text>
@@ -440,9 +449,17 @@ const HomeScreen = () => {
                 title={t('home.features.camera.title')}
                 subtitle={t('home.features.camera.subtitle')}
                 icon={AppIcons.IconCamera}
-                badge="Vision v5"
+                badge="Expo Cam"
                 color={theme.mode === 'light' ? '#F43F5E' : '#FB7185'}
                 onPress={handleNavigateToCamera}
+              />
+              <BentoCard
+                title={t('home.features.video.title')}
+                subtitle={t('home.features.video.subtitle')}
+                icon={AppIcons.IconCamera}
+                badge="Nitro v7"
+                color={theme.mode === 'light' ? '#7C3AED' : '#A78BFA'}
+                onPress={handleNavigateToVideoPlayer}
               />
               {/* @module:camera:end */}
               {/* @module:qr-scan:start */}
@@ -455,10 +472,28 @@ const HomeScreen = () => {
                 onPress={handleNavigateToQrScanScreen}
               />
               {/* @module:qr-scan:end */}
+              <BentoCard
+                title={t('home.features.webview.title')}
+                subtitle={t('home.features.webview.subtitle')}
+                icon={AppIcons.IconNetwork}
+                badge="WebView"
+                color={theme.mode === 'light' ? '#0284C7' : '#38BDF8'}
+                onPress={handleOpenWebView}
+              />
+              {/* @module:map:start */}
+              <BentoCard
+                title={t('home.features.map.title')}
+                subtitle={t('home.features.map.subtitle')}
+                icon={AppIcons.IconNetwork}
+                badge="Free Map"
+                color={theme.mode === 'light' ? '#16A34A' : '#4ADE80'}
+                onPress={handleOpenMap}
+              />
+              {/* @module:map:end */}
             </View>
           </View>
 
-          {/* 4. UI Kit & Core Feedback */}
+          {/* 4. Feedback, Modals & Recovery */}
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>{t('home.categories.uikit')}</Text>
@@ -471,6 +506,14 @@ const HomeScreen = () => {
                 badge="Sheet"
                 color={theme.mode === 'light' ? '#A855F7' : '#C084FC'}
                 onPress={showModal}
+              />
+              <BentoCard
+                title={t('home.features.bottom_sheet.title')}
+                subtitle={t('home.features.bottom_sheet.subtitle')}
+                icon={AppIcons.IconModal}
+                badge="120 FPS"
+                color={theme.mode === 'light' ? '#7C3AED' : '#A78BFA'}
+                onPress={handleOpenBottomSheet}
               />
               <BentoCard
                 title={t('home.features.alert.title')}
@@ -496,16 +539,34 @@ const HomeScreen = () => {
                 color={theme.mode === 'light' ? '#10B981' : '#34D399'}
                 onPress={handleShowLoading}
               />
-              {/* @module:component-gallery:start */}
               <BentoCard
-                title={t('home.features.gallery.title')}
-                subtitle={t('home.features.gallery.subtitle')}
-                icon={AppIcons.IconMore}
-                badge="All UI"
-                color={theme.mode === 'light' ? '#EC4899' : '#F472B6'}
-                onPress={handleNavigateToGallery}
+                title={t('home.features.permission.title')}
+                subtitle={t('home.features.permission.subtitle')}
+                icon={AppIcons.IconNotification}
+                badge="Rationale"
+                color={theme.mode === 'light' ? '#10B981' : '#34D399'}
+                onPress={handleTestPermission}
               />
-              {/* @module:component-gallery:end */}
+              {__DEV__ || IS_DEV ? (
+                <BentoCard
+                  title={t('home.features.flight_recorder.title')}
+                  subtitle={t('home.features.flight_recorder.subtitle')}
+                  icon={AppIcons.IconLoading}
+                  badge="Crash Logs"
+                  color={theme.mode === 'light' ? '#059669' : '#34D399'}
+                  onPress={handleNavigateToFlightRecorder}
+                />
+              ) : null}
+              {__DEV__ || IS_DEV ? (
+                <BentoCard
+                  title={t('home.features.error_boundary.title')}
+                  subtitle={t('home.features.error_boundary.subtitle')}
+                  icon={AppIcons.IconAlert}
+                  badge="Recovery"
+                  color={theme.mode === 'light' ? '#EF4444' : '#F87171'}
+                  onPress={handleTriggerCrash}
+                />
+              ) : null}
             </View>
           </View>
 
@@ -513,11 +574,79 @@ const HomeScreen = () => {
           <View style={styles.footerInfo}>
             <Pressable onPress={handleSecretVersionTap}>
               <Text style={styles.footerText}>
-                {t('common.version', { version: BUILD_VERSION })}
+                {t('common.version', { version: displayVersion })}
               </Text>
+            </Pressable>
+            <Pressable onPress={handleOpenPrivacyPolicy} style={styles.privacyLinkButton}>
+              <Text style={styles.privacyLinkText}>{t('common.privacy_policy')}</Text>
             </Pressable>
           </View>
         </ScrollView>
+
+        <AppBottomSheet
+          visible={isSheetOpen}
+          onClose={handleCloseBottomSheet}
+          title="AppBottomSheet & Core Atoms"
+          subtitle="Kéo thanh trên để chuyển Snap Point (48% / 78%) hoặc kéo xuống đóng"
+          snapPoints={[0.48, 0.78]}>
+          <View style={styles.sheetContent}>
+            <View style={styles.sheetProfileCard}>
+              <AppAvatar name="RN Template" size="md" status="online" />
+              <View style={styles.sheetProfileMeta}>
+                <AppText variant="body" weight="bold">
+                  Best Performance Kit
+                </AppText>
+                <AppText variant="caption" color="secondary">
+                  AppAvatar + AppSwitch + AppCheckbox + AppTag
+                </AppText>
+              </View>
+              <AppTag label="v2 Core" size="sm" tone="success" variant="soft" />
+            </View>
+
+            <View style={styles.sheetControlsCard}>
+              <AppSwitch
+                size="sm"
+                value={sheetUiThread}
+                onValueChange={setSheetUiThread}
+                label="Hoạt ảnh 120 FPS trên UI Thread"
+                description="Reanimated 4 + Gesture Handler Pan"
+              />
+              <AppCheckbox
+                size="sm"
+                checked={sheetHaptic}
+                onChange={setSheetHaptic}
+                label="Bật Haptic Feedback đồng bộ trên Atoms"
+              />
+            </View>
+
+            <View style={styles.sheetTagRow}>
+              <AppTag
+                label="Snap 48%"
+                size="sm"
+                selected={sheetSnapMode === '48%'}
+                onPress={() => setSheetSnapMode('48%')}
+              />
+              <AppTag
+                label="Snap 78%"
+                size="sm"
+                tone="primary"
+                selected={sheetSnapMode === '78%'}
+                onPress={() => setSheetSnapMode('78%')}
+              />
+              <AppTag
+                label="120 FPS"
+                size="sm"
+                tone="success"
+                selected={sheetSnapMode === '120 FPS'}
+                onPress={() => setSheetSnapMode('120 FPS')}
+              />
+            </View>
+
+            <AppButton size="md" depth={4} color={theme.primary} onPress={handleConfirmBottomSheet}>
+              Xác nhận & Đóng AppBottomSheet
+            </AppButton>
+          </View>
+        </AppBottomSheet>
       </View>
     </AppScreen>
   );

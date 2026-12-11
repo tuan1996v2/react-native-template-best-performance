@@ -9,9 +9,9 @@ import {
   Text,
   View,
 } from 'react-native';
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { BlurContainer } from '@/components/ui/blurContainer/BlurContainer';
 import { BUILD_VERSION } from '@/env';
 import { refreshRemoteConfig } from '@/firebase/remoteConfigService';
 import { useFeatureFlagStore } from '@/store/useFeatureFlagStore';
@@ -48,13 +48,22 @@ const UpdateGlyph: React.FC = () => (
   </Svg>
 );
 
+const GRADIENT_START = { x: 0, y: 0 } as const;
+const GRADIENT_END_DIAG = { x: 1, y: 1 } as const;
+const GRADIENT_END_H = { x: 1, y: 0 } as const;
+const ICON_GRADIENT_MAINTENANCE = ['#6366F1', '#3B82F6'] as const;
+const ICON_GRADIENT_UPDATE = ['#F59E0B', '#EF4444'] as const;
+const CTA_GRADIENT_MAINTENANCE = ['#4F46E5', '#2563EB'] as const;
+const CTA_GRADIENT_UPDATE = ['#F59E0B', '#EA580C'] as const;
+const SHEEN_DARK = ['rgba(255, 255, 255, 0.10)', 'rgba(255, 255, 255, 0.01)'] as const;
+const SHEEN_LIGHT = ['rgba(255, 255, 255, 0.65)', 'rgba(255, 255, 255, 0.12)'] as const;
+
 /**
  * Global Blocking Force-Update & Maintenance Gate Modal (iOS Liquid Glass UI).
  * - Tương thích mượt trên mọi kích thước Phone & Tablet (maxWidth: 420, căn giữa an toàn).
  * - Chặn hoàn toàn mọi thao tác bên dưới và nút Back vật lý trên Android.
  */
-const AppGateOverlay: React.FC = () => {
-  const isForceUpdateRequired = useFeatureFlagStore(state => state.isForceUpdateRequired);
+const AppGateOverlayContent: React.FC = () => {
   const forceUpdateTitle = useFeatureFlagStore(state => state.forceUpdateTitle);
   const forceUpdateMessage = useFeatureFlagStore(state => state.forceUpdateMessage);
   const requiredVersion = useFeatureFlagStore(state => state.requiredVersion);
@@ -69,17 +78,12 @@ const AppGateOverlay: React.FC = () => {
   const mode = useThemeStore(state => state.mode);
   const isDark = mode === 'dark';
 
-  const isVisible = isMaintenanceMode || isForceUpdateRequired;
-
   useEffect(() => {
-    if (!isVisible) {
-      return;
-    }
     const backSub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => {
       backSub.remove();
     };
-  }, [isVisible]);
+  }, []);
 
   const handleOpenStore = useCallback(() => {
     if (!storeUrl) return;
@@ -98,31 +102,14 @@ const AppGateOverlay: React.FC = () => {
     }
   }, [isChecking]);
 
-  if (!isVisible) {
-    return null;
-  }
-
-  const iconGradient: [string, string] = isMaintenanceMode
-    ? ['#6366F1', '#3B82F6']
-    : ['#F59E0B', '#EF4444'];
-
-  const ctaGradient: [string, string] = isMaintenanceMode
-    ? ['#4F46E5', '#2563EB']
-    : ['#F59E0B', '#EA580C'];
-
-  const sheenGradient: [string, string] = isDark
-    ? ['rgba(255, 255, 255, 0.10)', 'rgba(255, 255, 255, 0.01)']
-    : ['rgba(255, 255, 255, 0.65)', 'rgba(255, 255, 255, 0.12)'];
+  const iconGradient = isMaintenanceMode ? ICON_GRADIENT_MAINTENANCE : ICON_GRADIENT_UPDATE;
+  const ctaGradient = isMaintenanceMode ? CTA_GRADIENT_MAINTENANCE : CTA_GRADIENT_UPDATE;
+  const sheenGradient = isDark ? SHEEN_DARK : SHEEN_LIGHT;
 
   return (
-    <Modal
-      visible={isVisible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      onRequestClose={noop}>
+    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={noop}>
       <View style={styles.backdrop} accessibilityViewIsModal>
-        <BlurView
+        <BlurContainer
           intensity={isDark ? 45 : 35}
           tint={isDark ? 'dark' : 'light'}
           style={StyleSheet.absoluteFill}
@@ -133,14 +120,14 @@ const AppGateOverlay: React.FC = () => {
 
         <View style={styles.cardShadow}>
           <View style={styles.cardClip}>
-            <BlurView
+            <BlurContainer
               intensity={isDark ? 75 : 85}
               tint={isDark ? 'dark' : 'light'}
               style={styles.glassSurface}>
               <LinearGradient
                 colors={sheenGradient}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+                start={GRADIENT_START}
+                end={GRADIENT_END_DIAG}
                 style={styles.specularSheen}>
                 {/* Status Pill */}
                 <View
@@ -161,8 +148,8 @@ const AppGateOverlay: React.FC = () => {
                 <View style={styles.iconOuterRing}>
                   <LinearGradient
                     colors={iconGradient}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
+                    start={GRADIENT_START}
+                    end={GRADIENT_END_DIAG}
                     style={styles.iconInnerCircle}>
                     {isMaintenanceMode ? <MaintenanceGlyph /> : <UpdateGlyph />}
                   </LinearGradient>
@@ -193,8 +180,8 @@ const AppGateOverlay: React.FC = () => {
                     style={({ pressed }) => [styles.ctaPressable, pressed && styles.ctaPressed]}>
                     <LinearGradient
                       colors={ctaGradient}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 0 }}
+                      start={GRADIENT_START}
+                      end={GRADIENT_END_H}
                       style={styles.ctaGradient}>
                       {isChecking ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
                       <Text style={styles.ctaText}>
@@ -213,8 +200,8 @@ const AppGateOverlay: React.FC = () => {
                         ]}>
                         <LinearGradient
                           colors={ctaGradient}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 0 }}
+                          start={GRADIENT_START}
+                          end={GRADIENT_END_H}
                           style={styles.ctaGradient}>
                           <Text style={styles.ctaText}>Cập nhật ngay</Text>
                         </LinearGradient>
@@ -232,12 +219,21 @@ const AppGateOverlay: React.FC = () => {
                   </>
                 )}
               </LinearGradient>
-            </BlurView>
+            </BlurContainer>
           </View>
         </View>
       </View>
     </Modal>
   );
+};
+
+// Shell nhẹ: 0 subscription nặng khi gate không hiển thị
+const AppGateOverlay: React.FC = () => {
+  const isVisible = useFeatureFlagStore(
+    state => state.isMaintenanceMode || state.isForceUpdateRequired,
+  );
+  if (!isVisible) return null;
+  return <AppGateOverlayContent />;
 };
 
 export default React.memo(AppGateOverlay);

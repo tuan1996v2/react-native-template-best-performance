@@ -1,11 +1,10 @@
-import type React from 'react';
+import React, { memo } from 'react';
 import { StyleSheet, View, type ViewProps } from 'react-native';
-
-export function FullOverlay({ style, ...props }: ViewProps): React.ReactElement {
-  return <View style={[styles.overlay, style]} {...props} />;
-}
-
 import { vs } from '@/theme/Responsive';
+
+export const FullOverlay = memo(({ style, ...props }: ViewProps) => (
+  <View style={[styles.overlay, style]} {...props} />
+));
 
 const styles = StyleSheet.create({
   overlay: {

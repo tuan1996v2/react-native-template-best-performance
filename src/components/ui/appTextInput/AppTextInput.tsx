@@ -15,7 +15,12 @@ import {
   Text,
 } from 'react-native';
 import { useStyles } from '@/theme/useStyles';
-import { AppTheme } from '@/theme/Colors';
+import { useThemeStore } from '@/store/useThemeStore';
+import { AppTheme, ThemeTokens } from '@/theme/Colors';
+
+type AppTextInputStyles = ReturnType<typeof createStyles>;
+
+const ICON_HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 };
 
 // 1. Tách Label ra thành Component độc lập và memoize để nó KHÔNG BAO GIỜ render lại
 // khi user gõ phím vào ô input bên dưới.
@@ -23,19 +28,15 @@ interface AppInputLabelProps {
   label: string;
   required?: boolean;
   labelStyle?: StyleProp<TextStyle>;
-  inline?: boolean;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  styles: any;
+  styles: AppTextInputStyles;
 }
 
-const AppInputLabel = memo(
-  ({ label, required, labelStyle, inline, styles }: AppInputLabelProps) => (
-    <View style={[styles.labelContainer, inline && styles.inlineLabel]}>
-      <Text style={[styles.labelText, labelStyle]}>{label}</Text>
-      {required ? <Text style={styles.colorRed}> *</Text> : null}
-    </View>
-  ),
-);
+const AppInputLabel = memo(({ label, required, labelStyle, styles }: AppInputLabelProps) => (
+  <View style={styles.labelContainer}>
+    <Text style={[styles.labelText, labelStyle]}>{label}</Text>
+    {required ? <Text style={styles.colorRed}> *</Text> : null}
+  </View>
+));
 
 export interface AppInputProps extends TextInputProps {
   label?: string;
@@ -73,6 +74,8 @@ const AppTextInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps>((
   } = props;
 
   const styles = useStyles(createStyles);
+  const mode = useThemeStore(state => state.mode);
+  const theme = ThemeTokens[mode];
 
   // 2. CHỈ giữ lại state cho những thứ thuộc về UI nội bộ (như ẩn/hiện password)
   const [showPassword, setShowPassword] = useState(false);
@@ -85,14 +88,9 @@ const AppTextInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps>((
 
   return (
     <View style={[styles.container, containerStyle]}>
-      {label && (
-        <AppInputLabel
-          label={label}
-          required={required}
-          labelStyle={[styles.labelText, labelStyle]}
-          styles={styles}
-        />
-      )}
+      {label ? (
+        <AppInputLabel label={label} required={required} labelStyle={labelStyle} styles={styles} />
+      ) : null}
 
       <View
         style={[
@@ -110,24 +108,41 @@ const AppTextInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps>((
           // 4. Tắt allowFontScaling để Layout không bị nát khi user chỉnh chữ to trong Setting máy
           allowFontScaling={false}
           secureTextEntry={secureTextEntry && !showPassword}
-          placeholderTextColor={'#999'}
+          placeholderTextColor={theme.textMuted}
           style={[styles.input, leftIcon && styles.pl0, inputTextStyle]}
           {...rest}
         />
 
         {/* 5. Logic render Icon tối ưu, không inline function */}
         {secureTextEntry ? (
-          <TouchableOpacity onPress={togglePassword} style={styles.iconContainer}>
-            {showPassword ? <IconEyeOutline /> : <IconEyeOffOutline />}
+          <TouchableOpacity
+            onPress={togglePassword}
+            style={styles.iconContainer}
+            hitSlop={ICON_HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
+            {showPassword ? (
+              <IconEyeOutline fill={theme.textMuted} />
+            ) : (
+              <IconEyeOffOutline fill={theme.textMuted} />
+            )}
           </TouchableOpacity>
         ) : isShowClearButton ? (
-          <TouchableOpacity onPress={onClear} style={styles.iconContainer}>
-            <IconClose width={16} />
+          <TouchableOpacity
+            onPress={onClear}
+            style={styles.iconContainer}
+            hitSlop={ICON_HIT_SLOP}
+            accessibilityRole="button"
+            accessibilityLabel="Clear input">
+            <IconClose width={s(16)} height={s(16)} fill={theme.textMuted} />
           </TouchableOpacity>
         ) : null}
 
         {rightIcon && (
-          <TouchableOpacity onPress={onPressRightIcon} style={styles.iconContainer}>
+          <TouchableOpacity
+            onPress={onPressRightIcon}
+            style={styles.iconContainer}
+            hitSlop={ICON_HIT_SLOP}>
             {rightIcon}
           </TouchableOpacity>
         )}
@@ -151,12 +166,6 @@ const createStyles = (theme: AppTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       marginBottom: vs(6),
-    },
-    inlineLabel: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginBottom: 0,
-      marginRight: s(8),
     },
     labelText: {
       fontSize: fs(14),

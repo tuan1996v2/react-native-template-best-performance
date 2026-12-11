@@ -1,20 +1,24 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import { Modal, View, StyleSheet, Pressable, Text } from 'react-native';
 import { useAlertStore } from './useAlertStore';
 import Animated, {
+  cancelAnimation,
   useSharedValue,
   useAnimatedStyle,
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+import { runOnJS } from 'react-native-worklets';
 import { useStyles } from '@/theme/useStyles';
 import createStyles from './CustomAlert.styles';
 
 const CustomAlert = memo(() => {
   const styles = useStyles(createStyles);
-  const { visible, title, content, buttons } = useAlertStore(state => state.alert);
+  const { visible, title, content, buttons, icon } = useAlertStore(state => state.alert);
   const hideAlert = useAlertStore(state => state.hideAlert);
+  const clearAlertData = useAlertStore(state => state.clearAlertData);
 
+  const [mounted, setMounted] = useState(false);
   const scale = useSharedValue(0.9);
   const opacity = useSharedValue(0);
 
@@ -27,20 +31,38 @@ const CustomAlert = memo(() => {
     opacity: opacity.value,
   }));
 
+  const handleExitComplete = useCallback(() => {
+    setMounted(false);
+    clearAlertData();
+  }, [clearAlertData]);
+
   useEffect(() => {
     if (visible) {
-      scale.value = withSpring(1, { damping: 15, stiffness: 100 });
-      opacity.value = withTiming(1, { duration: 300 });
-    } else {
-      scale.value = withTiming(0.9, { duration: 200 });
-      opacity.value = withTiming(0, { duration: 200 });
+      setMounted(true);
+      scale.value = withSpring(1, { damping: 15, stiffness: 120 });
+      opacity.value = withTiming(1, { duration: 220 });
+    } else if (mounted) {
+      scale.value = withTiming(0.9, { duration: 160 });
+      opacity.value = withTiming(0, { duration: 160 }, finished => {
+        if (finished) {
+          runOnJS(handleExitComplete)();
+        }
+      });
     }
-  }, [visible, opacity, scale]);
+  }, [visible, mounted, opacity, scale, handleExitComplete]);
 
-  if (!visible) return null;
+  useEffect(
+    () => () => {
+      cancelAnimation(scale);
+      cancelAnimation(opacity);
+    },
+    [scale, opacity],
+  );
+
+  if (!mounted && !visible) return null;
 
   return (
-    <Modal visible={visible} transparent hardwareAccelerated>
+    <Modal visible={mounted || visible} transparent hardwareAccelerated onRequestClose={hideAlert}>
       <View style={styles.container}>
         <Animated.View style={[styles.overlay, overlayStyle]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={hideAlert} />
@@ -48,8 +70,9 @@ const CustomAlert = memo(() => {
 
         <Animated.View style={[styles.alertBox, animatedStyle]}>
           <View style={styles.contentContainer}>
-            <Text style={styles.title}>{title}</Text>
-            <Text style={styles.content}>{content}</Text>
+            {Boolean(icon) && <View style={styles.iconWrap}>{icon}</View>}
+            {Boolean(title) && <Text style={styles.title}>{title}</Text>}
+            {Boolean(content) && <Text style={styles.content}>{content}</Text>}
           </View>
 
           <View style={[styles.footer, buttons.length > 2 && styles.footerVertical]}>
@@ -61,7 +84,7 @@ const CustomAlert = memo(() => {
 
               return (
                 <Pressable
-                  key={i}
+                  key={`${btn.text}-${i}`}
                   onPress={() => {
                     btn.onPress?.();
                     hideAlert();
@@ -69,7 +92,6 @@ const CustomAlert = memo(() => {
                   style={({ pressed }) => [
                     styles.button,
                     isVertical && styles.buttonVertical,
-                    isLast && styles.lastButton,
                     !isLast && (isVertical ? styles.borderBottom : styles.borderRight),
                     pressed && styles.buttonPressed,
                   ]}>

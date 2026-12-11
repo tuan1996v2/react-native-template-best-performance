@@ -1,5 +1,13 @@
 {
   "version": "2.0.0",
+  "presentation": {
+    "echo": true,
+    "reveal": "always",
+    "focus": true,
+    "panel": "dedicated",
+    "showReuseMessage": false,
+    "clear": false
+  },
   "tasks": [
     {
       "label": "🔄 [ENV] Đổi môi trường (Dev / Staging / Production)",
@@ -12,7 +20,7 @@
       "label": "🟢 [RUN] Android Dev (Flavor devDebug)",
       "type": "shell",
       "command": "yarn android",
-      "detail": "Chuyển môi trường Dev, chạy Android devDebug (.dev) và mở cổng Metro 8081.",
+      "detail": "Chuyển môi trường Dev, chạy Android devDebug (.dev) và mở cổng Metro 8081 + Reactotron 9090.",
       "problemMatcher": []
     },
     {
@@ -33,7 +41,7 @@
       "label": "🟡 [RUN] Android Staging (Flavor stagingDebug)",
       "type": "shell",
       "command": "yarn android:staging",
-      "detail": "Chuyển môi trường Staging, chạy Android stagingDebug (.staging) và mở cổng Metro 8081.",
+      "detail": "Chuyển môi trường Staging, chạy Android stagingDebug (.staging) và mở cổng Metro 8081 + Reactotron 9090.",
       "problemMatcher": []
     },
     {
@@ -158,6 +166,39 @@
       "type": "shell",
       "command": "yarn init:project",
       "detail": "Đổi tên App, Bundle ID, Application ID, Deep Link Scheme và khóa Secure MMKV.",
+      "problemMatcher": []
+    },
+    {
+      "label": "🛡️ [STORE] Compliance Check (App Store & Google Play)",
+      "type": "shell",
+      "command": "yarn compliance",
+      "detail": "Tự động clone app-store-compliance (nếu chưa có) và quét rủi ro bị Apple / Google từ chối.",
+      "problemMatcher": [],
+      "group": "test",
+      "icon": {
+        "id": "shield",
+        "color": "terminal.ansiCyan"
+      }
+    },
+    {
+      "label": "🔄 [STORE] Update Compliance Rules & Scan",
+      "type": "shell",
+      "command": "yarn compliance:update",
+      "detail": "Cập nhật rule pack mới nhất từ app-store-compliance và quét lại toàn bộ dự án.",
+      "problemMatcher": []
+    },
+    {
+      "label": "📅 [STORE] Kiểm tra Regulatory Deadlines",
+      "type": "shell",
+      "command": "yarn compliance:deadlines",
+      "detail": "Xem chi tiết các mốc pháp lý App Store / Google Play sắp đến hạn theo từng khu vực.",
+      "problemMatcher": []
+    },
+    {
+      "label": "🤖 [STORE] Cài Compliance Guard vào AI Tools (All)",
+      "type": "shell",
+      "command": "yarn compliance:install-ai",
+      "detail": "Tự động clone playbook (nếu thiếu) và cài hook + skill vào toàn bộ AI coding tools trên máy.",
       "problemMatcher": []
     }
   ],

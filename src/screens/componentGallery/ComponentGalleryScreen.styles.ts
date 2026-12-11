@@ -35,18 +35,22 @@ const createStyles = (theme: AppTheme) =>
       fontSize: fs(12),
       fontWeight: '700',
       color: theme.text,
+      includeFontPadding: false,
     },
     headerBadge: {
       paddingHorizontal: s(8),
-      paddingVertical: vs(3),
+      paddingVertical: vs(4),
       borderRadius: ms(8),
       backgroundColor: theme.primary + '18',
+      alignItems: 'center',
+      justifyContent: 'center',
     },
     headerBadgeText: {
       fontSize: fs(10),
       fontWeight: '800',
       color: theme.primary,
       letterSpacing: 0.5,
+      includeFontPadding: false,
     },
     title: {
       fontSize: fs(22),
@@ -62,8 +66,10 @@ const createStyles = (theme: AppTheme) =>
     },
     filterContainer: {
       paddingHorizontal: s(16),
-      paddingVertical: vs(10),
+      paddingTop: vs(8),
+      paddingBottom: vs(10),
       backgroundColor: theme.background,
+      gap: vs(8),
     },
     filterPill: {
       flexDirection: 'row',
@@ -84,6 +90,7 @@ const createStyles = (theme: AppTheme) =>
       fontSize: fs(12),
       fontWeight: '600',
       color: theme.textSecondary,
+      includeFontPadding: false,
     },
     filterTextActive: {
       color: '#FFFFFF',
@@ -94,6 +101,7 @@ const createStyles = (theme: AppTheme) =>
       fontSize: fs(10),
       fontWeight: '800',
       color: theme.textMuted,
+      includeFontPadding: false,
     },
     filterCountActive: {
       color: 'rgba(255, 255, 255, 0.8)',
@@ -242,11 +250,16 @@ const createStyles = (theme: AppTheme) =>
       gap: vs(8),
       alignItems: 'center',
     },
-    skeletonBox: {
-      width: '100%',
-      height: vs(36),
-      borderRadius: ms(8),
-      backgroundColor: theme.mode === 'dark' ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)',
+    demoPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: s(12),
+      paddingVertical: vs(7),
+      borderRadius: ms(20),
+      backgroundColor: theme.card,
+      borderWidth: 1,
+      borderColor: theme.border,
+      gap: s(6),
     },
     swipeDemoItem: {
       width: '100%',
@@ -270,6 +283,83 @@ const createStyles = (theme: AppTheme) =>
       color: '#FFFFFF',
       fontSize: fs(12),
       fontWeight: '700',
+    },
+    previewVideo: {
+      width: '100%',
+      height: vs(175),
+    },
+    previewImage: {
+      width: '100%',
+      height: vs(140),
+      borderRadius: ms(10),
+      overflow: 'hidden',
+    },
+    previewBannerWrap: {
+      width: '100%',
+      overflow: 'hidden',
+      borderRadius: ms(10),
+    },
+    searchResultText: {
+      alignSelf: 'flex-start',
+    },
+    timerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      width: '100%',
+      gap: s(12),
+    },
+    timerBadgeBox: {
+      paddingHorizontal: s(12),
+      paddingVertical: vs(8),
+      borderRadius: ms(10),
+      backgroundColor: theme.card,
+      borderWidth: 1,
+      borderColor: theme.border,
+      minWidth: s(96),
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: s(12),
+      paddingVertical: vs(8),
+      paddingHorizontal: s(16),
+      borderRadius: ms(12),
+      backgroundColor: theme.mode === 'dark' ? '#1E293B' : '#0F172A',
+    },
+    headerPreviewWrap: {
+      width: '100%',
+      borderRadius: ms(10),
+      overflow: 'hidden',
+      borderWidth: 1,
+      borderColor: theme.border,
+      gap: vs(8),
+      paddingBottom: vs(8),
+      backgroundColor: theme.card,
+    },
+    rowPreviewBox: {
+      paddingVertical: vs(4),
+    },
+    rowCell: {
+      flex: 1,
+      paddingVertical: vs(8),
+      borderRadius: ms(8),
+      backgroundColor: theme.primary + '16',
+      alignItems: 'center',
+    },
+    emptyPreview: {
+      width: '100%',
+      paddingVertical: vs(14),
+    },
+    typographyStack: {
+      width: '100%',
+      gap: vs(4),
+    },
+    skeletonTitleRow: {
+      width: '100%',
     },
   });
 
