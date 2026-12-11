@@ -126,6 +126,10 @@ const HomeScreen = () => {
     });
   }, [t]);
 
+  const handleOpenMap = useCallback(() => {
+    NavigationService.navigate('MapScreen');
+  }, []);
+
   const showModal = useCallback(() => {
     NavigationService.navigate('MyModalScreen');
   }, []);
@@ -446,6 +450,14 @@ const HomeScreen = () => {
                 badge="WebView"
                 color={theme.mode === 'light' ? '#0284C7' : '#38BDF8'}
                 onPress={handleOpenWebView}
+              />
+              <BentoCard
+                title={t('home.features.map.title')}
+                subtitle={t('home.features.map.subtitle')}
+                icon={AppIcons.IconNetwork}
+                badge="Free Map"
+                color={theme.mode === 'light' ? '#16A34A' : '#4ADE80'}
+                onPress={handleOpenMap}
               />
             </View>
           </View>

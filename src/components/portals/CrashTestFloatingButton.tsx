@@ -9,6 +9,7 @@ import { observability } from '@/libs/observability';
 import { s } from '@/theme/Responsive';
 import { useStyles } from '@/theme/useStyles';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
+import { useOverlayVisibility } from '@/store/useDevOverlayStore';
 import { createStyles } from './CrashTestFloatingButton.styles';
 
 const CrashTestFloatingButtonInner: React.FC = () => {
@@ -96,7 +97,8 @@ const CrashTestFloatingButtonInner: React.FC = () => {
 };
 
 export const CrashTestFloatingButton: React.FC = memo(() => {
-  if (!__DEV__ && !IS_DEV) {
+  const isVisible = useOverlayVisibility('crashButton');
+  if ((!__DEV__ && !IS_DEV) || !isVisible) {
     return null;
   }
 

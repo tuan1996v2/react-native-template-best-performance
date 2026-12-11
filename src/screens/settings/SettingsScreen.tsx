@@ -16,6 +16,7 @@ import i18n, { changeAppLanguage } from '@/i18n/i18n';
 import NavigationService from '@/navigation/NavigationService';
 import { secureStorage } from '@/storage/mmkv';
 import { type ThemePreference, useThemeStore } from '@/store/useThemeStore';
+import { useDevOverlayStore } from '@/store/useDevOverlayStore';
 import { ThemeTokens } from '@/theme/Colors';
 import { useStyles } from '@/theme/useStyles';
 import { hapticFeedback } from '@/utils/haptics';
@@ -48,6 +49,13 @@ const SettingsScreen = memo(() => {
   const mode = useThemeStore(state => state.mode);
   const themePreference = useThemeStore(state => state.themePreference);
   const setThemePreference = useThemeStore(state => state.setThemePreference);
+  const showFpsHud = useDevOverlayStore(state => state.fpsHud);
+  const showThemeSwitch = useDevOverlayStore(state => state.themeSwitch);
+  const showCrashButton = useDevOverlayStore(state => state.crashButton);
+  const showNetworkButton = useDevOverlayStore(state => state.networkButton);
+  const autoHideOnFullScreens = useDevOverlayStore(state => state.autoHideOnFullScreens);
+  const setOverlayVisible = useDevOverlayStore(state => state.setOverlayVisible);
+  const setAutoHideOnFullScreens = useDevOverlayStore(state => state.setAutoHideOnFullScreens);
   const theme = ThemeTokens[mode] || ThemeTokens.light;
 
   const [biometricEnabled, setBiometricEnabled] = useState<boolean>(
@@ -302,7 +310,93 @@ const SettingsScreen = memo(() => {
             </View>
           </View>
 
-          {/* 3. Offline Downloads & Storage */}
+          {/* 3. Floating Overlays & DevTools */}
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>{t('settings.sec_overlays')}</Text>
+            <View style={styles.card}>
+              <View style={[styles.rowItem, styles.rowDivider]}>
+                <View style={styles.rowLeft}>
+                  <AppText variant="body" weight="semibold">
+                    {t('settings.overlay_auto_hide')}
+                  </AppText>
+                  <AppText variant="caption" color="secondary">
+                    {t('settings.overlay_auto_hide_desc')}
+                  </AppText>
+                </View>
+                <Switch
+                  value={autoHideOnFullScreens}
+                  onValueChange={v => {
+                    hapticFeedback.selection();
+                    setAutoHideOnFullScreens(v);
+                  }}
+                  trackColor={{ false: theme.divider, true: theme.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+
+              <View style={[styles.rowItem, styles.rowDivider]}>
+                <AppText variant="bodySm" weight="semibold">
+                  {t('settings.overlay_theme')}
+                </AppText>
+                <Switch
+                  value={showThemeSwitch}
+                  onValueChange={v => {
+                    hapticFeedback.selection();
+                    setOverlayVisible('themeSwitch', v);
+                  }}
+                  trackColor={{ false: theme.divider, true: theme.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+
+              <View style={[styles.rowItem, styles.rowDivider]}>
+                <AppText variant="bodySm" weight="semibold">
+                  {t('settings.overlay_fps')}
+                </AppText>
+                <Switch
+                  value={showFpsHud}
+                  onValueChange={v => {
+                    hapticFeedback.selection();
+                    setOverlayVisible('fpsHud', v);
+                  }}
+                  trackColor={{ false: theme.divider, true: theme.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+
+              <View style={[styles.rowItem, styles.rowDivider]}>
+                <AppText variant="bodySm" weight="semibold">
+                  {t('settings.overlay_network')}
+                </AppText>
+                <Switch
+                  value={showNetworkButton}
+                  onValueChange={v => {
+                    hapticFeedback.selection();
+                    setOverlayVisible('networkButton', v);
+                  }}
+                  trackColor={{ false: theme.divider, true: theme.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+
+              <View style={styles.rowItem}>
+                <AppText variant="bodySm" weight="semibold">
+                  {t('settings.overlay_crash')}
+                </AppText>
+                <Switch
+                  value={showCrashButton}
+                  onValueChange={v => {
+                    hapticFeedback.selection();
+                    setOverlayVisible('crashButton', v);
+                  }}
+                  trackColor={{ false: theme.divider, true: theme.primary }}
+                  thumbColor="#FFFFFF"
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* 4. Offline Downloads & Storage */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>{t('settings.sec_storage')}</Text>
             <View style={styles.card}>

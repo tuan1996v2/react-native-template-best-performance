@@ -12,6 +12,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { useStyles } from '@/theme/useStyles';
 import { createStyles } from './FpsHUD.styles';
 import { useNavigationStore } from '@/store/useNavigationStore';
+import { useOverlayVisibility } from '@/store/useDevOverlayStore';
 import { useAlertStore } from '@/components/ui/alert/useAlertStore';
 import { copyToClipboard } from '@/libs/requests-inspector';
 
@@ -270,7 +271,8 @@ const FpsHUDInner: React.FC = () => {
 };
 
 export const FpsHUD: React.FC = memo(() => {
-  if (!__DEV__ && !IS_DEV) {
+  const isVisible = useOverlayVisibility('fpsHud');
+  if ((!__DEV__ && !IS_DEV) || !isVisible) {
     return null;
   }
 

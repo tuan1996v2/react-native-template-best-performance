@@ -96,6 +96,10 @@
         "title": "In-App Browser",
         "subtitle": "WebView + 0-Rerender ProgressBar"
       },
+      "map": {
+        "title": "Interactive Map",
+        "subtitle": "Leaflet OSM, Photon & OSRM 100% Free"
+      },
       "error_boundary": {
         "title": "Error Boundary",
         "subtitle": "Trigger JS crash recovery screen"
@@ -293,6 +297,13 @@
     "cache_clear_error": "Unable to clear cache right now.",
     "sec_about": "Legal & Version",
     "tech_docs": "Technical Documentation (In-App Browser)",
-    "version_label": "App Version"
+    "version_label": "App Version",
+    "sec_overlays": "Floating Overlays & DevTools",
+    "overlay_auto_hide": "Auto-hide on Full-screen",
+    "overlay_auto_hide_desc": "Automatically hide floating buttons on Map, Camera, Video, QR",
+    "overlay_fps": "FpsHUD (FPS & Metrics)",
+    "overlay_theme": "Floating Theme Switch",
+    "overlay_crash": "Crash Test Button",
+    "overlay_network": "Network Inspector Bubble"
   }
 }

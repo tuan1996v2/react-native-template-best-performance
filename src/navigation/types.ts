@@ -50,6 +50,7 @@ export type RootStackParamList = {
   FlightRecorderScreen: undefined;
   SettingsScreen: undefined;
   WebViewScreen: { url?: string; title?: string } | undefined;
+  MapScreen: undefined;
 };
 
 export type ScreenName = keyof RootStackParamList;

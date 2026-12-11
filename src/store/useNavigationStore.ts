@@ -17,6 +17,7 @@ interface NavigationState {
 
   setStartTransition: () => void;
   setEndTransition: (screenName: ScreenName) => void;
+  setCurrentScreen: (screenName: ScreenName) => void;
   setJsStartupTime: (ms: number) => void;
   markFirstDraw: (screenName: ScreenName) => void;
   markTransitionEnd: (screenName: ScreenName) => void;
@@ -37,6 +38,16 @@ export const useNavigationStore = create<NavigationState>(set => ({
     set({
       startTime: performance.now(),
     }),
+
+  setCurrentScreen: screenName =>
+    set(state =>
+      state.currentScreen === screenName
+        ? state
+        : {
+            previousScreen: state.currentScreen,
+            currentScreen: screenName,
+          },
+    ),
 
   setJsStartupTime: ms =>
     set({

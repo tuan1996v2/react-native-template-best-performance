@@ -96,6 +96,10 @@
         "title": "Trình Duyệt Nội Bộ",
         "subtitle": "WebView + ProgressBar 0 re-render"
       },
+      "map": {
+        "title": "Bản Đồ & Chỉ Đường",
+        "subtitle": "Leaflet OSM, Photon & OSRM 100% Free"
+      },
       "error_boundary": {
         "title": "Error Boundary",
         "subtitle": "Kích nổ crash test phục hồi JS"
@@ -293,6 +297,13 @@
     "cache_clear_error": "Không thể dọn bộ nhớ đệm lúc này.",
     "sec_about": "Pháp lý & Phiên bản",
     "tech_docs": "Tài liệu kỹ thuật (In-App WebView)",
-    "version_label": "Phiên bản ứng dụng"
+    "version_label": "Phiên bản ứng dụng",
+    "sec_overlays": "Nút Nổi & DevTools (Zustand)",
+    "overlay_auto_hide": "Tự ẩn ở màn Full-screen",
+    "overlay_auto_hide_desc": "Tự động ẩn toàn bộ nút nổi tại Map, Camera, Video, QR",
+    "overlay_fps": "FpsHUD (Đo FPS & Tốc độ)",
+    "overlay_theme": "Nút Đổi Theme nổi",
+    "overlay_crash": "Nút Giả lập Crash",
+    "overlay_network": "Bong bóng Network Inspector"
   }
 }

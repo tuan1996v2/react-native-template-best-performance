@@ -50,6 +50,7 @@ import ComponentGalleryScreen from '@/screens/componentGallery/ComponentGalleryS
 import FlightRecorderScreen from '@/screens/diagnostics/FlightRecorderScreen';
 import SettingsScreen from '@/screens/settings/SettingsScreen';
 import WebViewScreen from '@/screens/webview/WebViewScreen';
+import MapScreen from '@/screens/map/MapScreen';
 
 const MainStack = {
   HomeScreen: {
@@ -155,6 +156,10 @@ const MainStack = {
     screen: WebViewScreen,
     options: { title: 'In-App Browser', headerShown: false },
   },
+  MapScreen: {
+    screen: MapScreen,
+    options: { title: 'Bản Đồ & Chỉ Đường', headerShown: false },
+  },
 };
 
 export const RootStack = createNativeStackNavigator({
@@ -226,6 +231,10 @@ const AppNavigation = () => {
       theme={navTheme}
       linking={linking}
       onReady={() => {
+        const currentRoute = navigationRef.getCurrentRoute();
+        if (currentRoute) {
+          useNavigationStore.getState().setCurrentScreen(currentRoute.name as ScreenName);
+        }
         if (__DEV__ || IS_DEV) {
           const startupMs = markAppReady();
           if (startupMs !== null) {
@@ -241,6 +250,7 @@ const AppNavigation = () => {
         const currentRoute = navigationRef.getCurrentRoute();
         if (currentRoute) {
           const routeName = currentRoute.name as ScreenName;
+          useNavigationStore.getState().setCurrentScreen(routeName);
           analytics.trackScreen(routeName);
           observability.addBreadcrumb('NAV', `Screen -> ${routeName}`, { screen: routeName });
           if (__DEV__ || IS_DEV) {

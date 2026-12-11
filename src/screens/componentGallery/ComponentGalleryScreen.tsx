@@ -384,6 +384,24 @@ const ComponentGalleryScreen = () => {
         ),
       },
       {
+        id: 'interactive-map',
+        name: 'Interactive Map (Leaflet + OSRM)',
+        category: 'MEDIA',
+        path: 'src/screens/map/MapScreen.tsx',
+        desc: 'Bản đồ 100% Free: Tìm kiếm Photon, chạm/kéo thả ghim A→B, lấy tên địa chỉ, chỉ đường OSRM & đo Haversine.',
+        badge: '100% Free',
+        renderPreview: () => (
+          <View style={styles.previewRow}>
+            <AppPress
+              style={styles.demoPill}
+              haptic
+              onPress={() => NavigationService.navigate('MapScreen')}>
+              <Text style={styles.demoItemText}>Mở Bản Đồ & Chỉ Đường →</Text>
+            </AppPress>
+          </View>
+        ),
+      },
+      {
         id: 'in-app-webview',
         name: 'In-App WebView Browser',
         category: 'DEVTOOLS',
