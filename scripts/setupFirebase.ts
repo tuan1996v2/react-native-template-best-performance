@@ -1,6 +1,3 @@
-#!/usr/bin/env node
-/* eslint-disable @typescript-eslint/no-require-imports */
-
 /**
  * Zero-Touch Firebase Bootstrap CLI
  * - Mặc định lấy Firebase Project ID theo Bundle ID của app (không bắt nhập tay, không tự thêm ký tự cuối nếu trùng).
@@ -17,24 +14,85 @@
  *   yarn setup:firebase --dryRun
  */
 
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const readline = require('readline');
-const { spawnSync } = require('child_process');
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import readline from 'readline';
+import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
 
-const ROOT = path.resolve(__dirname, '..');
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(SCRIPT_DIR, '..');
 const STATE_FILE = path.join(ROOT, '.firebase-setup-state.json');
 const TEMPLATE_BUNDLE_ID = 'com.tuanos.tuancore';
 
-const getArg = flag => {
+interface FirebaseRunner {
+  cmd: string;
+  prefixArgs: string[];
+  label: string;
+}
+
+interface FirebaseJsonResponse {
+  status?: string;
+  error?: string;
+  result?: unknown;
+}
+
+interface FirebaseRunResult {
+  status: number;
+  stdout: string;
+  stderr: string;
+  json: FirebaseJsonResponse | null;
+}
+
+interface FirebaseProjectItem {
+  projectId: string;
+  displayName?: string;
+}
+
+interface FirebaseAppItem {
+  appId?: string;
+  packageName?: string;
+  bundleId?: string;
+}
+
+interface PreparedEnvConfig {
+  dir: 'development' | 'staging' | 'production';
+  projectId: string;
+  suffix: string;
+  appName: string;
+  androidAppId: string;
+  iosAppId: string;
+}
+
+interface SetupState {
+  displayName: string;
+  bundleId: string;
+  prodProjectId: string;
+  devProjectId: string;
+  appStoreId: string;
+  resolvedProdId?: string;
+  resolvedDevId?: string;
+  preparedEnvs?: PreparedEnvConfig[];
+  createdProjects: string[];
+  completedSteps: string[];
+  updatedAt?: string;
+}
+
+interface RetryResult<T> {
+  ok: boolean;
+  data?: T;
+  res?: FirebaseRunResult;
+}
+
+const getArg = (flag: string): string => {
   const found = process.argv.find(a => a.startsWith(`${flag}=`));
   return found ? found.slice(flag.length + 1).trim() : '';
 };
 
-const hasFlag = flag => process.argv.includes(flag);
+const hasFlag = (flag: string): boolean => process.argv.includes(flag);
 
-const printHelp = () => {
+const printHelp = (): void => {
   console.log(`
 🔥 Zero-Touch Firebase Bootstrap CLI
 
@@ -57,7 +115,7 @@ Options:
 `);
 };
 
-const askQuestion = query => {
+const askQuestion = (query: string): Promise<string> => {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   return new Promise(resolve =>
     rl.question(query, ans => {
@@ -67,7 +125,7 @@ const askQuestion = query => {
   );
 };
 
-const replaceInFile = (relPath, replacer) => {
+const replaceInFile = (relPath: string, replacer: (content: string) => string): boolean => {
   const fullPath = path.join(ROOT, relPath);
   if (!fs.existsSync(fullPath)) return false;
   const original = fs.readFileSync(fullPath, 'utf8');
@@ -80,16 +138,16 @@ const replaceInFile = (relPath, replacer) => {
   return false;
 };
 
-const readState = () => {
+const readState = (): SetupState | null => {
   if (!fs.existsSync(STATE_FILE)) return null;
   try {
-    return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8'));
+    return JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) as SetupState;
   } catch {
     return null;
   }
 };
 
-const writeState = state => {
+const writeState = (state: SetupState): void => {
   fs.writeFileSync(
     STATE_FILE,
     JSON.stringify({ ...state, updatedAt: new Date().toISOString() }, null, 2) + '\n',
@@ -97,30 +155,36 @@ const writeState = state => {
   );
 };
 
-const clearState = () => {
+const clearState = (): void => {
   if (fs.existsSync(STATE_FILE)) {
     fs.rmSync(STATE_FILE, { force: true });
   }
 };
 
-const markStepDone = (state, stepName, patch = {}) => {
+const markStepDone = (
+  state: SetupState,
+  stepName: string,
+  patch: Partial<SetupState> = {},
+): SetupState => {
   const completedSteps = Array.isArray(state.completedSteps) ? [...state.completedSteps] : [];
   if (!completedSteps.includes(stepName)) {
     completedSteps.push(stepName);
   }
-  const next = { ...state, ...patch, completedSteps };
+  const next: SetupState = { ...state, ...patch, completedSteps };
   writeState(next);
   return next;
 };
 
-const detectCurrentAppInfo = () => {
+const detectCurrentAppInfo = (): { displayName: string; bundleId: string } => {
   let displayName = 'MyApp';
   let bundleId = '';
 
   const appJsonPath = path.join(ROOT, 'app.json');
   if (fs.existsSync(appJsonPath)) {
     try {
-      const appJson = JSON.parse(fs.readFileSync(appJsonPath, 'utf8'));
+      const appJson = JSON.parse(fs.readFileSync(appJsonPath, 'utf8')) as {
+        displayName?: string;
+      };
       if (appJson.displayName) displayName = String(appJson.displayName).trim();
     } catch {
       // ignore
@@ -146,9 +210,9 @@ const detectCurrentAppInfo = () => {
   return { displayName, bundleId };
 };
 
-const isValidProjectId = id => /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id);
+const isValidProjectId = (id: string): boolean => /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id);
 
-const deriveProjectIdFromBundleId = bundleId => {
+const deriveProjectIdFromBundleId = (bundleId: string): string => {
   let slug = String(bundleId || '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
@@ -168,7 +232,7 @@ const deriveProjectIdFromBundleId = bundleId => {
   return slug;
 };
 
-const promptValidProjectId = async (label, defaultValue = '') => {
+const promptValidProjectId = async (label: string, defaultValue = ''): Promise<string> => {
   while (true) {
     const raw = await askQuestion(label);
     const cleaned = (raw.trim() || defaultValue).toLowerCase();
@@ -181,7 +245,7 @@ const promptValidProjectId = async (label, defaultValue = '') => {
   }
 };
 
-const resolveFirebaseRunner = () => {
+const resolveFirebaseRunner = (): FirebaseRunner => {
   const localCheck = spawnSync('firebase', ['--version'], {
     encoding: 'utf8',
     env: { ...process.env, NO_UPDATE_NOTIFIER: '1' },
@@ -196,29 +260,29 @@ const resolveFirebaseRunner = () => {
   };
 };
 
-const hasGcloudCli = () => {
+const hasGcloudCli = (): boolean => {
   const res = spawnSync('gcloud', ['--version'], { encoding: 'utf8' });
   return res.status === 0;
 };
 
-const openBrowserUrl = url => {
+const openBrowserUrl = (url: string): void => {
   const cmd =
     process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
   const args = process.platform === 'win32' ? ['/c', 'start', '', url] : [url];
   spawnSync(cmd, args, { stdio: 'ignore' });
 };
 
-const parseFirebaseJson = stdout => {
+const parseFirebaseJson = (stdout: string): FirebaseJsonResponse | null => {
   const trimmed = (stdout || '').trim();
   if (!trimmed) return null;
   try {
-    return JSON.parse(trimmed);
+    return JSON.parse(trimmed) as FirebaseJsonResponse;
   } catch {
     const firstBrace = trimmed.indexOf('{');
     const lastBrace = trimmed.lastIndexOf('}');
     if (firstBrace !== -1 && lastBrace > firstBrace) {
       try {
-        return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1));
+        return JSON.parse(trimmed.slice(firstBrace, lastBrace + 1)) as FirebaseJsonResponse;
       } catch {
         return null;
       }
@@ -227,7 +291,11 @@ const parseFirebaseJson = stdout => {
   }
 };
 
-const runFirebase = (runner, fbArgs, { inherit = false } = {}) => {
+const runFirebase = (
+  runner: FirebaseRunner,
+  fbArgs: string[],
+  { inherit = false }: { inherit?: boolean } = {},
+): FirebaseRunResult => {
   const fullArgs = [...runner.prefixArgs, ...fbArgs];
   const result = spawnSync(runner.cmd, fullArgs, {
     cwd: ROOT,
@@ -248,10 +316,14 @@ const runFirebase = (runner, fbArgs, { inherit = false } = {}) => {
   };
 };
 
-const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
 
-async function retry(fn, attempts = 3, delayMs = 2000) {
-  let lastResult;
+async function retry<T>(
+  fn: (attempt: number) => Promise<RetryResult<T>>,
+  attempts = 3,
+  delayMs = 2000,
+): Promise<RetryResult<T>> {
+  let lastResult: RetryResult<T> = { ok: false };
   for (let i = 0; i < attempts; i += 1) {
     lastResult = await fn(i + 1);
     if (lastResult.ok) return lastResult;
@@ -260,9 +332,11 @@ async function retry(fn, attempts = 3, delayMs = 2000) {
   return lastResult;
 }
 
-const checkLoggedInAccount = runner => {
+const checkLoggedInAccount = (runner: FirebaseRunner): { loggedIn: boolean; email: string } => {
   const res = runFirebase(runner, ['login:list', '--json']);
-  const accounts = Array.isArray(res.json?.result) ? res.json.result : [];
+  const accounts = Array.isArray(res.json?.result)
+    ? (res.json.result as Array<{ user?: { email?: string } }>)
+    : [];
   if (accounts.length > 0) {
     const firstEmail = accounts[0]?.user?.email || 'Firebase User';
     return { loggedIn: true, email: firstEmail };
@@ -270,16 +344,24 @@ const checkLoggedInAccount = runner => {
   return { loggedIn: false, email: '' };
 };
 
-const listUserProjects = runner => {
+const listUserProjects = (runner: FirebaseRunner): FirebaseProjectItem[] => {
   const res = runFirebase(runner, ['projects:list', '--json']);
   if (res.status !== 0) return [];
-  return Array.isArray(res.json?.result) ? res.json.result : [];
+  return Array.isArray(res.json?.result) ? (res.json.result as FirebaseProjectItem[]) : [];
 };
 
-async function cleanupProjectsFlow({ runner, state, nonInteractive }) {
+async function cleanupProjectsFlow({
+  runner,
+  state,
+  nonInteractive,
+}: {
+  runner: FirebaseRunner;
+  state: SetupState | null;
+  nonInteractive: boolean;
+}): Promise<void> {
   console.log('\n🧹 Chế độ Dọn Dẹp Firebase Project Rác & Tiến Độ Local\n');
 
-  const trackedIds = new Set();
+  const trackedIds = new Set<string>();
   if (Array.isArray(state?.createdProjects)) {
     state.createdProjects.forEach(id => trackedIds.add(id));
   }
@@ -289,7 +371,9 @@ async function cleanupProjectsFlow({ runner, state, nonInteractive }) {
   const firebasercPath = path.join(ROOT, '.firebaserc');
   if (fs.existsSync(firebasercPath)) {
     try {
-      const rc = JSON.parse(fs.readFileSync(firebasercPath, 'utf8'));
+      const rc = JSON.parse(fs.readFileSync(firebasercPath, 'utf8')) as {
+        projects?: Record<string, unknown>;
+      };
       Object.values(rc?.projects || {}).forEach(id => {
         if (typeof id === 'string' && id) trackedIds.add(id);
       });
@@ -298,7 +382,7 @@ async function cleanupProjectsFlow({ runner, state, nonInteractive }) {
     }
   }
 
-  let projects = [];
+  let projects: FirebaseProjectItem[] = [];
   if (runner) {
     const auth = checkLoggedInAccount(runner);
     if (auth.loggedIn) {
@@ -324,7 +408,7 @@ async function cleanupProjectsFlow({ runner, state, nonInteractive }) {
     return;
   }
 
-  const targetIds = [];
+  const targetIds: string[] = [];
   if (projects.length > 0) {
     const pick = await askQuestion(
       '\n👉 Nhập số thứ tự hoặc Project ID muốn xóa (cách nhau dấu phẩy, Enter chỉ dọn state local): ',
@@ -375,7 +459,7 @@ async function cleanupProjectsFlow({ runner, state, nonInteractive }) {
     } else {
       const url = `https://console.firebase.google.com/project/${pid}/settings/general`;
       console.log(
-        `\nℹ️  Firebase CLI không có lệnh xóa project và máy chưa cài Google Cloud SDK (gcloud).`,
+        '\nℹ️  Firebase CLI không có lệnh xóa project và máy chưa cài Google Cloud SDK (gcloud).',
       );
       console.log(`   👉 Mở link này để bấm "Delete project" cho "${pid}":`);
       console.log(`      ${url}`);
@@ -405,7 +489,15 @@ async function ensureProject({
   existingProjects,
   nonInteractive,
   state,
-}) {
+}: {
+  runner: FirebaseRunner;
+  requestedId: string;
+  displayName: string;
+  useExisting: boolean;
+  existingProjects: FirebaseProjectItem[];
+  nonInteractive: boolean;
+  state: SetupState;
+}): Promise<{ projectId: string; newlyCreated: boolean }> {
   let currentId = requestedId;
 
   while (true) {
@@ -513,7 +605,11 @@ async function ensureProject({
   }
 }
 
-const listProjectApps = (runner, projectId, platform) => {
+const listProjectApps = (
+  runner: FirebaseRunner,
+  projectId: string,
+  platform: 'ANDROID' | 'IOS',
+): FirebaseAppItem[] => {
   const res = runFirebase(runner, [
     'apps:list',
     platform,
@@ -523,10 +619,24 @@ const listProjectApps = (runner, projectId, platform) => {
     '--json',
   ]);
   if (res.status !== 0) return [];
-  return Array.isArray(res.json?.result) ? res.json.result : [];
+  return Array.isArray(res.json?.result) ? (res.json.result as FirebaseAppItem[]) : [];
 };
 
-async function ensureApp({ runner, projectId, platform, displayName, identifier, appStoreId }) {
+async function ensureApp({
+  runner,
+  projectId,
+  platform,
+  displayName,
+  identifier,
+  appStoreId,
+}: {
+  runner: FirebaseRunner;
+  projectId: string;
+  platform: 'ANDROID' | 'IOS';
+  displayName: string;
+  identifier: string;
+  appStoreId?: string;
+}): Promise<string> {
   const existingApps = listProjectApps(runner, projectId, platform);
   const matched = existingApps.find(app =>
     platform === 'ANDROID' ? app.packageName === identifier : app.bundleId === identifier,
@@ -554,25 +664,38 @@ async function ensureApp({ runner, projectId, platform, displayName, identifier,
   }
 
   console.log(`  ⏳ Đang tạo ${platform} app: ${identifier}...`);
-  const createAttempt = await retry(async () => {
+  const createAttempt = await retry<string>(async () => {
     const res = runFirebase(runner, args);
-    const appId = res.json?.result?.appId;
+    const resultObj = res.json?.result as { appId?: string } | undefined;
+    const appId = resultObj?.appId;
     if (res.status === 0 && appId) {
-      return { ok: true, appId };
+      return { ok: true, data: appId };
     }
     return { ok: false, res };
   }, 3);
 
-  if (!createAttempt.ok) {
+  if (!createAttempt.ok || !createAttempt.data) {
     const errText = `${createAttempt.res?.stderr || ''}\n${createAttempt.res?.stdout || ''}`;
     throw new Error(`Không thể tạo ${platform} app "${identifier}": ${errText.trim()}`);
   }
 
-  console.log(`  ✅ Đã tạo ${platform} app: ${identifier} (${createAttempt.appId})`);
-  return createAttempt.appId;
+  console.log(`  ✅ Đã tạo ${platform} app: ${identifier} (${createAttempt.data})`);
+  return createAttempt.data;
 }
 
-async function downloadSdkConfig({ runner, projectId, platform, appId, outPath }) {
+async function downloadSdkConfig({
+  runner,
+  projectId,
+  platform,
+  appId,
+  outPath,
+}: {
+  runner: FirebaseRunner;
+  projectId: string;
+  platform: 'ANDROID' | 'IOS';
+  appId: string;
+  outPath: string;
+}): Promise<void> {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rn-fb-sdk-'));
   const tempFile = path.join(
@@ -581,7 +704,7 @@ async function downloadSdkConfig({ runner, projectId, platform, appId, outPath }
   );
 
   try {
-    const attempt = await retry(async () => {
+    const attempt = await retry<string>(async () => {
       if (fs.existsSync(tempFile)) {
         fs.rmSync(tempFile, { force: true });
       }
@@ -602,28 +725,36 @@ async function downloadSdkConfig({ runner, projectId, platform, appId, outPath }
         } else if (!content.includes('<plist')) {
           return { ok: false, res };
         }
-        return { ok: true, content };
+        return { ok: true, data: content };
       }
       return { ok: false, res };
     }, 3);
 
-    if (!attempt.ok) {
+    if (!attempt.ok || attempt.data === undefined) {
       const errText = `${attempt.res?.stderr || ''}\n${attempt.res?.stdout || ''}`;
       throw new Error(`Không thể tải SDK config (${platform} ${appId}): ${errText.trim()}`);
     }
 
-    fs.writeFileSync(outPath, attempt.content, 'utf8');
+    fs.writeFileSync(outPath, attempt.data, 'utf8');
     console.log(`  ✅ Đã tải & ghi đè: ${path.relative(ROOT, outPath)}`);
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
 }
 
-const syncProjectIdentifiersInCode = ({ displayName, bundleId, appStoreId }) => {
+const syncProjectIdentifiersInCode = ({
+  displayName,
+  bundleId,
+  appStoreId,
+}: {
+  displayName: string;
+  bundleId: string;
+  appStoreId: string;
+}): void => {
   console.log('\n🧩 Đang đồng bộ thông tin App & Remote Config trong source code...');
 
   replaceInFile('app.json', content => {
-    const json = JSON.parse(content);
+    const json = JSON.parse(content) as { displayName?: string };
     json.displayName = displayName;
     return JSON.stringify(json, null, 2) + '\n';
   });
@@ -703,14 +834,22 @@ const syncProjectIdentifiersInCode = ({ displayName, bundleId, appStoreId }) => 
   );
 };
 
-const verifyConfigFiles = ({ bundleId, devProjectId, prodProjectId }) => {
+const verifyConfigFiles = ({
+  bundleId,
+  devProjectId,
+  prodProjectId,
+}: {
+  bundleId: string;
+  devProjectId: string;
+  prodProjectId: string;
+}): string[] => {
   const envs = [
     { dir: 'development', suffix: '.dev', expectedProjectId: devProjectId },
     { dir: 'staging', suffix: '.staging', expectedProjectId: devProjectId },
     { dir: 'production', suffix: '', expectedProjectId: prodProjectId },
-  ];
+  ] as const;
 
-  const errors = [];
+  const errors: string[] = [];
 
   for (const env of envs) {
     const pkg = `${bundleId}${env.suffix}`;
@@ -721,7 +860,10 @@ const verifyConfigFiles = ({ bundleId, devProjectId, prodProjectId }) => {
       errors.push(`Thiếu ${path.relative(ROOT, androidPath)}`);
     } else {
       try {
-        const json = JSON.parse(fs.readFileSync(androidPath, 'utf8'));
+        const json = JSON.parse(fs.readFileSync(androidPath, 'utf8')) as {
+          project_info?: { project_id?: string };
+          client?: Array<{ client_info?: { android_client_info?: { package_name?: string } } }>;
+        };
         if (json?.project_info?.project_id !== env.expectedProjectId) {
           errors.push(
             `${path.relative(ROOT, androidPath)}: project_id="${
@@ -737,7 +879,8 @@ const verifyConfigFiles = ({ bundleId, devProjectId, prodProjectId }) => {
           errors.push(`${path.relative(ROOT, androidPath)}: thiếu client "${pkg}"`);
         }
       } catch (err) {
-        errors.push(`${path.relative(ROOT, androidPath)} không hợp lệ JSON: ${err.message}`);
+        const message = err instanceof Error ? err.message : String(err);
+        errors.push(`${path.relative(ROOT, androidPath)} không hợp lệ JSON: ${message}`);
       }
     }
 
@@ -767,7 +910,15 @@ async function runStepWithRecovery({
   nonInteractive,
   allowSkip = false,
   fn,
-}) {
+}: {
+  stepName: string;
+  label: string;
+  state: SetupState;
+  runner: FirebaseRunner;
+  nonInteractive: boolean;
+  allowSkip?: boolean;
+  fn: () => Promise<Partial<SetupState> | void>;
+}): Promise<{ status: 'done' | 'skipped'; state: SetupState }> {
   if (Array.isArray(state.completedSteps) && state.completedSteps.includes(stepName)) {
     console.log(`⏭️  Bỏ qua "${label}" (đã hoàn tất ở checkpoint trước).`);
     return { status: 'done', state };
@@ -779,7 +930,8 @@ async function runStepWithRecovery({
       const nextState = markStepDone(state, stepName, patch);
       return { status: 'done', state: nextState };
     } catch (err) {
-      console.error(`\n❌ Lỗi ở bước "${label}": ${err.message}`);
+      const message = err instanceof Error ? err.message : String(err);
+      console.error(`\n❌ Lỗi ở bước "${label}": ${message}`);
       if (nonInteractive || !process.stdin.isTTY) {
         writeState(state);
         console.error(
@@ -815,7 +967,7 @@ async function runStepWithRecovery({
   }
 }
 
-async function main() {
+async function main(): Promise<void> {
   if (hasFlag('--help') || hasFlag('-h')) {
     printHelp();
     return;
@@ -835,7 +987,7 @@ async function main() {
     return;
   }
 
-  let state = null;
+  let state: SetupState | null = null;
   const savedState = !dryRun ? readState() : null;
   if (
     savedState &&
@@ -873,10 +1025,10 @@ async function main() {
     }
   }
 
-  let displayName = state?.displayName;
-  let bundleId = state?.bundleId;
-  let prodProjectId = state?.prodProjectId;
-  let devProjectId = state?.devProjectId;
+  let displayName = state?.displayName || '';
+  let bundleId = state?.bundleId || '';
+  let prodProjectId = state?.prodProjectId || '';
+  let devProjectId = state?.devProjectId || '';
   let appStoreId = state?.appStoreId || '';
 
   if (!state) {
@@ -1032,32 +1184,32 @@ async function main() {
       const existingProjects = listUserProjects(runner);
       const prodRes = await ensureProject({
         runner,
-        requestedId: state.resolvedProdId || prodProjectId,
+        requestedId: state?.resolvedProdId || prodProjectId,
         displayName: devProjectId === prodProjectId ? displayName : `${displayName} Prod`,
         useExisting,
         existingProjects,
         nonInteractive,
-        state,
+        state: state!,
       });
 
-      let resolvedDevId = prodRes.projectId;
+      let nextDevId = prodRes.projectId;
       if (devProjectId !== prodProjectId) {
         const devRes = await ensureProject({
           runner,
-          requestedId: state.resolvedDevId || devProjectId,
+          requestedId: state?.resolvedDevId || devProjectId,
           displayName: `${displayName} Dev`,
           useExisting,
           existingProjects,
           nonInteractive,
-          state,
+          state: state!,
         });
-        resolvedDevId = devRes.projectId;
+        nextDevId = devRes.projectId;
       }
 
       const firebaserc = {
         projects: {
           default: prodRes.projectId,
-          ...(resolvedDevId !== prodRes.projectId ? { dev: resolvedDevId } : {}),
+          ...(nextDevId !== prodRes.projectId ? { dev: nextDevId } : {}),
         },
       };
       fs.writeFileSync(
@@ -1067,12 +1219,12 @@ async function main() {
       );
       console.log('  ✅ Đã cập nhật: .firebaserc');
 
-      return { resolvedProdId: prodRes.projectId, resolvedDevId };
+      return { resolvedProdId: prodRes.projectId, resolvedDevId: nextDevId };
     },
   }));
 
-  const resolvedProdId = state.resolvedProdId;
-  const resolvedDevId = state.resolvedDevId;
+  const resolvedProdId = state.resolvedProdId || prodProjectId;
+  const resolvedDevId = state.resolvedDevId || devProjectId;
 
   // Bước 3: Tạo 6 Apps (dev, staging, prod)
   ({ state } = await runStepWithRecovery({
@@ -1083,7 +1235,7 @@ async function main() {
     nonInteractive,
     fn: async () => {
       console.log('\n📱 Bước 3/5: Đăng ký Android / iOS Apps (dev, staging, production)...');
-      const envConfigs = [
+      const envConfigs: Array<Omit<PreparedEnvConfig, 'androidAppId' | 'iosAppId'>> = [
         {
           dir: 'development',
           projectId: resolvedDevId,
@@ -1104,7 +1256,7 @@ async function main() {
         },
       ];
 
-      const preparedEnvs = [];
+      const preparedEnvs: PreparedEnvConfig[] = [];
       for (const env of envConfigs) {
         const pkg = `${bundleId}${env.suffix}`;
         const androidAppId = await ensureApp({
@@ -1137,7 +1289,7 @@ async function main() {
     nonInteractive,
     fn: async () => {
       console.log('\n⬇️  Bước 4/5: Tải cấu hình Android / iOS & kích hoạt môi trường dev...');
-      for (const env of state.preparedEnvs) {
+      for (const env of state?.preparedEnvs || []) {
         await downloadSdkConfig({
           runner,
           projectId: env.projectId,
@@ -1154,12 +1306,12 @@ async function main() {
         });
       }
 
-      const switchRes = spawnSync('node', [path.join(ROOT, 'scripts', 'switchEnv.js'), 'dev'], {
+      const switchRes = spawnSync('node', [path.join(ROOT, 'scripts', 'switchEnv.ts'), 'dev'], {
         cwd: ROOT,
         stdio: 'inherit',
       });
       if (switchRes.status !== 0) {
-        throw new Error('Không thể chạy scripts/switchEnv.js dev');
+        throw new Error('Không thể chạy scripts/switchEnv.ts dev');
       }
 
       const verifyErrors = verifyConfigFiles({
@@ -1189,7 +1341,7 @@ async function main() {
           resolvedDevId === resolvedProdId ? [resolvedProdId] : [resolvedProdId, resolvedDevId];
 
         for (const pid of targetProjects) {
-          const deployAttempt = await retry(
+          const deployAttempt = await retry<void>(
             async () => {
               const res = runFirebase(runner, [
                 'deploy',
@@ -1238,6 +1390,7 @@ async function main() {
 }
 
 main().catch(err => {
-  console.error(`\n❌ Lỗi setupFirebase: ${err.message}`);
+  const message = err instanceof Error ? err.message : String(err);
+  console.error(`\n❌ Lỗi setupFirebase: ${message}`);
   process.exit(1);
 });

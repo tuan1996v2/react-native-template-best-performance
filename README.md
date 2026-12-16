@@ -157,15 +157,15 @@ template/
 │       ├── rn-best-performance-dev/ # Quy chuẩn code, Core UI Kit, zero re-render, git commit
 │       ├── firebase-bootstrap/      # 🔥 Tự động tạo Firebase Project, tải config & deploy Remote Config
 │       └── app-store-compliance/    # 🛡️ Skill kiểm duyệt Apple App Store & Google Play trước khi submit
-├── scripts/                   # 🛠️ Bộ công cụ tự động hóa phát triển
-│   ├── genScreen.js           #     Sinh màn hình đơn chuẩn Design System (yarn gen:screen)
-│   ├── genFeature.js          #     Sinh Feature-Sliced Module Super App (yarn gen:feature)
-│   ├── switchEnv.js           #     Multi-env switcher đa HĐH dev/staging/prod
-│   ├── bumpVersion.js         #     Đồng bộ Version & Build Number Android + iOS + Env
-│   ├── pruneModules.js        #     Gỡ gọn module tùy chọn + deps (yarn modules:prune)
-│   ├── complianceCheck.js     #     🛡️ Auto-clone & chạy App Store / Google Play Compliance Guard
-│   ├── initProject.js         #     Đổi tên App / Bundle ID / Scheme (yarn init:project)
-│   └── setupFirebase.js       #     🔥 Zero-Touch Firebase Bootstrap (yarn setup:firebase)
+├── scripts/                   # 🛠️ Bộ công cụ tự động hóa phát triển (100% TypeScript)
+│   ├── genScreen.ts           #     Sinh màn hình đơn chuẩn Design System (yarn gen:screen)
+│   ├── genFeature.ts          #     Sinh Feature-Sliced Module Super App (yarn gen:feature)
+│   ├── switchEnv.ts           #     Multi-env switcher đa HĐH dev/staging/prod
+│   ├── bumpVersion.ts         #     Đồng bộ Version & Build Number Android + iOS + Env
+│   ├── pruneModules.ts        #     Gỡ gọn module tùy chọn + deps (yarn modules:prune)
+│   ├── complianceCheck.ts     #     🛡️ Auto-clone & chạy App Store / Google Play Compliance Guard
+│   ├── initProject.ts         #     Đổi tên App / Bundle ID / Scheme (yarn init:project)
+│   └── setupFirebase.ts       #     🔥 Zero-Touch Firebase Bootstrap (yarn setup:firebase)
 ├── docs/                      # 📚 Tài liệu & screenshots thực tế
 │   ├── OBSERVABILITY.md       #     🔥 Hướng dẫn kiến trúc Tracking, Crashlytics, Flight Recorder & Remote Config
 │   └── screenshots/           #     Ảnh chụp màn hình từ Simulator/Device
@@ -314,8 +314,8 @@ yarn ios
 yarn android
 ```
 
-> 💡 **Cơ chế đổi môi trường mới (`scripts/switchEnv.js` + Native Flavors):**
-> - Lệnh `yarn ios` / `yarn android` / `yarn android:staging` / `yarn android-live` tự động gọi `scripts/switchEnv.js` để cập nhật `src/env/index.tsx` và đồng bộ `google-services.json` / `GoogleService-Info.plist` (nếu có trong `src/env/config/<env>/`) mà **không làm bẩn file native trên Git**.
+> 💡 **Cơ chế đổi môi trường mới (`scripts/switchEnv.ts` + Native Flavors):**
+> - Lệnh `yarn ios` / `yarn android` / `yarn android:staging` / `yarn android-live` tự động gọi `scripts/switchEnv.ts` để cập nhật `src/env/index.tsx` và đồng bộ `google-services.json` / `GoogleService-Info.plist` (nếu có trong `src/env/config/<env>/`) mà **không làm bẩn file native trên Git**.
 > - Android sử dụng sẵn **3 Product Flavors** (`dev` suffix `.dev`, `staging` suffix `.staging`, `prod`) giúp cài song song cả 3 bản trên cùng 1 máy. iOS có sẵn 3 file `ios/Config/{Dev,Staging,Prod}.xcconfig`.
 > - Khi cần tăng version release cho cả 2 nền tảng cùng lúc, chỉ cần chạy: `yarn version:bump 1.2.0 15`.
 

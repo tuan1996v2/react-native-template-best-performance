@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import type { ReactNode } from 'react';
+
 jest.mock('react-native-keyboard-controller', () => {
   const { View, ScrollView } = require('react-native');
   return {
-    KeyboardProvider: ({ children }) => children,
+    KeyboardProvider: ({ children }: { children: ReactNode }) => children,
     KeyboardAwareScrollView: ScrollView,
     KeyboardStickyView: View,
     useKeyboardHandler: jest.fn(),
@@ -14,8 +16,8 @@ jest.mock('react-native-keyboard-controller', () => {
 });
 
 jest.mock('react-native-worklets', () => ({
-  runOnJS: fn => fn,
-  runOnUI: fn => fn,
+  runOnJS: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
+  runOnUI: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
 }));
 
 jest.mock('react-native-reanimated', () => {
@@ -26,29 +28,34 @@ jest.mock('react-native-reanimated', () => {
     Image,
     ScrollView,
     FlatList,
-    createAnimatedComponent: Comp => Comp,
+    createAnimatedComponent: <T>(Comp: T) => Comp,
   };
   return {
     __esModule: true,
     default: Animated,
     ...Animated,
-    useSharedValue: initial => ({ value: initial }),
-    useDerivedValue: fn => ({ value: fn() }),
+    useSharedValue: <T>(initial: T) => ({ value: initial }),
+    useDerivedValue: <T>(fn: () => T) => ({ value: fn() }),
     useAnimatedStyle: () => ({}),
     useAnimatedProps: () => ({}),
     useAnimatedScrollHandler: () => jest.fn(),
     useFrameCallback: jest.fn(),
-    withTiming: val => val,
-    withSpring: val => val,
-    withRepeat: val => val,
-    withSequence: (...vals) => vals[0],
-    withDelay: (_, val) => val,
-    interpolate: val => val,
+    withTiming: <T>(val: T) => val,
+    withSpring: <T>(val: T) => val,
+    withRepeat: <T>(val: T) => val,
+    withSequence: (...vals: unknown[]) => vals[0],
+    withDelay: (_: number, val: unknown) => val,
+    interpolate: (val: number) => val,
     interpolateColor: () => '#000000',
     Extrapolation: { CLAMP: 'clamp', EXTEND: 'extend', IDENTITY: 'identity' },
-    Easing: { linear: jest.fn(), ease: jest.fn(), bezier: () => jest.fn(), out: fn => fn },
-    runOnJS: fn => fn,
-    runOnUI: fn => fn,
+    Easing: {
+      linear: jest.fn(),
+      ease: jest.fn(),
+      bezier: () => jest.fn(),
+      out: <T>(fn: T) => fn,
+    },
+    runOnJS: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
+    runOnUI: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
     cancelAnimation: jest.fn(),
     FadeIn: { duration: () => ({}) },
     FadeOut: { duration: () => ({}) },
@@ -58,7 +65,7 @@ jest.mock('react-native-reanimated', () => {
 jest.mock('react-native-gesture-handler', () => {
   const { ScrollView, FlatList } = require('react-native');
   const createGesture = () => {
-    const g = {};
+    const g: Record<string, () => unknown> = {};
     [
       'onBegin',
       'onStart',
@@ -80,17 +87,17 @@ jest.mock('react-native-gesture-handler', () => {
     return g;
   };
   return {
-    GestureHandlerRootView: ({ children }) => children,
-    GestureDetector: ({ children }) => children,
+    GestureHandlerRootView: ({ children }: { children: ReactNode }) => children,
+    GestureDetector: ({ children }: { children: ReactNode }) => children,
     Gesture: {
       Pan: createGesture,
       Tap: createGesture,
       Pinch: createGesture,
       Fling: createGesture,
       LongPress: createGesture,
-      Exclusive: (...gestures) => gestures[0],
-      Simultaneous: (...gestures) => gestures[0],
-      Race: (...gestures) => gestures[0],
+      Exclusive: (...gestures: unknown[]) => gestures[0],
+      Simultaneous: (...gestures: unknown[]) => gestures[0],
+      Race: (...gestures: unknown[]) => gestures[0],
     },
     ScrollView,
     FlatList,
@@ -107,7 +114,7 @@ jest.mock('react-native-safe-area-context', () => {
   const SafeAreaInsetsContext = React.createContext(inset);
   const SafeAreaFrameContext = React.createContext(frame);
   return {
-    SafeAreaProvider: ({ children }) => children,
+    SafeAreaProvider: ({ children }: { children: ReactNode }) => children,
     SafeAreaView: View,
     SafeAreaInsetsContext,
     SafeAreaFrameContext,
@@ -126,10 +133,10 @@ jest.mock('react-native-screens', () => {
       enableFreeze: jest.fn(),
       freezeEnabled: jest.fn(() => false),
       shouldUseActivityState: true,
-    },
+    } as Record<string, unknown>,
     {
-      get(target, prop) {
-        if (prop in target) return target[prop];
+      get(target, prop: string | symbol) {
+        if (prop in target) return target[prop as string];
         if (prop === '__esModule') return true;
         return View;
       },
@@ -173,7 +180,8 @@ jest.mock('expo-localization', () => ({
 jest.mock('react-native-svg', () => {
   const React = require('react');
   const { View } = require('react-native');
-  const SvgMock = props => React.createElement(View, props, props.children);
+  const SvgMock = (props: Record<string, unknown>) =>
+    React.createElement(View, props, props.children);
   return {
     __esModule: true,
     default: SvgMock,
@@ -337,7 +345,11 @@ jest.mock('expo-application', () => ({
 
 jest.mock('expo-constants', () => ({
   __esModule: true,
-  default: { executionEnvironment: 'bare', expoConfig: { version: '1.0.0' } },
+  default: {
+    executionEnvironment: 'bare',
+    deviceName: 'Test Simulator',
+    expoConfig: { version: '1.0.0' },
+  },
 }));
 
 jest.mock('expo-keep-awake', () => ({
@@ -348,14 +360,16 @@ jest.mock('expo-keep-awake', () => ({
 
 jest.mock('expo-file-system', () => {
   class MockFile {
-    constructor(...parts) {
+    uri: string;
+    constructor(...parts: Array<string | { uri?: string } | undefined>) {
       this.uri = parts.map(p => (typeof p === 'string' ? p : p?.uri || '')).join('/');
     }
   }
   class MockDirectory {
-    constructor(...parts) {
+    uri: string;
+    exists = false;
+    constructor(...parts: Array<string | { uri?: string } | undefined>) {
       this.uri = parts.map(p => (typeof p === 'string' ? p : p?.uri || '')).join('/');
-      this.exists = false;
     }
     create = jest.fn();
     delete = jest.fn();
@@ -423,25 +437,25 @@ jest.mock('@shopify/flash-list', () => {
 
 jest.mock('react-native-mmkv', () => {
   const createInMemoryMMKV = () => {
-    const store = new Map();
+    const store = new Map<string, string | boolean | number>();
     return {
-      getString: key => {
+      getString: (key: string) => {
         const v = store.get(key);
         return typeof v === 'string' ? v : undefined;
       },
-      getBoolean: key => {
+      getBoolean: (key: string) => {
         const v = store.get(key);
         return typeof v === 'boolean' ? v : undefined;
       },
-      getNumber: key => {
+      getNumber: (key: string) => {
         const v = store.get(key);
         return typeof v === 'number' ? v : undefined;
       },
-      set: (key, value) => {
+      set: (key: string, value: string | boolean | number) => {
         store.set(key, value);
       },
-      contains: key => store.has(key),
-      remove: key => store.delete(key),
+      contains: (key: string) => store.has(key),
+      remove: (key: string) => store.delete(key),
       getAllKeys: () => Array.from(store.keys()),
       clearAll: () => store.clear(),
     };
@@ -452,4 +466,4 @@ jest.mock('react-native-mmkv', () => {
   };
 });
 
-global.__reanimatedWorkletInit = jest.fn();
+(globalThis as Record<string, unknown>).__reanimatedWorkletInit = jest.fn();
