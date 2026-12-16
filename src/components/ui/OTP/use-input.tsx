@@ -119,21 +119,31 @@ export function useInput({
     [isFocused, maxLength, value, placeholder, focusSlot],
   );
 
+  const handlers = React.useMemo(
+    () => ({
+      onChangeText,
+      onFocus,
+      onBlur,
+      onSelectionChange,
+    }),
+    [onChangeText, onFocus, onBlur, onSelectionChange],
+  );
+
+  const actions = React.useMemo(
+    () => ({
+      clear,
+      focus,
+      focusSlot,
+    }),
+    [clear, focus, focusSlot],
+  );
+
   return {
     inputRef,
     contextValue,
     value,
     isFocused,
-    handlers: {
-      onChangeText,
-      onFocus,
-      onBlur,
-      onSelectionChange,
-    },
-    actions: {
-      clear,
-      focus,
-      focusSlot,
-    },
+    handlers,
+    actions,
   };
 }

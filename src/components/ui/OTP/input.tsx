@@ -28,36 +28,49 @@ export const OTPInput = React.forwardRef<OTPInputRef, OTPInputProps>(
       onComplete,
       render,
       clearTextOnFocus = true,
+      pasteTransformer: customPasteTransformer,
+      containerClassName: _containerClassName,
+      defaultValue,
       ...props
     },
     ref,
   ) => {
+    void _containerClassName;
+
+    const pasteTransformer = React.useMemo(
+      () => customPasteTransformer ?? defaultPasteTransformer(maxLength),
+      [customPasteTransformer, maxLength],
+    );
+
     const { inputRef, contextValue, value, handlers, actions } = useInput({
       onChange,
       maxLength,
       pattern,
       placeholder,
-      defaultValue: props.defaultValue,
-      pasteTransformer: props.pasteTransformer ?? defaultPasteTransformer(maxLength),
+      defaultValue,
+      pasteTransformer,
       onComplete,
     });
 
-    React.useImperativeHandle(ref, () => ({
-      setValue: (newValue: string) => {
-        handlers.onChangeText(newValue);
-      },
-      focus: () => {
-        actions.focus();
-        // for test only we need to call onFocus
-        handlers.onFocus();
-      },
-      blur: () => inputRef.current?.blur(),
-      clear: actions.clear,
-      focusSlot: (index: number) => {
-        actions.focusSlot(index);
-        handlers.onFocus();
-      },
-    }));
+    React.useImperativeHandle(
+      ref,
+      () => ({
+        setValue: (newValue: string) => {
+          handlers.onChangeText(newValue);
+        },
+        focus: () => {
+          actions.focus();
+          handlers.onFocus();
+        },
+        blur: () => inputRef.current?.blur(),
+        clear: actions.clear,
+        focusSlot: (index: number) => {
+          actions.focusSlot(index);
+          handlers.onFocus();
+        },
+      }),
+      [handlers, actions, inputRef],
+    );
 
     const renderedChildren = React.useMemo(() => {
       if (render) {
@@ -71,6 +84,11 @@ export const OTPInput = React.forwardRef<OTPInputRef, OTPInputProps>(
       if (clearTextOnFocus) actions.clear();
     }, [actions, clearTextOnFocus]);
 
+    const selection = React.useMemo(
+      () => ({ start: value.length, end: value.length }),
+      [value.length],
+    );
+
     return (
       <Pressable
         testID="otp-input-container"
@@ -78,6 +96,7 @@ export const OTPInput = React.forwardRef<OTPInputRef, OTPInputProps>(
         onPress={onPress}>
         {renderedChildren}
         <TextInput
+          {...props}
           ref={inputRef}
           style={[styles.input, style]}
           pointerEvents="none"
@@ -85,14 +104,10 @@ export const OTPInput = React.forwardRef<OTPInputRef, OTPInputProps>(
           onChangeText={handlers.onChangeText}
           onFocus={handlers.onFocus}
           onBlur={handlers.onBlur}
-          selection={{ start: value.length, end: value.length }}
+          selection={selection}
           onSelectionChange={handlers.onSelectionChange}
           placeholder={placeholder}
           inputMode={inputMode}
-          /**
-           * On iOS if the input has an opacity of 0, we can't paste text into it.
-           * As we're setting the opacity to 0.02, we need to hide the caret.
-           */
           caretHidden
           textContentType="oneTimeCode"
           autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
@@ -101,7 +116,6 @@ export const OTPInput = React.forwardRef<OTPInputRef, OTPInputProps>(
           accessible
           accessibilityRole="text"
           testID="otp-input"
-          {...props}
         />
       </Pressable>
     );

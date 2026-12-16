@@ -1,10 +1,12 @@
 import React, { memo, useMemo } from 'react';
 import { StatusBar, StatusBarStyle, StyleProp, ViewStyle } from 'react-native';
-import { SafeAreaView, Edge } from 'react-native-safe-area-context';
+import { SafeAreaView, Edge, type SafeAreaViewProps } from 'react-native-safe-area-context';
 import { useThemeStore } from '@/store/useThemeStore';
 import { ThemeTokens } from '@/theme/Colors';
 
-interface AppScreenProps {
+const DEFAULT_EDGES: Edge[] = ['top', 'bottom'];
+
+export interface AppScreenProps extends Omit<SafeAreaViewProps, 'edges' | 'style' | 'children'> {
   children: React.ReactNode;
   edges?: Edge[];
   style?: StyleProp<ViewStyle>;
@@ -15,18 +17,16 @@ interface AppScreenProps {
 const AppScreen = memo(
   ({
     children,
-    edges = ['top', 'bottom'],
+    edges = DEFAULT_EDGES,
     style,
     backgroundColor,
     statusBarStyle,
+    ...rest
   }: AppScreenProps) => {
     const mode = useThemeStore(state => state.mode);
     const theme = ThemeTokens[mode];
 
-    // Use theme background if not provided
     const finalBackgroundColor = backgroundColor || theme.background;
-
-    // Automatically set status bar style based on theme if not provided
     const finalStatusBarStyle =
       statusBarStyle || (mode === 'dark' ? 'light-content' : 'dark-content');
 
@@ -36,7 +36,7 @@ const AppScreen = memo(
     );
 
     return (
-      <SafeAreaView edges={edges} style={containerStyle} mode="padding">
+      <SafeAreaView edges={edges} style={containerStyle} mode="padding" {...rest}>
         <StatusBar barStyle={finalStatusBarStyle} />
         {children}
       </SafeAreaView>

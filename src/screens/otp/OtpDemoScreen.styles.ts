@@ -68,12 +68,12 @@ const createStyles = (theme: AppTheme) =>
       paddingVertical: vs(10),
     },
 
-    // --- Stripe Style ---
-    stripeContainer: {
+    // --- Classic Style ---
+    classicContainer: {
       flexDirection: 'row',
       alignItems: 'center',
     },
-    stripeSlot: {
+    classicSlot: {
       width: s(42),
       height: vs(52),
       alignItems: 'center',
@@ -82,26 +82,26 @@ const createStyles = (theme: AppTheme) =>
       borderWidth: 1,
       borderColor: theme.border,
     },
-    stripeSlotFirst: {
+    classicSlotFirst: {
       borderTopLeftRadius: ms(8),
       borderBottomLeftRadius: ms(8),
     },
-    stripeSlotLast: {
+    classicSlotLast: {
       borderTopRightRadius: ms(8),
       borderBottomRightRadius: ms(8),
     },
-    stripeActiveSlot: {
+    classicActiveSlot: {
       backgroundColor: theme.card,
       borderColor: theme.primary,
       borderWidth: 2,
       zIndex: 1,
     },
-    stripeChar: {
+    classicChar: {
       fontSize: fs(22),
       fontWeight: '600',
       color: theme.text,
     },
-    stripeDash: {
+    classicDash: {
       width: s(12),
       height: vs(2),
       backgroundColor: theme.divider,
@@ -128,7 +128,9 @@ const createStyles = (theme: AppTheme) =>
     },
     appleActiveSlot: {
       borderColor: theme.primary,
-      backgroundColor: theme.actionBg,
+      borderWidth: 2,
+      // Dùng màu nền đặc (opaque) thay vì rgba/alpha vì Android elevation + nền bán trong suốt bị loang bóng xám
+      backgroundColor: theme.mode === 'dark' ? '#1E1B4B' : '#EEF2FF',
     },
     appleChar: {
       fontSize: fs(24),

@@ -120,6 +120,13 @@ export const apiClient = axios.create({
   },
 });
 
+// Gắn RequestsInspector TRƯỚC các interceptor của app để:
+// - Request (Axios chạy LIFO): auth interceptor gắn Authorization trước rồi inspector mới log (cURL đủ token).
+// - Response (Axios chạy FIFO): inspector ghi nhận status/body (kể cả lỗi 500) trước khi normalizeApiError biến AxiosError thành ApiError.
+if (__DEV__ || IS_DEV) {
+  attachRequestsInspector(apiClient);
+}
+
 // Request interceptor: tự động đính Authorization: Bearer <token>
 apiClient.interceptors.request.use(config => {
   const reqConfig = config as RetryableRequestConfig;
@@ -223,9 +230,5 @@ apiClient.interceptors.response.use(
     return Promise.reject(normalizeApiError(error));
   },
 );
-
-if (__DEV__ || IS_DEV) {
-  attachRequestsInspector(apiClient);
-}
 
 export default apiClient;

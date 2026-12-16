@@ -10,7 +10,7 @@ export function useSafeAreaPadding() {
       paddingTop: safeArea.top,
       paddingLeft: safeArea.left,
       paddingRight: safeArea.right,
-      paddingBlock: safeArea.bottom,
+      paddingBottom: safeArea.bottom,
     }),
     [safeArea.bottom, safeArea.left, safeArea.right, safeArea.top],
   );

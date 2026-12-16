@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import * as RNLocalize from 'react-native-localize';
+import { getLocales } from 'expo-localization';
 import { storage, STORAGE_KEYS } from '@/storage/mmkv';
 import vi from './locales/vi.json';
 import en from './locales/en.json';
@@ -12,7 +12,7 @@ export const getDeviceLanguage = (): SupportedLanguage => {
   if (saved === 'vi' || saved === 'en') {
     return saved;
   }
-  const locales = RNLocalize.getLocales();
+  const locales = getLocales();
   const code = locales[0]?.languageCode;
   return code === 'en' ? 'en' : 'vi';
 };

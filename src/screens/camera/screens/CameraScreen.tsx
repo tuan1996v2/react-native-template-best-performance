@@ -166,7 +166,7 @@ export function CameraScreen() {
         return;
       }
 
-      const { granted } = await MediaLibrary.requestPermissionsAsync();
+      const { granted } = await MediaLibrary.requestPermissionsAsync(true);
       if (!granted) {
         return;
       }

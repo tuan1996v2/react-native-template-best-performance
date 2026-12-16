@@ -1,8 +1,26 @@
-import React, { memo, useCallback, useImperativeHandle, useRef, useState, forwardRef } from 'react';
-import useRenderLog from '@/hooks/useRenderLog';
-import { StyleSheet, View, TouchableOpacity, Text, Image } from 'react-native';
+import React, {
+  memo,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  forwardRef,
+} from 'react';
+import { StyleSheet, View, Pressable, Text } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { GestureViewer, useGestureViewerState } from 'react-native-gesture-image-viewer';
-import Animated, { useSharedValue, useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  useSharedValue,
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
+import { runOnJS } from 'react-native-worklets';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { s, vs, fs } from '@/theme/Responsive';
+import { IconClose } from '@/assets/icon';
 
 // ─── IMPERATIVE HANDLE TYPE ───────────────────────────────────
 export interface SuperGalleryRef {
@@ -10,17 +28,34 @@ export interface SuperGalleryRef {
   close: () => void;
 }
 
+export interface SuperGalleryProps {
+  maxZoomScale?: number;
+  showCounter?: boolean;
+  onClose?: () => void;
+}
+
+const CLOSE_HIT_SLOP = { top: 10, bottom: 10, left: 10, right: 10 };
+
 // ─── SUB-COMPONENT (memo → không bao giờ re-render khi swipe) ─
 const GalleryImage = memo(({ uri }: { uri: string }) => (
-  <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="contain" />
+  <ExpoImage
+    source={uri}
+    style={StyleSheet.absoluteFill}
+    contentFit="contain"
+    cachePolicy="memory-disk"
+    priority="high"
+    recyclingKey={uri}
+  />
 ));
 
 // ─── COUNTER (tách riêng — chỉ nó re-render khi swipe) ───────
-const GalleryCounter = memo(() => {
+const GalleryCounter = memo(({ topInset }: { topInset: number }) => {
   const { currentIndex, totalCount } = useGestureViewerState();
+  const counterStyle = useMemo(() => [styles.counter, { top: topInset + vs(14) }], [topInset]);
+
   if (totalCount <= 1) return null;
   return (
-    <View style={styles.counter}>
+    <View style={counterStyle}>
       <Text style={styles.counterText}>
         {currentIndex + 1} / {totalCount}
       </Text>
@@ -35,92 +70,101 @@ interface InternalState {
 }
 
 // ─── MAIN COMPONENT ──────────────────────────────────────────
-const SuperGallery = forwardRef<SuperGalleryRef>((_, ref) => {
-  useRenderLog('SuperGallery');
-  // ── State NỘI BỘ (chỉ re-render component này, KHÔNG lan lên parent) ──
-  const [visible, setVisible] = useState(false);
-  const dataRef = useRef<InternalState>({ images: [], initialIndex: 0 });
+const SuperGallery = forwardRef<SuperGalleryRef, SuperGalleryProps>(
+  ({ maxZoomScale = 5, showCounter = true, onClose }, ref) => {
+    const insets = useSafeAreaInsets();
+    const [visible, setVisible] = useState(false);
+    const dataRef = useRef<InternalState>({ images: [], initialIndex: 0 });
+    const onCloseRef = useRef(onClose);
+    onCloseRef.current = onClose;
 
-  // ── Reanimated: fade in/out toàn bộ overlay ──
-  const opacity = useSharedValue(0);
+    const opacity = useSharedValue(0);
 
-  const animatedContainerStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }));
-
-  // ── Imperative API: parent gọi ref.current.open() / close() ──
-  useImperativeHandle(
-    ref,
-    () => ({
-      open: (images: string[], initialIndex = 0) => {
-        dataRef.current = { images, initialIndex };
-        setVisible(true);
-        opacity.value = withTiming(1, { duration: 200 });
+    useEffect(
+      () => () => {
+        cancelAnimation(opacity);
       },
-      close: () => {
-        opacity.value = withTiming(0, { duration: 200 }, finished => {
-          if (finished) {
-            runOnJS(setVisible)(false);
-          }
-        });
-      },
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+      [opacity],
+    );
 
-  const handleDismiss = useCallback(() => {
-    opacity.value = withTiming(0, { duration: 200 }, finished => {
-      if (finished) {
-        runOnJS(setVisible)(false);
-      }
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const animatedContainerStyle = useAnimatedStyle(() => ({
+      opacity: opacity.value,
+    }));
 
-  const renderItem = useCallback((item: string) => <GalleryImage uri={item} />, []);
+    const finishClose = useCallback(() => {
+      setVisible(false);
+      onCloseRef.current?.();
+    }, []);
 
-  // ── Không mount GestureViewer khi đóng → giải phóng bộ nhớ ──
-  if (!visible) return null;
+    const handleDismiss = useCallback(() => {
+      opacity.value = withTiming(0, { duration: 200 }, finished => {
+        if (finished) {
+          runOnJS(finishClose)();
+        }
+      });
+    }, [opacity, finishClose]);
 
-  const { images, initialIndex } = dataRef.current;
+    useImperativeHandle(
+      ref,
+      () => ({
+        open: (images: string[], initialIndex = 0) => {
+          dataRef.current = { images, initialIndex };
+          setVisible(true);
+          opacity.value = withTiming(1, { duration: 200 });
+        },
+        close: handleDismiss,
+      }),
+      [opacity, handleDismiss],
+    );
 
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, styles.container, animatedContainerStyle]}>
-      <GestureViewer
-        data={images}
-        initialIndex={initialIndex}
-        onDismiss={handleDismiss}
-        renderItem={renderItem}
-        backdropStyle={styles.backdrop}
-        containerStyle={styles.viewerContainer}
-        maxZoomScale={5}
-        enablePinchZoom
-        enableDoubleTapZoom
-      />
+    const renderItem = useCallback((item: string) => <GalleryImage uri={item} />, []);
 
-      {/* Nút đóng */}
-      <TouchableOpacity style={styles.closeButton} onPress={handleDismiss} activeOpacity={0.7}>
-        <Text style={styles.closeText}>✕</Text>
-      </TouchableOpacity>
+    const closeBtnStyle = useMemo(
+      () => [styles.closeButton, { top: insets.top + vs(10) }],
+      [insets.top],
+    );
 
-      {/* Counter ảnh (reactive — tự cập nhật khi vuốt) */}
-      <GalleryCounter />
-    </Animated.View>
-  );
-});
+    // ── Không mount GestureViewer khi đóng → giải phóng bộ nhớ ──
+    if (!visible) return null;
 
-// ─── STYLES ───────────────────────────────────────────────────
-import { s, vs, fs } from '../../../theme/Responsive';
-import { runOnJS } from 'react-native-worklets';
+    const { images, initialIndex } = dataRef.current;
+
+    return (
+      <Animated.View style={[styles.container, animatedContainerStyle]}>
+        <GestureViewer
+          data={images}
+          initialIndex={initialIndex}
+          onDismiss={handleDismiss}
+          renderItem={renderItem}
+          backdropStyle={styles.backdrop}
+          containerStyle={styles.viewerContainer}
+          maxZoomScale={maxZoomScale}
+          enablePinchZoom
+          enableDoubleTapZoom
+        />
+
+        <Pressable
+          style={closeBtnStyle}
+          onPress={handleDismiss}
+          hitSlop={CLOSE_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel="Close gallery">
+          <IconClose fill="#FFFFFF" width={s(20)} height={s(20)} />
+        </Pressable>
+
+        {showCounter && <GalleryCounter topInset={insets.top} />}
+      </Animated.View>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   container: {
+    ...StyleSheet.absoluteFill,
     zIndex: 9999,
     elevation: 9999,
     backgroundColor: '#000000',
   },
-  // Nền đen cho GestureViewer (lớp sau ảnh)
   backdrop: {
     backgroundColor: '#000000',
   },
@@ -129,7 +173,6 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     position: 'absolute',
-    top: vs(50),
     right: s(16),
     zIndex: 999,
     width: s(40),
@@ -139,14 +182,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  closeText: {
-    color: '#FFFFFF',
-    fontSize: fs(20),
-    fontWeight: '600',
-  },
   counter: {
     position: 'absolute',
-    top: vs(56),
     left: s(20),
     zIndex: 999,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',

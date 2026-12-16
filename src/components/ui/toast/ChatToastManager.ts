@@ -106,6 +106,9 @@ class ChatToastManager {
 
   removeListener(listener: ToastListener) {
     this.listeners.delete(listener);
+    if (this.listeners.size === 0) {
+      this.reset();
+    }
   }
 
   onNewMessage(msg: ChatMessage): void {
@@ -149,11 +152,11 @@ class ChatToastManager {
     let text: string;
     if (msg.isMentioned) {
       const ctx = msg.groupName ? ` trong ${msg.groupName}` : '';
-      text = `🔔 ${msg.senderName} nhắc đến bạn${ctx}: "${msg.text}"`;
+      text = `${msg.senderName} nhắc đến bạn${ctx}: "${msg.text}"`;
     } else if (msg.isAdmin) {
-      text = `📢 ${msg.groupName ?? msg.senderName}: ${msg.text}`;
+      text = `${msg.groupName ?? msg.senderName}: ${msg.text}`;
     } else {
-      text = `⚙️ Hệ thống: ${msg.text}`;
+      text = `Hệ thống: ${msg.text}`;
     }
     this.emit({ message: text, type: 'warning', duration: MENTION_TOAST_DURATION });
   }
@@ -185,7 +188,7 @@ class ChatToastManager {
       this.privateBurst.isAggregating = true;
       this.privateBurst.cooldownUntil = now + PRIVATE_BURST_COOLDOWN_MS;
 
-      const text = `💬 ${activeSenderCount} người đang nhắn tin cho bạn`;
+      const text = `${activeSenderCount} người đang nhắn tin cho bạn`;
       this.emit({ message: text, type: 'success', duration: AGGREGATE_TOAST_DURATION });
 
       // Schedule reset
@@ -201,6 +204,15 @@ class ChatToastManager {
       return;
     }
 
+    // Evict expired 1v1 throttle entries để tránh Map phình vô hạn trên máy RAM yếu
+    if (this.lastPrivateToastTime.size > 50) {
+      this.lastPrivateToastTime.forEach((ts, id) => {
+        if (now - ts >= PRIVATE_THROTTLE_MS) {
+          this.lastPrivateToastTime.delete(id);
+        }
+      });
+    }
+
     // ── Step D: Single-sender throttle ────────────────────────────────────
     const lastTime = this.lastPrivateToastTime.get(msg.senderId) ?? 0;
     if (now - lastTime < PRIVATE_THROTTLE_MS) {
@@ -209,7 +221,7 @@ class ChatToastManager {
     }
 
     this.lastPrivateToastTime.set(msg.senderId, now);
-    const text = `💬 ${msg.senderName}: ${msg.text}`;
+    const text = `${msg.senderName}: ${msg.text}`;
     this.emit({ message: text, type: 'success', duration: NORMAL_TOAST_DURATION });
   }
 
@@ -277,13 +289,10 @@ class ChatToastManager {
 
       this.emit({ message: text, type: 'success', duration: AGGREGATE_TOAST_DURATION });
 
-      // Schedule reset after cooldown
+      // Schedule cleanup & evict roomKey khỏi Map sau cooldown (tránh leak RAM)
       if (state.resetTimer !== null) clearTimeout(state.resetTimer);
       state.resetTimer = setTimeout(() => {
-        state.isAggregating = false;
-        state.cooldownUntil = 0;
-        state.window = [];
-        state.resetTimer = null;
+        this.groupStates.delete(roomKey);
       }, GROUP_COOLDOWN_MS);
     }
   }

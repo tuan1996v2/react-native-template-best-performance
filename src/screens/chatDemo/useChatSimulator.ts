@@ -37,10 +37,12 @@ export const useChatSimulator = () => {
   const intervalsRef = useRef<ReturnType<typeof setInterval>[]>([]);
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const aggregateRef = useRef<Record<string, AggregateState>>({});
+  const isRunningRef = useRef(false);
 
   // ── Cleanup on unmount ──
   useEffect(
     () => () => {
+      isRunningRef.current = false;
       intervalsRef.current.forEach(clearInterval);
       timeoutsRef.current.forEach(clearTimeout);
     },
@@ -49,6 +51,7 @@ export const useChatSimulator = () => {
 
   // ─── CORE: add a message to a room ──────────────────────────────────────
   const addMessage = useCallback((msg: ChatMessage) => {
+    if (!isRunningRef.current) return;
     const roomId = msg.roomId;
 
     // ── Aggregation logic ──
@@ -236,6 +239,7 @@ export const useChatSimulator = () => {
   // ─── START FULL SIMULATION ───────────────────────────────────────────────
   const startSimulation = useCallback(() => {
     if (isSimulating) return;
+    isRunningRef.current = true;
     setIsSimulating(true);
     aggregateRef.current = {};
 
@@ -271,18 +275,38 @@ export const useChatSimulator = () => {
     delay(() => simulatePrivate(7, 3, 700), 11000);
 
     // End
-    delay(() => setIsSimulating(false), 14000);
+    delay(() => {
+      isRunningRef.current = false;
+      setIsSimulating(false);
+    }, 14000);
   }, [isSimulating, simulatePrivate, simulateGroup]);
 
   // ─── STOP ────────────────────────────────────────────────────────────────
   const stopSimulation = useCallback(() => {
+    isRunningRef.current = false;
     intervalsRef.current.forEach(clearInterval);
+    timeoutsRef.current.forEach(clearTimeout);
     intervalsRef.current = [];
+    timeoutsRef.current = [];
     setIsSimulating(false);
+    setRoomMeta(prev => {
+      let changed = false;
+      const next: Record<string, RoomMeta> = {};
+      for (const [key, meta] of Object.entries(prev)) {
+        if (meta.isActive) {
+          changed = true;
+          next[key] = { ...meta, isActive: false };
+        } else {
+          next[key] = meta;
+        }
+      }
+      return changed ? next : prev;
+    });
   }, []);
 
   // ─── RESET ───────────────────────────────────────────────────────────────
   const resetSimulation = useCallback(() => {
+    isRunningRef.current = false;
     intervalsRef.current.forEach(clearInterval);
     timeoutsRef.current.forEach(clearTimeout);
     intervalsRef.current = [];

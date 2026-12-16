@@ -3,7 +3,7 @@ import { Alert, AppState, Linking, Vibration } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { Camera, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
-import { launchImageLibrary } from 'react-native-image-picker';
+import * as ImagePicker from 'expo-image-picker';
 import { type BarcodeResult } from '../types';
 
 const BULK_DUPLICATE_COOLDOWN_MS = 1500;
@@ -146,16 +146,13 @@ export const useQrScanner = () => {
 
   const pickImage = useCallback(async () => {
     try {
-      const result = await launchImageLibrary({
-        mediaType: 'photo',
-        selectionLimit: 1,
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsMultipleSelection: false,
+        quality: 1,
       });
 
-      if (result.didCancel) {
-        return;
-      }
-      if (result.errorMessage) {
-        Alert.alert('Error', result.errorMessage);
+      if (result.canceled) {
         return;
       }
 

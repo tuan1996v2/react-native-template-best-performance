@@ -1,13 +1,13 @@
 import { create } from 'zustand';
-import { toastManager } from '../toast/ToastManager';
+import { toastManager, ToastType } from '../toast/ToastManager';
 
-interface AlertButton {
+export interface AlertButton {
   text: string;
   onPress?: () => void;
   style?: 'default' | 'cancel' | 'destructive';
 }
 
-interface AlertConfig {
+export interface AlertConfig {
   visible: boolean;
   title: string;
   content: string;
@@ -15,28 +15,23 @@ interface AlertConfig {
   icon?: React.ReactNode;
 }
 
-interface ToastConfig {
-  visible: boolean;
-  message: string;
-  type: 'success' | 'error' | 'warning';
-  positionDown?: boolean;
-}
-
 interface AlertState {
   alert: AlertConfig;
-  toast: ToastConfig;
   showAlert: (config: Omit<AlertConfig, 'visible'>) => void;
   hideAlert: () => void;
-  showToast: (message: string, type: ToastConfig['type'], positionDown?: boolean) => void;
+  clearAlertData: () => void;
+  showToast: (message: string, type: ToastType, positionDown?: boolean) => void;
   hideToast: () => void;
 }
 
+const EMPTY_ALERT: AlertConfig = { visible: false, title: '', content: '', buttons: [] };
+
 export const useAlertStore = create<AlertState>(set => ({
-  alert: { visible: false, title: '', content: '', buttons: [] },
-  toast: { visible: false, message: '', type: 'success' },
+  alert: EMPTY_ALERT,
 
   showAlert: config => set({ alert: { ...config, visible: true } }),
   hideAlert: () => set(state => ({ alert: { ...state.alert, visible: false } })),
+  clearAlertData: () => set(state => (state.alert.visible ? state : { alert: EMPTY_ALERT })),
 
   showToast: (message, type, positionDown) => {
     toastManager.show(message, type, positionDown);
@@ -48,15 +43,15 @@ export const useAlertStore = create<AlertState>(set => ({
 
 export const toast = {
   success: (message: string, positionDown?: boolean) => {
-    useAlertStore.getState().showToast(message, 'success', positionDown);
+    toastManager.show(message, 'success', positionDown);
   },
   error: (message: string, positionDown?: boolean) => {
-    useAlertStore.getState().showToast(message, 'error', positionDown);
+    toastManager.show(message, 'error', positionDown);
   },
   warning: (message: string, positionDown?: boolean) => {
-    useAlertStore.getState().showToast(message, 'warning', positionDown);
+    toastManager.show(message, 'warning', positionDown);
   },
   hide: () => {
-    useAlertStore.getState().hideToast();
+    toastManager.clear();
   },
 };

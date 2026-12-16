@@ -122,11 +122,11 @@ import {
   requestsInspectorFetch,
 } from 'react-native-requests-inspector';
 
-export const apiClient = axios.create({ baseURL: 'https://api.example.com' });
+export const apiClient = axios.create({ baseURL: 'https://api.tuancore.app' });
 attachRequestsInspector(apiClient);
 
 // Hoặc dùng wrapper thay thế fetch
-const res = await requestsInspectorFetch('https://api.example.com/users');
+const res = await requestsInspectorFetch('https://api.tuancore.app/users');
 ```
 
 ### 3. Điều Khiển UI & Decoder Tuỳ Chỉnh

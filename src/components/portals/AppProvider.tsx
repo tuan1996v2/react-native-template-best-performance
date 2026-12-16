@@ -8,7 +8,6 @@ import { ButtonSwitchTheme } from '@/components/portals/ButtonSwitchTheme';
 import { CrashTestFloatingButton } from '@/components/portals/CrashTestFloatingButton';
 import CustomAlert from '@/components/ui/alert/CustomAlert';
 import ToastContainer from '@/components/ui/toast/ToastContainer';
-import ChatToastContainer from '@/components/ui/toast/ChatToastContainer';
 import GlobalLoadingComponent from '@/components/ui/loading/GlobalLoadingComponent';
 import { setupFCM } from '@/firebase/fcmService';
 import { setupFirebaseAnalytics } from '@/firebase/analyticsService';
@@ -21,10 +20,10 @@ import AppGateOverlay from '@/components/portals/AppGateOverlay';
 import { PermissionModal, setPermissionModalRef } from '@/libs/permissions';
 import { observability } from '@/libs/observability';
 import { IS_DEV } from '@/env';
+import logger from '@/utils/logger';
 
 type Props = {
   children: ReactNode;
-  onReady?: () => void;
 };
 
 const handleRenderError = (error: Error, stackTrace: string) => {
@@ -43,21 +42,29 @@ export default function AppProvider(props: Props) {
     let unsubscribeRemoteConfig: (() => void) | undefined;
     let isMounted = true;
 
-    setupFCM().then(cleanup => {
-      if (!isMounted) {
-        cleanup?.();
-      } else {
-        unsubscribeFCM = cleanup;
-      }
-    });
+    setupFCM()
+      .then(cleanup => {
+        if (!isMounted) {
+          cleanup?.();
+        } else {
+          unsubscribeFCM = cleanup;
+        }
+      })
+      .catch(err => {
+        logger.error('[AppProvider] setupFCM failed', err);
+      });
 
-    setupRemoteConfig().then(cleanup => {
-      if (!isMounted) {
-        cleanup?.();
-      } else {
-        unsubscribeRemoteConfig = cleanup;
-      }
-    });
+    setupRemoteConfig()
+      .then(cleanup => {
+        if (!isMounted) {
+          cleanup?.();
+        } else {
+          unsubscribeRemoteConfig = cleanup;
+        }
+      })
+      .catch(err => {
+        logger.error('[AppProvider] setupRemoteConfig failed', err);
+      });
 
     return () => {
       isMounted = false;
@@ -71,19 +78,18 @@ export default function AppProvider(props: Props) {
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       <KeyboardProvider>
         <GestureHandlerRootView style={styles.rootView}>
-          <ErrorBoundary onError={handleRenderError}>
-            <I18nextProvider i18n={i18n}>{props.children}</I18nextProvider>
-          </ErrorBoundary>
-          {__DEV__ || IS_DEV ? <FpsHUD /> : null}
-          {__DEV__ || IS_DEV ? <ButtonSwitchTheme /> : null}
-          {__DEV__ || IS_DEV ? <CrashTestFloatingButton /> : null}
-          <OfflineBanner />
-          <AppGateOverlay />
-          <GlobalLoadingComponent />
-          <ToastContainer />
-          <ChatToastContainer />
-          <CustomAlert />
-          <PermissionModal ref={setPermissionModalRef} />
+          <I18nextProvider i18n={i18n}>
+            <ErrorBoundary onError={handleRenderError}>{props.children}</ErrorBoundary>
+            {__DEV__ || IS_DEV ? <FpsHUD /> : null}
+            {__DEV__ || IS_DEV ? <ButtonSwitchTheme /> : null}
+            {__DEV__ || IS_DEV ? <CrashTestFloatingButton /> : null}
+            <OfflineBanner />
+            <AppGateOverlay />
+            <GlobalLoadingComponent />
+            <ToastContainer />
+            <CustomAlert />
+            <PermissionModal ref={setPermissionModalRef} />
+          </I18nextProvider>
         </GestureHandlerRootView>
       </KeyboardProvider>
     </SafeAreaProvider>

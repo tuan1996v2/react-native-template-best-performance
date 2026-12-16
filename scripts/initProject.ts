@@ -1,6 +1,3 @@
-#!/usr/bin/env node
-/* eslint-disable @typescript-eslint/no-require-imports */
-
 /**
  * Project Bootstrap CLI — Đổi tên dự án, Bundle ID, Application ID & URL Scheme khi khởi tạo từ template.
  * Usage:
@@ -8,18 +5,20 @@
  *   yarn init:project --name="MySuperApp" --bundleId="com.company.mysuperapp" --scheme="mysuperapp"
  */
 
-const fs = require('fs');
-const path = require('path');
-const readline = require('readline');
+import fs from 'fs';
+import path from 'path';
+import readline from 'readline';
+import { fileURLToPath } from 'url';
 
-const ROOT = path.resolve(__dirname, '..');
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(SCRIPT_DIR, '..');
 
-const getArg = flag => {
+const getArg = (flag: string): string => {
   const found = process.argv.find(a => a.startsWith(`${flag}=`));
   return found ? found.slice(flag.length + 1).trim() : '';
 };
 
-const askQuestion = query => {
+const askQuestion = (query: string): Promise<string> => {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   return new Promise(resolve =>
     rl.question(query, ans => {
@@ -29,7 +28,7 @@ const askQuestion = query => {
   );
 };
 
-const replaceInFile = (relPath, replacer) => {
+const replaceInFile = (relPath: string, replacer: (content: string) => string): void => {
   const fullPath = path.join(ROOT, relPath);
   if (!fs.existsSync(fullPath)) return;
   const original = fs.readFileSync(fullPath, 'utf8');
@@ -40,7 +39,7 @@ const replaceInFile = (relPath, replacer) => {
   }
 };
 
-async function main() {
+async function main(): Promise<void> {
   const displayName =
     getArg('--name') || (await askQuestion('👉 Tên ứng dụng hiển thị (vd: MySuperApp): '));
   const bundleId =
@@ -56,6 +55,9 @@ async function main() {
   }
 
   const slug = displayName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
@@ -64,7 +66,10 @@ async function main() {
   console.log(`\n🚀 Đang khởi tạo dự án "${displayName}" (${bundleId})...\n`);
 
   replaceInFile('package.json', content => {
-    const json = JSON.parse(content);
+    const json = JSON.parse(content) as {
+      name?: string;
+      scripts?: Record<string, string>;
+    };
     json.name = slug || 'my-app';
     if (json.scripts && typeof json.scripts['android-build-APK'] === 'string') {
       const safeFilePrefix = displayName.replace(/[^a-zA-Z0-9_-]+/g, '') || 'App';
@@ -77,7 +82,7 @@ async function main() {
   });
 
   replaceInFile('app.json', content => {
-    const json = JSON.parse(content);
+    const json = JSON.parse(content) as { displayName?: string };
     json.displayName = displayName;
     return JSON.stringify(json, null, 2) + '\n';
   });
@@ -86,16 +91,16 @@ async function main() {
     content
       .replace(/applicationId "[^"]+"/, `applicationId "${bundleId}"`)
       .replace(
-        /resValue "string", "app_name", "Template Dev"/,
-        `resValue "string", "app_name", "${displayName} Dev"`,
+        /(dev\s*\{[\s\S]*?resValue\s+"string",\s+"app_name",\s*)"[^"]+"/,
+        `$1"${displayName} Dev"`,
       )
       .replace(
-        /resValue "string", "app_name", "Template Staging"/,
-        `resValue "string", "app_name", "${displayName} Staging"`,
+        /(staging\s*\{[\s\S]*?resValue\s+"string",\s+"app_name",\s*)"[^"]+"/,
+        `$1"${displayName} Staging"`,
       )
       .replace(
-        /resValue "string", "app_name", "Template"/,
-        `resValue "string", "app_name", "${displayName}"`,
+        /(prod\s*\{[\s\S]*?resValue\s+"string",\s+"app_name",\s*)"[^"]+"/,
+        `$1"${displayName}"`,
       ),
   );
 
@@ -134,14 +139,40 @@ async function main() {
   );
 
   replaceInFile('src/navigation/linking.ts', content =>
-    content.replace(/template:\/\//g, `${cleanScheme}://`),
+    content.replace(/prefixes:\s*\[\s*'[^']+:\/\/'/, `prefixes: ['${cleanScheme}://'`),
+  );
+
+  replaceInFile('src/firebase/remoteConfigService.ts', content =>
+    content.replace(
+      /(storeUrlAndroid:\s*')[^']+'/,
+      `$1${`https://play.google.com/store/apps/details?id=${bundleId}`}'`,
+    ),
+  );
+
+  replaceInFile('remote_config.json', content =>
+    content.replace(
+      /(https:\/\/play\.google\.com\/store\/apps\/details\?id=)[^"\\]+/g,
+      `$1${bundleId}`,
+    ),
+  );
+
+  replaceInFile('__tests__/remoteConfig.test.ts', content =>
+    content.replace(
+      /(storeUrlAndroid:\s*')[^']+'/,
+      `$1${`https://play.google.com/store/apps/details?id=${bundleId}`}'`,
+    ),
+  );
+
+  replaceInFile('src/screens/settings/SettingsScreen.tsx', content =>
+    content.replace(/(Application\.applicationId\s*\|\|\s*)'[^']+'/, `$1'${bundleId}'`),
   );
 
   console.log('\n🎉 Hoàn tất cập nhật cấu hình dự án!');
   console.log('💡 Bước tiếp theo:');
   console.log(
-    '   1. Copy google-services.json & GoogleService-Info.plist thật từ Firebase vào src/env/config/',
+    '   1. Đăng nhập & tự động khởi tạo Firebase (Project + Android/iOS configs + Remote Config):',
   );
+  console.log('      firebase login && yarn setup:firebase');
   console.log('   2. (Tùy chọn) Gỡ module không dùng: yarn modules:prune');
   console.log('   3. Chạy: yarn install && cd ios && pod install\n');
 }

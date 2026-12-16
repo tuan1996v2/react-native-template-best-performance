@@ -48,6 +48,11 @@ export type RootStackParamList = {
   ComponentGalleryScreen: undefined;
   // @module:component-gallery:end
   FlightRecorderScreen: undefined;
+  SettingsScreen: undefined;
+  WebViewScreen: { url?: string; title?: string } | undefined;
+  // @module:map:start
+  MapScreen: undefined;
+  // @module:map:end
 };
 
 export type ScreenName = keyof RootStackParamList;
