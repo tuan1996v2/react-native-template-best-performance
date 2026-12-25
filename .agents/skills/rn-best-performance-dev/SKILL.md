@@ -7,10 +7,10 @@ description: Use when developing, maintaining, refactoring, or adding features, 
 
 Chuẩn hóa kiến trúc, quy tắc lập trình, phong cách thiết kế UI/UX và quy chuẩn kỹ thuật cho dự án **`react-native-template-best-performance`** (React Native 0.88.1, React 19.3 + React Compiler, Expo Modules SDK 58, TypeScript Strict Mode, Zustand 5 + MMKV v4, Reanimated 4.8, FlashList 2).
 
-**REQUIRED BACKGROUND:** Trước khi bắt đầu BẤT KỲ tác vụ nào trong dự án này, bạn **BẮT BUỘC** phải đọc và tuân thủ 2 skill sau:
+**REQUIRED BACKGROUND:** Quy tắc kích hoạt skill trong dự án này:
 
-1. **`using-superpowers`** — Quy tắc tìm và kích hoạt skill phù hợp trước MỌI hành động (kể cả đặt câu hỏi làm rõ). Nếu có skill liên quan, PHẢI dùng, không được bỏ qua.
-2. **`karpathy-guidelines`** — Quy tắc lập trình tối giản: Think Before Coding (nêu rõ assumption, hỏi khi chưa rõ), Simplicity First (code tối thiểu, không thêm gì không được yêu cầu), Surgical Changes (chỉ sửa đúng chỗ cần sửa, match existing style), Goal-Driven Execution (định nghĩa success criteria rõ ràng, verify trước khi kết luận).
+1. **`karpathy-guidelines` (MẶC ĐỊNH — BẮT BUỘC ở BẤT KỲ task nào):** Dù là fix bug nhỏ, sửa text, thêm field hay refactor, luôn tuân thủ Think Before Coding (nêu rõ assumption, hỏi khi chưa rõ), Simplicity First (code tối thiểu, không thêm gì không được yêu cầu), Surgical Changes (chỉ sửa đúng chỗ cần sửa, match existing style) và Goal-Driven Execution (định nghĩa success criteria rõ ràng, verify trước khi kết luận).
+2. **`using-superpowers` (CHỈ DÙNG CHO TÍNH NĂNG LỚN / KIẾN TRÚC MỚI):** Chỉ kích hoạt khi bắt đầu xây dựng một tính năng lớn, có nhiều luồng nghiệp vụ phức tạp hoặc kiến trúc mới cần lập kế hoạch và chia nhỏ từng bước để kiểm soát (không kích hoạt cho task nhỏ/vừa để tránh rườm rà).
 3. **Sub-skills chuyên biệt trong repo (kích hoạt đúng ngữ cảnh):**
    - **Khởi tạo dự án mới / Setup Firebase (`firebase-bootstrap`)**: Khi user mới clone về dự án mới hoặc yêu cầu tạo/đổi Firebase Project, tải `google-services.json`/`GoogleService-Info.plist`, hoặc deploy Remote Config → **BẮT BUỘC** đọc và làm theo `.agents/skills/firebase-bootstrap/SKILL.md`. Thứ tự chuẩn: **luôn đổi tên App & Bundle ID/Application ID (`yarn init:project`) TRƯỚC, sau đó mới chạy `yarn setup:firebase --non-interactive`** (mặc định lấy Project ID theo `bundleId` dạng `com-company-app`, hoặc dùng ID user chỉ định; tuyệt đối không tự chế hay tự thêm ký tự cuối nếu trùng toàn cầu — nếu trùng thì báo user đổi ID khác); chỉ nhờ user chạy `firebase login` nếu chưa đăng nhập.
    - **Kiểm duyệt App Store / Google Play (`app-store-compliance`)**: Khi user chuẩn bị submit Store hoặc kiểm tra policy → kích hoạt `.agents/skills/app-store-compliance/SKILL.md` hoặc chạy `yarn compliance`.
