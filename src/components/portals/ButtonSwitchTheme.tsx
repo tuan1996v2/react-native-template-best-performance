@@ -1,16 +1,17 @@
-import React, { useCallback } from 'react';
+import React, { memo, useCallback } from 'react';
 import { Text, View } from 'react-native';
 import AppPress from '@/components/ui/appPress/AppPress';
 import { s } from '@/theme/Responsive';
 import { useThemeStore } from '@/store/useThemeStore';
+import { useOverlayVisibility } from '@/store/useDevOverlayStore';
 import { ThemeTokens } from '@/theme/Colors';
-import { useAlertStore } from '../ui/alert/useAlertStore';
+import { useAlertStore } from '@/components/ui/alert/useAlertStore';
 import { IconTheme } from '@/assets/icon';
 
 import { useStyles } from '@/theme/useStyles';
 import { createStyles } from './ButtonSwitchTheme.styles';
 
-export const ButtonSwitchTheme = () => {
+const ButtonSwitchThemeInner = memo(() => {
   const styles = useStyles(createStyles);
   const mode = useThemeStore(state => state.mode);
   const themePreference = useThemeStore(state => state.themePreference);
@@ -54,4 +55,12 @@ export const ButtonSwitchTheme = () => {
       </AppPress>
     </View>
   );
-};
+});
+
+export const ButtonSwitchTheme = memo(() => {
+  const isVisible = useOverlayVisibility('themeSwitch');
+  if (!isVisible) {
+    return null;
+  }
+  return <ButtonSwitchThemeInner />;
+});

@@ -239,8 +239,13 @@ const AppImage: React.FC<AppImageProps> = ({
   errorText,
   ...fastProps
 }) => {
-  // Fast-path: không cần View wrapper, useState, useStyles hay Zustand subscription
-  if (showSkeleton === false && !showIconLoading && !loadingSource && !errorSource) {
+  // Fast-path tự động: dùng thẳng 1 ExpoImage khi tắt skeleton HOẶC đã có thumbnailSource (native placeholder)
+  if (
+    (showSkeleton === false || Boolean(fastProps.thumbnailSource)) &&
+    !showIconLoading &&
+    !loadingSource &&
+    !errorSource
+  ) {
     return <AppImageFast {...fastProps} />;
   }
 

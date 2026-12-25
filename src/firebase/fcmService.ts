@@ -138,7 +138,7 @@ const showLocalNotification = async (remoteMessage: RemoteMessage) => {
         data: (remoteMessage.data as Record<string, unknown>) ?? {},
         sound: 'default',
       },
-      trigger: null,
+      trigger: Platform.OS === 'android' ? { channelId: CHANNEL_ID } : null,
     });
   } catch (error) {
     if (__DEV__) {

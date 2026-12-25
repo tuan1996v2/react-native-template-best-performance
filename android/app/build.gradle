@@ -56,9 +56,8 @@ react {
 }
 
 /**
- * Set this to true to Run Proguard on Release builds to minify the Java bytecode.
+ * Run R8 / Proguard on Release builds to minify bytecode and shrink resources.
  */
-def enableProguardInReleaseBuilds = true
 
 /**
  * The preferred build flavor of JavaScriptCore (JSC)
@@ -137,8 +136,8 @@ android {
             signingConfig = (project.hasProperty('RELEASE_STORE_FILE') || System.getenv('RELEASE_STORE_FILE'))
                 ? signingConfigs.release
                 : signingConfigs.debug
-            minifyEnabled enableProguardInReleaseBuilds
-            shrinkResources enableProguardInReleaseBuilds
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }

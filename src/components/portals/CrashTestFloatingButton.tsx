@@ -1,13 +1,15 @@
-import React, { useCallback } from 'react';
+import React, { memo, useCallback, useMemo } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { runOnJS } from 'react-native-worklets';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { IconAlert } from '@/assets/icon';
 import { IS_DEV } from '@/env';
 import { observability } from '@/libs/observability';
 import { s } from '@/theme/Responsive';
 import { useStyles } from '@/theme/useStyles';
-import { useAlertStore } from '../ui/alert/useAlertStore';
+import { useAlertStore } from '@/components/ui/alert/useAlertStore';
+import { useOverlayVisibility } from '@/store/useDevOverlayStore';
 import { createStyles } from './CrashTestFloatingButton.styles';
 
 const CrashTestFloatingButtonInner: React.FC = () => {
@@ -55,24 +57,26 @@ const CrashTestFloatingButtonInner: React.FC = () => {
     });
   }, [showAlert, showToast]);
 
-  const panGesture = Gesture.Pan()
-    .onStart(() => {
+  const composedGesture = useMemo(() => {
+    const panGesture = Gesture.Pan()
+      .onStart(() => {
+        'worklet';
+        startX.value = translateX.value;
+        startY.value = translateY.value;
+      })
+      .onUpdate(event => {
+        'worklet';
+        translateX.value = startX.value + event.translationX;
+        translateY.value = startY.value + event.translationY;
+      });
+
+    const tapGesture = Gesture.Tap().onEnd(() => {
       'worklet';
-      startX.value = translateX.value;
-      startY.value = translateY.value;
-    })
-    .onUpdate(event => {
-      'worklet';
-      translateX.value = startX.value + event.translationX;
-      translateY.value = startY.value + event.translationY;
+      runOnJS(handleOpenCrashMenu)();
     });
 
-  const tapGesture = Gesture.Tap().onEnd(() => {
-    'worklet';
-    runOnJS(handleOpenCrashMenu)();
-  });
-
-  const composedGesture = Gesture.Exclusive(panGesture, tapGesture);
+    return Gesture.Exclusive(panGesture, tapGesture);
+  }, [startX, startY, translateX, translateY, handleOpenCrashMenu]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value }, { translateY: translateY.value }],
@@ -92,12 +96,13 @@ const CrashTestFloatingButtonInner: React.FC = () => {
   );
 };
 
-export const CrashTestFloatingButton: React.FC = () => {
-  if (!__DEV__ && !IS_DEV) {
+export const CrashTestFloatingButton: React.FC = memo(() => {
+  const isVisible = useOverlayVisibility('crashButton');
+  if ((!__DEV__ && !IS_DEV) || !isVisible) {
     return null;
   }
 
   return <CrashTestFloatingButtonInner />;
-};
+});
 
 export default CrashTestFloatingButton;

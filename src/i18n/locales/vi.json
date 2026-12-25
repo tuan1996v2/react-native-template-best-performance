@@ -9,6 +9,7 @@
     "see_all": "Xem tất cả",
     "success": "Thành công",
     "version": "Phiên bản {{version}} • Phát triển bởi Tuấn Os",
+    "privacy_policy": "Chính sách bảo mật",
     "screen": "Màn hình",
     "speed_switching": "Chuyển màn hình: {{time}} ms"
   },
@@ -20,10 +21,11 @@
     "featured_features": "Tính năng nổi bật",
     "system_utilities": "Tiện ích hệ thống",
     "categories": {
+      "featured": "Nổi Bật & Cốt Lõi",
       "devtools": "Công cụ phát triển & Giám sát",
-      "performance": "Demo Tối Ưu Hiệu Năng Cao",
-      "hardware": "Phần Cứng & Thiết Bị",
-      "uikit": "Hệ Thống Giao Diện & Tương Tác"
+      "performance": "Demo Hiệu Năng & Nghiệp Vụ",
+      "hardware": "Phần Cứng & Media",
+      "uikit": "Phản Hồi & Giám Sát Lỗi"
     },
     "banners": {
       "explore_world": "Khám phá thế giới",
@@ -62,6 +64,10 @@
         "title": "Camera & Ghi Hình",
         "subtitle": "Chụp ảnh, quay video chất lượng cao"
       },
+      "video": {
+        "title": "Trình Phát Video",
+        "subtitle": "RN Video v7 Nitro & AppVideoPlayer"
+      },
       "social_feed": {
         "title": "Bảng Tin Xã Hội",
         "subtitle": "FlashList 120 FPS mượt mà"
@@ -78,6 +84,30 @@
         "title": "Flight Recorder",
         "subtitle": "Nhật ký crash & breadcrumbs offline"
       },
+      "settings": {
+        "title": "Cài Đặt & Bảo Mật",
+        "subtitle": "Sinh trắc học, Dọn Cache & Tải file %"
+      },
+      "auth": {
+        "title": "Xác Thực (Auth)",
+        "subtitle": "Feature-Sliced + Secure MMKV AES"
+      },
+      "webview": {
+        "title": "Trình Duyệt Nội Bộ",
+        "subtitle": "WebView + ProgressBar 0 re-render"
+      },
+      "map": {
+        "title": "Bản Đồ & Chỉ Đường",
+        "subtitle": "Leaflet OSM, Photon & OSRM 100% Free"
+      },
+      "error_boundary": {
+        "title": "Error Boundary",
+        "subtitle": "Kích nổ crash test phục hồi JS"
+      },
+      "permission": {
+        "title": "Hộp Thoại Xin Quyền",
+        "subtitle": "Rationale Modal chuẩn UX hệ thống"
+      },
       "register": {
         "title": "Biểu Mẫu & Nhập Liệu",
         "subtitle": "Input tối ưu, đa trường nhập liệu"
@@ -90,6 +120,10 @@
       "modal": {
         "title": "Cửa Sổ Nổi (Modal)",
         "subtitle": "Kính mờ & hoạt ảnh mượt"
+      },
+      "bottom_sheet": {
+        "title": "Bottom Sheet & Atoms",
+        "subtitle": "Kéo thả 120 FPS + Switch, Tag, Avatar"
       },
       "language": {
         "title": "Đa Ngôn Ngữ (i18n)",
@@ -163,7 +197,7 @@
     "footer": "Được xây dựng bằng input-otp-native",
     "styles": {
       "stripe": {
-        "title": "Phong cách Stripe",
+        "title": "Phong cách Cổ điển",
         "desc": "Thiết kế tối giản với các ô nhập liền kề."
       },
       "apple": {
@@ -209,5 +243,71 @@
     "filter_api": "Mạng API",
     "filter_lifecycle": "Ứng dụng",
     "filter_action": "Thao tác"
+  },
+  "video": {
+    "load_failed_title": "Không thể phát video",
+    "load_error": "Đường truyền gián đoạn hoặc định dạng video không được hỗ trợ.",
+    "retry": "Thử lại",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "pip_unsupported": "Thiết bị hiện tại chưa hỗ trợ chế độ thu nhỏ PiP."
+  },
+  "webview": {
+    "default_title": "Trình Duyệt Nội Bộ",
+    "loading": "Đang tải trang...",
+    "reload": "Tải lại",
+    "open_external": "Mở trình duyệt",
+    "error_title": "Không tải được trang",
+    "error_desc": "Vui lòng kiểm tra kết nối mạng và thử tải lại."
+  },
+  "settings": {
+    "title": "Cài Đặt & Bảo Mật",
+    "subtitle": "Cấu hình giao diện, sinh trắc học & bộ nhớ",
+    "sec_preferences": "Tuỳ chọn hiển thị",
+    "theme_label": "Chế độ giao diện",
+    "theme_light": "Sáng",
+    "theme_dark": "Tối",
+    "theme_auto": "Tự động",
+    "language_label": "Ngôn ngữ",
+    "sec_security": "Bảo mật tài khoản",
+    "biometric_lock": "Khoá ứng dụng bằng Sinh trắc học",
+    "bio_checking": "Đang kiểm tra phần cứng...",
+    "bio_fingerprint": "Vân tay",
+    "bio_ready": "Sẵn sàng xác thực ({{type}})",
+    "bio_unavailable": "Thiết bị không hỗ trợ sinh trắc học",
+    "bio_not_enrolled": "Chưa thiết lập FaceID/Vân tay trong Cài đặt máy",
+    "bio_prompt": "Xác thực sinh trắc học để bật khoá bảo mật",
+    "bio_enabled": "Đã bật khoá sinh trắc học & lưu vào MMKV AES!",
+    "bio_disabled": "Đã tắt khoá sinh trắc học.",
+    "bio_failed": "Xác thực sinh trắc học thất bại.",
+    "sec_storage": "Dữ liệu Offline & Bộ nhớ đệm",
+    "offline_asset_title": "Tải tài liệu Offline (0 Re-Render)",
+    "offline_asset_desc": "Tiến độ % cập nhật trên UI Thread qua Reanimated",
+    "status_ready": "Sẵn sàng tải",
+    "status_downloading": "Đang tải dữ liệu...",
+    "status_completed": "Tải hoàn tất",
+    "status_failed": "Tải thất bại",
+    "download_sample": "Tải Ảnh / Tài Liệu Mẫu",
+    "download_done": "Đã lưu tài liệu mẫu vào thư mục Cache!",
+    "download_error": "Không tải được tệp (kiểm tra kết nối mạng).",
+    "disk_free": "Bộ nhớ thiết bị (Trống / Tổng)",
+    "media_cache": "Bộ nhớ đệm Media",
+    "clear_image_cache": "Xoá Cache Ảnh",
+    "clear_video_cache": "Xoá Cache Video",
+    "clear_downloads": "Xoá File Tải",
+    "cleared_image_cache": "Đã dọn sạch Cache ảnh (Disk & RAM)!",
+    "cleared_video_cache": "Đã giải phóng Cache video!",
+    "cleared_downloads": "Đã xoá toàn bộ tệp tải về!",
+    "cache_clear_error": "Không thể dọn bộ nhớ đệm lúc này.",
+    "sec_about": "Pháp lý & Phiên bản",
+    "tech_docs": "Tài liệu kỹ thuật (In-App WebView)",
+    "version_label": "Phiên bản ứng dụng",
+    "sec_overlays": "Nút Nổi & DevTools (Zustand)",
+    "overlay_auto_hide": "Tự ẩn ở màn Full-screen",
+    "overlay_auto_hide_desc": "Tự động ẩn toàn bộ nút nổi tại Map, Camera, Video, QR",
+    "overlay_fps": "FpsHUD (Đo FPS & Tốc độ)",
+    "overlay_theme": "Nút Đổi Theme nổi",
+    "overlay_crash": "Nút Giả lập Crash",
+    "overlay_network": "Bong bóng Network Inspector"
   }
 }

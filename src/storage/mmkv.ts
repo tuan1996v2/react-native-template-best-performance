@@ -6,6 +6,7 @@ export const STORAGE_KEYS = {
   AUTH: 'app.auth',
   LANGUAGE: 'app.language',
   FEATURE_FLAGS: 'app.feature_flags',
+  DEV_OVERLAYS: 'app.dev_overlays',
 } as const;
 
 const DEFAULT_SECURE_KEY = 'tu-n-core-secure-storage-v1';

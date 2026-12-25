@@ -63,6 +63,9 @@ const Countdown = memo(
     const endTime = useSharedValue(Date.now() + initialSeconds * 1000);
     const remainingTime = useSharedValue(initialSeconds);
     const appState = useRef<string | null | undefined>(AppState.currentState);
+    const onFinishedRef = useRef(onFinished);
+    onFinishedRef.current = onFinished;
+
     const initialDisplay = useMemo(
       () => formatDuration(initialSeconds, prefix, suffix),
       [initialSeconds, prefix, suffix],
@@ -87,17 +90,23 @@ const Countdown = memo(
     );
 
     useEffect(() => {
-      const interval = setInterval(() => {
+      endTime.value = Date.now() + initialSeconds * 1000;
+      remainingTime.value = initialSeconds;
+
+      let finishedFired = false;
+      const syncAndCheck = () => {
         const now = Date.now();
         const diff = Math.max(0, Math.floor((endTime.value - now) / 1000));
-
         remainingTime.value = diff;
 
-        if (diff <= 0) {
+        if (diff <= 0 && !finishedFired) {
+          finishedFired = true;
           clearInterval(interval);
-          onFinished?.();
+          onFinishedRef.current?.();
         }
-      }, 1000);
+      };
+
+      const interval = setInterval(syncAndCheck, 1000);
 
       const subscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
         if (
@@ -105,8 +114,7 @@ const Countdown = memo(
           /inactive|background/.test(appState.current) &&
           nextAppState === 'active'
         ) {
-          const now = Date.now();
-          remainingTime.value = Math.max(0, Math.floor((endTime.value - now) / 1000));
+          syncAndCheck();
         }
         appState.current = nextAppState;
       });
@@ -115,7 +123,7 @@ const Countdown = memo(
         clearInterval(interval);
         subscription.remove();
       };
-    }, [endTime, remainingTime, onFinished]);
+    }, [initialSeconds, endTime, remainingTime]);
 
     return (
       <View style={[styles.container, style]}>
